@@ -8,3 +8,4 @@ work/
 .pytest_cache/
 data
 external/
+logs/

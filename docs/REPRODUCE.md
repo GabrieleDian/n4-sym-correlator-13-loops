@@ -23,8 +23,8 @@ resource requests, the checkpoints and the judges' arguments.
 
        bash scripts/fetch_published.sh
 
-   This writes `data/f_graphs/f_graph_<L>.parquet`. It needs Mathematica, and a machine with plenty of memory for
-   loop 12. Decoded this way, every loop is row for row identical to the input of the computation.
+   This writes `data/f_graphs/f_graph_<L>.parquet`. It needs Mathematica; loop 12 takes about 11 minutes and 25 GB of
+   memory to decode. Decoded this way, every loop, 1 to 12, is row for row identical to the input of the computation.
 2. **The packed loops** that the Python pipeline reads:
 
        python scripts/packed_input.py build <L>; python scripts/packed_input.py build-index <L>       # L = 6..11
@@ -36,7 +36,11 @@ resource requests, the checkpoints and the judges' arguments.
            --expect-differ=1a4288ab6ca6491056e7cfa7bee30870
 
    The values TSV lists the published nonzero values with the one override (`jobs/maxwell/l13_nz_build12.sh`).
-4. **`plrun`'s input directories:**
+4. **The released coefficients**, loops 1–13 (appendix A), for sections 6 and 8 below:
+
+       bash scripts/fetch_release.sh                              # -> data/release/f_graphs/, checked against SHA256SUMS
+
+5. **`plrun`'s input directories:**
 
        python $H/probes/g1_extract.py <L> --out=$S/g1            # the graph records, L = 5..12
        python $H/probes/g3/g3_prep.py <L> --out=$S/g3/L<L>        # L = 8..11
@@ -49,6 +53,9 @@ resource requests, the checkpoints and the judges' arguments.
     python $H/gr3_check.py <L> --out=$S/gr3/L<L>          # PASS: production's counts and the certified vector
 
 - **Cost:** L = 8, 9, 10 take 0.4 s, 3 s and 35 s on one node.
+- **As a test:** `pytest -m slow tests/test_native_gate.py` runs the whole chain at L = 8, from the graph records to the
+  checks, in a temporary directory; and checks `pltri`'s terms of the violated triangle equations against the
+  pre-images generated from each image (step 5).
 - **The adapter, the closure, the census and the comparison with the published data at L = 8–11:**
   `jobs/gr4_cpu.sh`.
 
@@ -93,6 +100,15 @@ The chain is `jobs/gr8c_chain.sh`, whose end-game stages are in `jobs/gr8b_endga
 
 ## 4. The free families and the local 14 → 13 equations (paper §5)
 
+- **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
+  equations and their bipartite graph). Stop the run once more before the exact solution by components, after its
+  last determination round (barrier 24 in the paper's run), cache the rows of the system, and read them:
+
+      $B/plrun $D/in/g3none_L13 13 $D/plrun --resume --stop-after=24 $ARGS
+      python reference/gr8i/ref/exact_solve2.py $D/plrun $S/elim      # rows.npz, and the exact solution
+      python $H/family_structure.py $S/elim/rows.npz                    # about 1 minute, 7 GB
+
+  The run then resumes with `--stop-after=S` as in step 3.
 - **The elimination by components:** inside `plrun`; it can be checked off line with `$B/plelim` and
   `$H/gr8i_check.py`.
 - **The triangle rule on every site of the families:**
@@ -115,22 +131,48 @@ The chain is `jobs/gr8c_chain.sh`, whose end-game stages are in `jobs/gr8b_endga
 
 ## 5. The corrected twelve-loop coefficient (paper §7)
 
-`jobs/gr9_cpu.sh`, check G9-c:
+`pltri` evaluates every triangle equation of the twelve-loop data, 77,060,875 of them (`jobs/gr9_cpu.sh`, check
+G9-c). `$S/g3/L12` holds the corrected value 25/8 (step 0.3), and no equation is violated. With the published 57/8
+restored, exactly one is, the equation of row 6. `--terms` lists its terms:
 
-    python $H/gr9_ref.py published 12 6 0 > published.json
+    python $H/gr9_ref.py published 12 6 0 > published.json            # the published value of row 6: 57/8
     $B/pltri pub $S/g3/L12 L12_base                                   # 25/8: no violated equation
-    $B/pltri pub $S/g3/L12 L12_pub --override=1a4288ab6ca6491056e7cfa7bee30870:57/8   # 57/8: exactly one
+    $B/pltri pub $S/g3/L12 L12_pub --override=1a4288ab6ca6491056e7cfa7bee30870:57/8 --terms   # 57/8: exactly one
+    python scripts/paper_row6.py --pltri=L12_pub.json --out=row6.json
+
+- **Cost:** `pltri` 2.4 minutes on one node (128 threads, 28 GB); `paper_row6.py` 40 s.
+- **Output:** `paper_row6.py` finds each term's row and numerator in the published data and checks it against the
+  published row. It then prints table tab:row6 of appendix A: the 17 twelve-loop and 2 eleven-loop terms, the two
+  weighted sums (c − 89/8 and −8), the value the equation fixes (25/8) and the residual with the published 57/8 (4).
+- **An independent route:** with `--pull` the terms are generated from the image itself, by inverting the two shrinks
+  (`bootstrap_rules.unshrink`). That enumerates the whole fibre of the image in Python: hours on one core at twelve
+  loops.
+- **As a test:** `tests/test_native_gate.py` checks the two routes against each other at eight loops.
 
 ## 6. The fishnets (paper §8, appendix B)
 
+`F13` is the 13-loop file: the released one (step 0.4), or the authors' three columns as written by step 7's
+`gr12_export.py export`; both give the same output. `F` collects the outputs.
+
+    F13=data/release/f_graphs/f_graph_13.parquet; F=$S/fishnets; mkdir -p $F
     bash scripts/fetch_external.sh                               # the authors' figures
-    python scripts/fishnet_threading.py enumerate --max-loop=13 --out=fishnets13.json        # 124 multisets, 30 f-graphs
-    python scripts/fishnet_threading.py check --in=fishnets13.json --out=fishnets13_check.json --l13=<f_graph_13.parquet>
-    python scripts/fishnet_local_system.py --seeds=reference/fishnets/seeds_GAB.json --layers=1 --certificate=1 \
-        --l13=<f_graph_13.parquet> --out=local_system_GAB.json   # c(G), c(A), c(B) from loop 12 alone
-    python scripts/fishnet_certificate_check.py --seeds=reference/fishnets/seeds_GAB.json --report=local_system_GAB.json \
-        --layers=1 --out=certificate_check.json                  # the 15 equations by a second generator
+    python scripts/fishnet_threading.py enumerate --max-loop=13 --out=$F/fishnets13.json      # 124 multisets, 30 f-graphs
+    python scripts/fishnet_threading.py check --in=$F/fishnets13.json --out=$F/fishnets13_check.json --l13=$F13
+    python scripts/fishnet_threading.py local --in=$F/fishnets13.json --digest=60e77fd94508 --l13=$F13 --out=$F/local_G.json
+    python scripts/fishnet_paper_files.py seeds --fishnets=$F/fishnets13.json --local=$F/local_G.json \
+        --out=$F/seeds_GAB.json                                  # = reference/fishnets/seeds_GAB.json
+    python scripts/fishnet_local_system.py --seeds=$F/seeds_GAB.json --layers=1 --certificate=1 --l13=$F13 \
+        --out=$F/local_system_GAB.json                           # c(G), c(A), c(B) from loop 12 alone
+    python scripts/fishnet_certificate_check.py --seeds=$F/seeds_GAB.json --report=$F/local_system_GAB.json \
+        --layers=1 --out=$F/certificate_check.json               # the 15 equations by a second generator
+    python scripts/fishnet_published_check.py --out=$F/published_values_check.json \
+        --digests=39a1b1e1bde70b4376d8a10f5c0b91f4,5e54a0b3e2c0ec2180ba2ceddf7dab6a,6437892c96a433c96306d2fbb62bb955
+    python scripts/fishnet_paper_files.py ancillary --report=$F/local_system_GAB.json --check=$F/certificate_check.json \
+        --published=$F/published_values_check.json --out=$F/fishnet_certificate.json   # = paper/anc/fishnet_certificate.json
     pytest tests/test_fishnet_threading.py
+
+The three digests are the planar images of the certificate, whose right-hand sides are published twelve-loop values;
+`fishnet_published_check.py` reads them from the authors' file by their own Dial and numerator.
 
 ## 7. The 13-loop file and the released dataset (appendix A)
 
@@ -139,11 +181,9 @@ The chain is `jobs/gr8c_chain.sh`, whose end-game stages are in `jobs/gr8b_endga
         --s=-1/2,-7/4 --expect-dtless=0772ad1e:3/4,27554eb4:4,b5bb9e6f:-15/4 --expect-hist=$H/gr12_l13_tally.txt
     python release/flatten.py flatten --src=f_graph_13.parquet --L=13 --out=<release dir>   # release/build.sh
 
-## Known gaps
+## 8. The statistics of the coefficients (paper §6)
 
-These are steps without a committed script; the numbers in the paper were assembled from the outputs above:
-- the statistics tables (§6), from the release files;
-- the table of row 6's triangle equation (appendix A);
-- the statistics of the large family's pair equations (§5);
-- `reference/fishnets/seeds_GAB.json`, the graphs G, A and B, copied from the output of `fishnet_threading.py local`;
-- the ancillary file `paper/anc/fishnet_certificate.json`, from `certificate_check.json`.
+    python scripts/paper_tables.py --release=data/release/f_graphs --out=stats.json      # about 20 minutes
+
+It prints tables tab:counts and tab:values and the numbers of section 6's text, from the released files; the column of
+all f-graphs, zeros included, comes from the published data (step 0.1).

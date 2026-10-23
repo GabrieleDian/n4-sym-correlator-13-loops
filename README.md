@@ -46,14 +46,16 @@ Mathematica (any recent version) is needed only to decode the published data (be
     bash scripts/fetch_published.sh [loops]    # the published data of arXiv:2503.15593, loops 1-12, all f-graphs
                                                # -> data/f_graphs/f_graph_<L>.parquet (decoded with Mathematica)
     bash scripts/fetch_external.sh             # arXiv:2503.15593's source: the authors' figures (fishnet tests)
+    bash scripts/fetch_release.sh              # the released coefficients, loops 1-13 -> data/release/f_graphs/
 
-The 13-loop result is downloaded from the Hugging Face dataset above. Working files go to `$N4_WORK` (default
+Decoded from the published data, loops 1 to 12 are row for row identical to the input of the computation. Working files go to `$N4_WORK` (default
 `work/`); the job scripts also use `N4_ROOT` (the repository), `N4_L13_RUN` (the 13-loop run directory) and
 `N4_CONDA_ENVS`.
 
 ## Tests
 
     PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/ -q -m "not slow"     # ~4 min
+    PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/test_native_gate.py -m slow   # plrun end to end, and pltri's terms, at 8 loops
 
 ## Reproducing the paper
 
@@ -64,9 +66,10 @@ The 13-loop result is downloaded from the Hugging Face dataset above. Working fi
 | checks at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
 | the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr8b_cpu.sh` | about 1.6 h on one node (128 cores, 768 GB) |
 | the thirteen-loop correlator (§4) | `jobs/gr8c_chain.sh` with `jobs/gr8b_endgame.sh` | about 72 h on one node with 768 GB |
-| the free families and the local 14 → 13 equations (§5) | `harness/gr8k_target.py`, `harness/gr10_cusp14.py` (`jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`) | hours on one node |
-| the corrected twelve-loop coefficient (§7) | `pltri` (`jobs/gr9_cpu.sh`, check G9-c) | minutes |
-| the fishnets and the certificate (§8, appendix B) | `scripts/fishnet_*.py` | minutes |
+| the free families and the local 14 → 13 equations (§5) | `harness/family_structure.py`, `harness/gr8k_target.py`, `harness/gr10_cusp14.py` (`jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`) | hours on one node |
+| the statistics of the coefficients (§6) | `scripts/paper_tables.py` | about 20 minutes |
+| the corrected twelve-loop coefficient (§7, table of appendix A) | `pltri pub … --terms` (`jobs/gr9_cpu.sh`, check G9-c) + `scripts/paper_row6.py` | minutes on one node |
+| the fishnets, the certificate and the ancillary file (§8, appendix B) | `scripts/fishnet_*.py` | minutes |
 | the 13-loop file and the released dataset (appendix A) | `harness/gr12_export.py`, `release/flatten.py` | about 2 h |
 
 ## Licence

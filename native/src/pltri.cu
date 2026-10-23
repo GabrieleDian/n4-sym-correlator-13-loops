@@ -6,9 +6,13 @@
 //   and over the free families' members (l13 mode): B_L, B_S = sum aut / sym * n, X0 = sum aut / sym * x0
 //   A = known + X0 - rhs; a site HOLDS (B = 0, A = 0), is a VIOLATION (B = 0, A != 0) or SEES a parameter (B != 0)
 //
-//   pltri pub <g3 dir> <out> [--override=<digest hex>:<value>] [--passes=P | --budget-gib=B] [--table]
+//   pltri pub <g3 dir> <out> [--override=<digest hex>:<value>] [--passes=P | --budget-gib=B] [--table] [--terms]
 //       loop L from cur.rec / cur.val, loop L-1 from prev.rec / prev.val (GR-3's g3 directories, zero values skipped);
-//       --override replaces the value of the one nonzero loop-L graph with that production digest (Amendment 1)
+//       --override replaces the value of the one nonzero loop-L graph with that production digest (Amendment 1);
+//       --terms writes the terms of every violated equation to the json (violation_terms), one per orbit:
+//         side (0: loop L, 1: loop L-1), the record in cur.rec / prev.rec, the pre-image's production digest, aut, sym
+//         and its value (the override's for the overridden graph); a loop-L term enters as aut / sym * value, a
+//         loop-(L-1) term as 2 aut / sym * value
 //   pltri l13 <export dir> <recs.seg> <family.bin> <prev g3 dir> <out> [--passes=P | --budget-gib=B] [--table]
 //       loop L from the run's export (nz.bin: h1 h2 V slot; each nonzero graph's record at `slot` in recs.seg; nz.bin
 //       and unknown.bin bound by export.json's BLAKE2b-256), the families from family.bin (harness/gr9_prep.py: slot
@@ -164,6 +168,7 @@ struct SubOut {                                 // one sub-range's results, emit
     std::string lines, famlines;
     long sites = 0, holds = 0, viol = 0, seeing = 0, nontriv = 0, fam_sites = 0;
     std::vector<std::string> viols, seeings;    // JSON entries
+    std::vector<std::string> vterms;            // --terms: one per entry of viols
 };
 
 }  // namespace
@@ -172,7 +177,7 @@ int main(int argc, char **argv)
 {
     double t0 = now();
     if (argc < 4) {
-        fprintf(stderr, "usage: pltri pub <g3 dir> <out> [--override=<hex>:<value>] [--passes=P | --budget-gib=B] [--table]\n"
+        fprintf(stderr, "usage: pltri pub <g3 dir> <out> [--override=<hex>:<value>] [--passes=P | --budget-gib=B] [--table] [--terms]\n"
                         "       pltri l13 <export dir> <recs.seg> <family.bin> <prev g3 dir> <out> [--passes=P | --budget-gib=B] [--table]\n");
         return 2;
     }
@@ -180,7 +185,7 @@ int main(int argc, char **argv)
     int P = 1;
     long S = 65536;
     long budget = 0;
-    bool table = false;
+    bool table = false, terms = false;
     std::vector<std::string> pos;
     for (int i = 2; i < argc; i++) {
         std::string a = argv[i];
@@ -188,6 +193,7 @@ int main(int argc, char **argv)
         else if (a.rfind("--budget-gib=", 0) == 0) budget = atol(a.c_str() + 13);
         else if (a.rfind("--subranges=", 0) == 0) S = atol(a.c_str() + 12);
         else if (a == "--table") table = true;
+        else if (a == "--terms") terms = true;
         else if (a.rfind("--override=", 0) == 0) override = a.substr(11);
         else if (a.rfind("--", 0) == 0) refuse("unknown flag " + a);
         else pos.push_back(a);
@@ -195,6 +201,7 @@ int main(int argc, char **argv)
     if (P < 1 || P > 1024 || S < 1 || S > (1L << 20)) refuse("--passes in 1..1024, --subranges in 1..2^20");
     if (!((mode == "pub" && pos.size() == 2) || (mode == "l13" && pos.size() == 5))) refuse("bad arguments for mode " + mode);
     if (mode == "l13" && !override.empty()) refuse("--override is for the pub mode");
+    if (mode == "l13" && terms) refuse("--terms is for the pub mode");
     const bool l13 = mode == "l13";
     const std::string out = pos.back();
     std::vector<In> cur, prev;
@@ -210,10 +217,10 @@ int main(int argc, char **argv)
         return r.p;
     };
     std::string binding;
-    const uint8_t *cur_base = nullptr;
+    const uint8_t *cur_base = nullptr, *prev_base = nullptr;
     if (!l13) {
         cur_base = load_side(pos[0], "cur", cur);
-        load_side(pos[0], "prev", prev);
+        prev_base = load_side(pos[0], "prev", prev);
     } else {
         Map ej = map_ro(pos[0] + "/export.json");
         std::string js((const char *)ej.p, ej.n);
@@ -404,6 +411,7 @@ int main(int argc, char **argv)
                     std::sort(v.begin(), v.end(), less_c);
                     SubOut &o = so[s - s0];
                     for (size_t a = 0; a < v.size();) {
+                        const size_t a0 = a;
                         Site st;
                         st.d = v[a].d;
                         for (int k = 0; k < 5; k++) st.cnt[k] = 0;
@@ -440,6 +448,21 @@ int main(int argc, char **argv)
                             o.viols.push_back("[\"" + dh + "\", \"" + rat_str(A) + "\", \"" + rat_str(st.s[CUR]) + "\", \"" +
                                               rat_str(st.s[X0]) + "\", \"" + rat_str(st.s[PREV]) + "\", " + std::to_string(st.cnt[CUR]) +
                                               ", " + std::to_string(st.cnt[X0]) + ", " + std::to_string(st.cnt[PREV]) + "]");
+                            if (terms) {
+                                std::string t = "[\"" + dh + "\", [";
+                                for (size_t q = a0; q < a; q++) {
+                                    const long i = v[q].idx;
+                                    const bool isc = i < ncur;
+                                    const uint8_t *r = isc ? cur[i].rec : prev[i - ncur].rec;
+                                    const long rec = (long)((r - (isc ? cur_base : prev_base)) / res::REC);
+                                    const Rat val = isc && i == ov ? ov_val : Rat(isc ? cur[i].V : prev[i - ncur].V, 65536);
+                                    const res::Digest pd = res::plain_digest(tri::rec_graph(r));
+                                    t += std::string(q > a0 ? ", " : "") + "[" + (isc ? "0" : "1") + ", " + std::to_string(rec) +
+                                         ", \"" + hexs(pd.b, 16) + "\", " + std::to_string(v[q].aut) + ", " +
+                                         std::to_string(v[q].sym) + ", \"" + rat_str(val) + "\"]";
+                                }
+                                o.vterms.push_back(t + "]]");
+                            }
                         } else {
                             o.holds++;
                             if (!st.s[CUR].zero() || !st.s[X0].zero() || !st.s[PREV].zero()) o.nontriv++;
@@ -470,7 +493,10 @@ int main(int argc, char **argv)
                 if (ff) fwrite(o.famlines.data(), 1, o.famlines.size(), ff);
                 tot.sites += o.sites; tot.holds += o.holds; tot.viol += o.viol; tot.seeing += o.seeing;
                 tot.nontriv += o.nontriv; tot.fam_sites += o.fam_sites;
-                for (auto &x : o.viols) if (tot.viols.size() < 10000) tot.viols.push_back(x);
+                for (size_t k = 0; k < o.viols.size() && tot.viols.size() < 10000; k++) {
+                    tot.viols.push_back(o.viols[k]);
+                    if (terms) tot.vterms.push_back(o.vterms[k]);
+                }
                 for (auto &x : o.seeings) if (tot.seeings.size() < 10000) tot.seeings.push_back(x);
             }
             t_emit += now() - te;
@@ -509,6 +535,10 @@ int main(int argc, char **argv)
     for (size_t i = 0; i < tot.viols.size(); i++) j += (i ? ",\n  " : "\n  ") + tot.viols[i];
     j += "],\n \"seeing_list_columns\": \"digest B_L B_S A\", \"seeing_list\": [";
     for (size_t i = 0; i < tot.seeings.size(); i++) j += (i ? ",\n  " : "\n  ") + tot.seeings[i];
+    if (terms) {
+        j += "],\n \"violation_terms_columns\": \"digest [side record pre-image aut sym value]\", \"violation_terms\": [";
+        for (size_t i = 0; i < tot.vterms.size(); i++) j += (i ? ",\n  " : "\n  ") + tot.vterms[i];
+    }
     char tail[64];
     snprintf(tail, sizeof tail, "], \"wall_s\": %.1f}\n", now() - t0);
     j += "],\n \"walls\": [" + walls + tail;

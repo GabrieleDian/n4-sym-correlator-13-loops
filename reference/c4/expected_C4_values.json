@@ -1,0 +1,15 @@
+{
+  "programme": "pipeline_completion C-4 -- the VALUE comparison of the completed emits (run + triangle-closure stage, job 24896031) against the published loop-L data, scripts/emit_vs_published.py: every published nonzero graph, its value against the emitted one",
+  "pre_registered": "2026-09-25, BEFORE emit_vs_published.py reads any completed emit; frozen with the script. The script was exercised once, on the RAW (not completed) L = 8 emit of c2login_202609232355_L8_on: published 1,060, equal 1,059, differ 0, missing 1 (the DT-less graph, which the raw emit lacks by construction). UNGATED by review (owner decision)",
+  "emits": "scratch_t2/emit_L<L>_c4_24896031.tsv, written by Maxwell/c4_triangle_closure.sh (job 24896031) from the frozen worktree at 46a5dfe; their sha256 are in evidence/c4/L<L>_c4_24896031.json (emit_completed)",
+  "expected": {
+    "8":  {"published_nonzero": 1060, "equal": 1060, "differ": 0, "missing": 0, "extra_nonzero": 0},
+    "9":  {"published_nonzero": 10525, "equal": 10525, "differ": 0, "missing": 0, "extra_nonzero": 0},
+    "10": {"published_nonzero": 136433, "equal": 136433, "differ": 0, "missing": 0, "extra_nonzero": 0},
+    "11": {"published_nonzero": 2048262, "equal": 2048262, "differ": 0, "missing": 0, "extra_nonzero": 0},
+    "12": {"published_nonzero": 35503735, "equal": 35503734, "differ": 1, "missing": 0, "extra_nonzero": 0,
+           "differ_list": {"1a4288ab6ca6491056e7cfa7bee30870": {"row": 6, "num": 0, "published": "57/8", "emit": "25/8"}},
+           "_": "the one difference is the candidate erratum of loop12_campaign/notes.md (2026-09-01): the published 57/8 violates the graph's single triangle equation by exactly 4; the triangle rule gives 25/8. Every other published nonzero coefficient -- including the four missing_four graphs Phase P found and the free pair (whose published value 0 for 0fef2355 means it is NOT in the published nonzero sector) -- equal"}
+  },
+  "kill": "any other difference, any missing graph, or any extra nonzero graph at any L => the completed vector disagrees with the published one outside the known erratum: stop and report (a defect of the run, of the stage, or of the published data -- to be told apart, not assumed)"
+}

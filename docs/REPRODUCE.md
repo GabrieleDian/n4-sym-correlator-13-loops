@@ -54,7 +54,40 @@ resource requests, the checkpoints and the judges' arguments. Submit them from t
        python $H/gr7_prep.py $S/g3/L12                            # L = 12
        python $H/gr8b_prep.py g3none 13 $D/in/g3none_L13          # L = 13
 
-## 1. Checks at 8–11 loops (paper §4, "Lower loops")
+## 1. Lower loops (paper §4, "Lower loops")
+
+**The published coefficients satisfy every cusp, triangle and rung equation, 2 → 1 to 11 → 10** (the Python
+implementation, which enumerates the ansatz and then generates and solves all equations):
+
+    python scripts/gen_cusp_equations.py <L>          # L = 2..10: data/equations/cusp_<L>_<L-1>.parquet,
+    python scripts/gen_triangle_equations.py <L>      #   each equation substituted with the published coefficients
+    python scripts/gen_square_equations.py <L> --engine nauty --processes <p>          # the rung rule, L = 2..11
+    python scripts/ooc_campaign.py <rule> 11 --spill-dir=<dir> --out-dir=data/equations/<rule>_11_10 \
+        --engine nauty --processes 40                 # rule = cusp, triangle: 11 → 10, out of core
+    python scripts/run_rederivation.py <L>            # L ≤ 10: loop L re-derived from loop L − 1 (anchored and joint)
+    python scripts/rederive_ooc.py 11 --cusp data/equations/cusp_11_10 --triangle data/equations/triangle_11_10 --mode both
+
+Each generator exits nonzero on any equation the published coefficients violate; the re-derivations report the
+determined, undetermined and mismatched coefficients. L = 8 takes seconds; the jobs for 10 → 9 and 11 → 10 are
+`jobs/maxwell/gen_{cusp,triangle}_10.sh`, `gen_square_11.sh`, `ooc_pair_dust.sh <rule> 11`, `rederive_{10,11}.sh`.
+
+**The Python version of the method reproduces the published vectors at 8–11 loops** (the run, the triangle closure
+of the DT-less graphs, the census, the comparison with the published values):
+
+    export BOOTSTRAP_RULES_PACKED_INPUT=1 BOOTSTRAP_RULES_FLAT_KNOWN=1
+    python scripts/owner_pipeline.py <L> --shards=4 --shard-procs=8 --procs=8 --shard-launcher=local \
+        --shard-dir=$S/py/L<L> --emit=$S/py/emit_L<L>.tsv --post-s-sweep
+    python scripts/triangle_closure.py <L> --run=$S/py/L<L> --as-unknown=50 --procs=8 --out=$S/py/tc_L<L>.json \
+        --emit-out=$S/py/emit_L<L>_closed.tsv
+    python scripts/nonzero_digest_census.py --loop=<L> --emit=$S/py/emit_L<L>_closed.tsv --positive-control
+    python scripts/emit_vs_published.py --loop=<L> --emit=$S/py/emit_L<L>_closed.tsv      # differ 0, missing 0, extra 0
+
+At L = 8 this takes half a minute on 8 cores, and the closure finds the one DT-less graph, `8161b284…` = −1; L = 10
+takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one and 16 shards on four
+(`--shards=16 --shard-launcher=srun --shard-nodes=4 --shard-cpus=8 --shard-threads-per-core=1 --reclaim`, 37 minutes). `jobs/maxwell/c4_triangle_closure.sh` and
+`c4_values.sh` run the last three steps against `reference/c4/`.
+
+**The native engine agrees graph by graph:**
 
     $B/plrun $S/g3/L<L> <L> $S/gr3/L<L>
     python $H/gr3_check.py <L> --out=$S/gr3/L<L>          # PASS: production's counts and the certified vector

@@ -22,6 +22,11 @@ on Hugging Face.
 | `paper/` | the paper's ancillary file and figure sources |
 | `tests/` | the test suite |
 
+**Stage labels.** Comments, job names and the files in `reference/` name the stages of the computation as it was
+developed (GR-9, G-3, C-4, B-9, M-8b, …) and often cite their notes in the development log
+(`scientific_log/…`, `PREREG_*.md`). The log is not part of this repository; the labels identify the runs, and
+`reference/` holds what the jobs and judges read.
+
 ## Install
 
 Python (conda):
@@ -72,7 +77,9 @@ suite gives 918 passed and 24 skipped (the fishnet figures and one cluster judge
 
 | result (paper section) | entry point | cost |
 |---|---|---|
-| checks at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
+| the published coefficients satisfy the cusp, triangle and rung equations, 2 → 1 to 11 → 10 (§4) | `scripts/gen_{cusp,triangle,square}_equations.py`, `scripts/ooc_campaign.py`, `scripts/run_rederivation.py`, `scripts/rederive_ooc.py` | seconds to hours on one node |
+| the Python version of the method at 8–11 loops (§4) | `scripts/owner_pipeline.py` + `scripts/triangle_closure.py` + `scripts/emit_vs_published.py` | minutes; L = 11 on five nodes |
+| the native engine at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
 | the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr8b_cpu.sh` | about 1.6 h on one node (128 cores, 768 GB) |
 | the thirteen-loop correlator (§4) | `jobs/gr8c_chain.sh` with `jobs/gr8b_endgame.sh` | about 72 h on one node with 768 GB |
 | the free families and the local 14 → 13 equations (§5) | `harness/family_structure.py`, `harness/gr8k_target.py`, `harness/gr10_cusp14.py` (`jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`) | hours on one node |

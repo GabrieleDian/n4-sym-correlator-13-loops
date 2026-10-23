@@ -8,8 +8,8 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --exclude=max-wn110
 # barren_fibres B-9 WP-5 / WP-6: the certified L = 12 --presat run, ONE run directory in TWO jobs from ONE
-# frozen worktree, judged in-job by evidence/b9/judge_b9_l12.py against the pre-registration
-# evidence/b9_plan/wp4/expected_B9_L12.json (committed 281a95e + ERRATA.md eee9265, read FROM THE WORKTREE,
+# frozen worktree, judged in-job by reference/b9/judge_b9_l12.py against the pre-registration
+# reference/b9/expected_B9_L12.json (with reference/b9/ERRATA.md; read FROM THE WORKTREE,
 # manifest-checked, a copy kept beside the verdict). From jobs/maxwell/f5_l12.sh: N = 32 owners, the coordinator
 # alone on node 0, the shards as exact srun steps on K = 5 shard nodes, --reclaim, the injection verified
 # by sha256 first, the DUST guard and watchdog (nothing is deleted by this script).
@@ -33,10 +33,10 @@ export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0 BOOTSTRAP_RULES_PACKED_INPU
 mkdir -p "$BOOTSTRAP_RULES_OUT_DIR"
 cd "$WT" || exit 1
 [ -e data ] || ln -s $MAIN/data data
-EXPREL=scientific_log/barren_fibres/evidence/b9_plan/wp4/expected_B9_L12.json
-git diff --quiet HEAD -- scripts src tests Maxwell scientific_log/barren_fibres/evidence/b9 scientific_log/barren_fibres/evidence/b9_plan/wp4 \
-  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src tests Maxwell scientific_log/barren_fibres/evidence/b9 scientific_log/barren_fibres/evidence/b9_plan/wp4)" ] \
-  || { echo "REFUSE: worktree dirty (scripts, src, tests, Maxwell, the judges or the expectation)"; exit 3; }
+EXPREL=reference/b9/expected_B9_L12.json
+git diff --quiet HEAD -- scripts src tests jobs reference/b9 \
+  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src tests jobs reference/b9)" ] \
+  || { echo "REFUSE: worktree dirty (scripts, src, tests, jobs, the judges or the expectation)"; exit 3; }
 (cd "$(dirname $EXPREL)" && sha256sum -c MANIFEST_B9_L12.sha256) || { echo "REFUSE: the expectation does not match its manifest"; exit 3; }
 python -c "import sys, os; sys.path.insert(0, 'scripts'); import pipeline_prototype, bootstrap_rules; p = os.path.realpath(bootstrap_rules.__file__); w = os.path.realpath('src') + os.sep; sys.exit(0 if p.startswith(w) else 'bootstrap_rules resolves to ' + p + ', not the frozen ' + w)" || { echo "REFUSE: the frozen worktree's src/ is not what the scripts import"; exit 5; }
 CMT=$(git rev-parse --short HEAD)
@@ -49,7 +49,8 @@ echo "=== $MODE: nodes $SLURM_JOB_NODELIST cpus/node $SLURM_JOB_CPUS_PER_NODE, w
 echo "=== expectation sha256 $(sha256sum "$EXP" | cut -c1-64)"; date
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null | sed 's/^/coordinator governor: /'
 jq_() { python -c "import json,sys; d=json.load(open('$EXP')); print(eval(sys.argv[1]))" "$1"; }
-INJ=$WT/$(jq_ 'd["launch"]["inject_values"]["path"]')
+# the expectation names the injection by its path in the development log; the same file is reference/gr7/ref/
+INJ=$WT/reference/gr7/ref/$(basename "$(jq_ 'd["launch"]["inject_values"]["path"]')")
 [ "$(sha256sum "$INJ" | cut -c1-64)" = "$(jq_ 'd["launch"]["inject_values"]["sha256"]')" ] || { echo "REFUSE: $INJ does not hash to the expectation"; exit 4; }
 # ---- DUST before the job, and the watchdog (F-5's: samples, never deletes, scancels only at the hard stop,
 #      FAILS CLOSED on an unreadable quota)
@@ -93,7 +94,7 @@ sleep 20   # let sacct see the finished steps
 sacct -j "$SLURM_JOB_ID" --format=JobID%24,MaxRSS,Elapsed,State -n -P > "$EVID/sacct_${MODE}_${SLURM_JOB_ID}.txt"   # '|' kept: a blank MaxRSS stays a blank field (round 14)
 OK=1
 if [ $MODE = rg ]; then
-  python $WT/scientific_log/barren_fibres/evidence/b9/judge_b9_l12.py rg "$SHDIR" \
+  python $WT/reference/b9/judge_b9_l12.py rg "$SHDIR" \
       "$BOOTSTRAP_RULES_OUT_DIR/owner_L${L}_${TAG}_stopped.json" "$LOGF" "$EVID/sacct_${MODE}_${SLURM_JOB_ID}.txt" \
       "$EVID/L${L}_${TAG}_${MODE}_${SLURM_JOB_ID}.time" "$EXP" --out="$EVID/judge_rg_${SLURM_JOB_ID}.json" || OK=0
   cp "$BOOTSTRAP_RULES_OUT_DIR/owner_L${L}_${TAG}_stopped.json" "$EVID/" 2>/dev/null
@@ -109,7 +110,7 @@ else
         --out="$EVID/projection_L${L}_${TAG}.json"; echo "projection rc=$?"
   fi
   cp "$BOOTSTRAP_RULES_OUT_DIR/owner_L${L}_${TAG}.json" "$EVID/" 2>/dev/null
-  python $WT/scientific_log/barren_fibres/evidence/b9/judge_b9_l12.py full "$SHDIR" \
+  python $WT/reference/b9/judge_b9_l12.py full "$SHDIR" \
       "$BOOTSTRAP_RULES_OUT_DIR/owner_L${L}_${TAG}.json" "$BOOTSTRAP_RULES_OUT_DIR/owner_L${L}_${TAG}_stopped.json" \
       "$EVID/projection_L${L}_${TAG}.json" "$EXP" --out="$EVID/judge_full_${SLURM_JOB_ID}.json" || OK=0
 fi

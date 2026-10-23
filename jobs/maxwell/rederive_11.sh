@@ -1,6 +1,6 @@
 #!/bin/bash
 # M-E4: anchored + joint L = 11 re-derivation from the sharded 11->10
-# stores produced by jobs/maxwell/ooc_11.sh (run that first).
+# stores produced by jobs/maxwell/ooc_pair_dust.sh cusp 11 and triangle 11 (run those first).
 #SBATCH --partition=maxcpu
 #SBATCH --job-name=rederive_11
 #SBATCH --output=logs/%x_%j.out

@@ -10,7 +10,7 @@
 #SBATCH --exclude=max-wn110
 # pipeline_completion C-4 -- the VALUE comparison of the completed emits of job <c4 job> against the
 # published loop-L data (scripts/emit_vs_published.py), from a FROZEN worktree, judged against
-# scientific_log/pipeline_completion/expected_C4_values.json (read from the worktree, sha printed).
+# reference/c4/expected_C4_values.json (read from the worktree, sha printed).
 # Each completed emit is verified against the sha256 the stage recorded before it is read.
 #   sbatch --mincpus=112 jobs/maxwell/c4_values.sh <frozen worktree> <c4 job id> [<L> ...]
 unset LD_PRELOAD
@@ -26,9 +26,9 @@ EVID=${N4_WORK:-$MAIN/work}/evidence/c4
 export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0
 cd "$WT" || exit 1
 [ -e data ] || ln -s $MAIN/data data
-EXPREL=scientific_log/pipeline_completion/expected_C4_values.json
-git diff --quiet HEAD -- scripts src Maxwell $EXPREL \
-  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src Maxwell $EXPREL)" ] \
+EXPREL=reference/c4/expected_C4_values.json
+git diff --quiet HEAD -- scripts src jobs $EXPREL \
+  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src jobs $EXPREL)" ] \
   || { echo "REFUSE: worktree dirty"; exit 3; }
 CMT=$(git rev-parse --short HEAD); EXP=$WT/$EXPREL
 TAG="c4v_${SLURM_JOB_ID:-login}"

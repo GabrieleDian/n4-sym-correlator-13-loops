@@ -9,7 +9,7 @@
 #SBATCH --cpus-per-task=64
 #SBATCH --exclude=max-wn110
 # pipeline_completion C-4 -- the triangle closure as a stage, the RECORD legs, from a FROZEN worktree,
-# judged against scientific_log/pipeline_completion/expected_C4.json (read FROM THE WORKTREE, its sha256
+# judged against reference/c4/expected_C4.json (read FROM THE WORKTREE, its sha256
 # printed and a copy kept beside the verdict). For L = 8..12: scripts/triangle_closure.py on the
 # pre-registered certified run (L = 12: F-5, with the free unknowns from the no-injection rehearsal and
 # the crosscheck against it), 50 positive controls, the completed emit; then the W-8 census on the
@@ -29,10 +29,10 @@ EVID=${N4_WORK:-$MAIN/work}/evidence/c4; mkdir -p "$EVID"
 export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0
 cd "$WT" || exit 1
 [ -e data ] || ln -s $MAIN/data data
-EXPREL=scientific_log/pipeline_completion/expected_C4.json
-git diff --quiet HEAD -- scripts src tests Maxwell $EXPREL \
-  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src tests Maxwell $EXPREL)" ] \
-  || { echo "REFUSE: worktree dirty (scripts, src, tests, Maxwell or the expectation; tracked or untracked)"; exit 3; }
+EXPREL=reference/c4/expected_C4.json
+git diff --quiet HEAD -- scripts src tests jobs $EXPREL \
+  && [ -z "$(git status --porcelain --untracked-files=all -- scripts src tests jobs $EXPREL)" ] \
+  || { echo "REFUSE: worktree dirty (scripts, src, tests, jobs or the expectation; tracked or untracked)"; exit 3; }
 python -c "import sys, os; sys.path.insert(0, 'src'); import bootstrap_rules; p = os.path.realpath(bootstrap_rules.__file__); w = os.path.realpath('src') + os.sep; sys.exit(0 if p.startswith(w) else 'bootstrap_rules resolves to ' + p + ', not the frozen ' + w)" || { echo "REFUSE: the frozen worktree's src/ is not what the scripts import"; exit 5; }
 CMT=$(git rev-parse --short HEAD)
 EXP=$WT/$EXPREL

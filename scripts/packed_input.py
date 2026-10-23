@@ -816,18 +816,49 @@ def filter_nonzero(loop, src_dir=None, dst_dir=None):
     return dst, len(rows)
 
 
+def _value_rows(values):
+    """`build_nonzero`'s value vector -> (line or row number, digest bytes, Fraction), from a TSV or a released
+    parquet (whose f-graphs are digested here, as `build_nonzero` digests the published ones)."""
+    if str(values).endswith(".parquet"):
+        import pyarrow.parquet as pq
+        from bootstrap_rules.graph import fgraph_from_row
+        from bootstrap_rules.canonical import cert_digest
+        from bootstrap_rules.symmetry import graph_key
+        cols = ["Dial", "Numerator", "coeff_num", "coeff_den"]
+        pf = pq.ParquetFile(values)
+        if not set(cols) <= set(pf.schema_arrow.names):
+            raise SystemExit(f"{values}: not a released file (columns {', '.join(cols)})")
+        ln = 0
+        for batch in pf.iter_batches(batch_size=50_000, columns=cols):
+            for dial, num, p, q in zip(*(batch.column(c).to_pylist() for c in cols)):
+                ln += 1
+                if q is None or q <= 0:
+                    raise SystemExit(f"{values}:{ln}: denominator {q}")
+                fg = fgraph_from_row(dial, num, keep_rotation=True)
+                yield ln, cert_digest(graph_key(fg)[0]), Fraction(p, q)
+        return
+    with open(values) as fh:
+        for ln, line in enumerate(fh, 1):
+            parts = line.rstrip("\n").split("\t")
+            if len(parts) != 2:
+                raise SystemExit(f"{values}:{ln}: not digest<TAB>value")
+            yield ln, bytes.fromhex(parts[0]), Fraction(parts[1])
+
+
 def build_nonzero(loop, data_dir=None, dst_dir=None, values=None, expect_differ=()):
     """l13_memory NZ: the NONZERO graphs of the loop-`loop` parquet, packed as
     `build` packs every graph, as `<dst_dir>/loop_<loop>.pkl0` (PKLNZ001; default
     NZ_DIR) -- no full packed file needed (loop 12 has none: 620 M graphs, 35.5 M
     nonzero).
 
-    `values`: a TSV `digest<TAB>value` -- the coefficient vector to CARRY. It must
-    name every nonzero graph of the parquet and nothing else, each value nonzero
-    and in the dataset's alphabet. A value differing from the published one is
-    accepted only for a digest in `expect_differ` (hex), and each of those must
-    differ; any other difference, a missing or extra digest, a zero or an
-    out-of-alphabet value is refused.
+    `values`: the coefficient vector to CARRY, either a TSV `digest<TAB>value` or a
+    file of the released dataset (`*.parquet`: Dial, Numerator, coeff_num,
+    coeff_den, one nonzero f-graph per row, in its own labelling; each row is
+    digested here). It must name every nonzero graph of the parquet and nothing
+    else, each value nonzero and in the dataset's alphabet. A value differing from
+    the published one is accepted only for a digest in `expect_differ` (hex), and
+    each of those must differ; any other difference, a missing or extra digest, a
+    zero or an out-of-alphabet value is refused.
 
     Then VERIFIED by re-streaming the parquet before the name is published: every
     row's n, adjacency, rotation and coefficient (the carried value where one was
@@ -859,22 +890,16 @@ def build_nonzero(loop, data_dir=None, dst_dir=None, values=None, expect_differ=
             raise SystemExit("the coefficient alphabet repeats a value: a carried value has no unique code")
         code_of_value = {v: i for i, v in enumerate(ctab)}
         vals = {}
-        with open(values) as fh:
-            for ln, line in enumerate(fh, 1):
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) != 2:
-                    raise SystemExit(f"{values}:{ln}: not digest<TAB>value")
-                d = bytes.fromhex(parts[0])
-                v = Fraction(parts[1])
-                if len(d) != 16:
-                    raise SystemExit(f"{values}:{ln}: not a 16-byte digest")
-                if v == 0:
-                    raise SystemExit(f"{values}:{ln}: a zero value; the nonzero input carries no zero")
-                if v not in code_of_value:
-                    raise SystemExit(f"{values}:{ln}: {v} is outside the dataset's coefficient alphabet")
-                if d in vals:
-                    raise SystemExit(f"{values}:{ln}: digest {parts[0]} given twice")
-                vals[d] = v
+        for ln, d, v in _value_rows(values):
+            if len(d) != 16:
+                raise SystemExit(f"{values}:{ln}: not a 16-byte digest")
+            if v == 0:
+                raise SystemExit(f"{values}:{ln}: a zero value; the nonzero input carries no zero")
+            if v not in code_of_value:
+                raise SystemExit(f"{values}:{ln}: {v} is outside the dataset's coefficient alphabet")
+            if d in vals:
+                raise SystemExit(f"{values}:{ln}: digest {d.hex()} given twice")
+            vals[d] = v
     elif expect:
         raise SystemExit("--expect-differ without --values")
     specs, rots, cidx, digs = bytearray(), bytearray(), bytearray(), bytearray()

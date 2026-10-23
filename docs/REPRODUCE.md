@@ -10,7 +10,8 @@ with the Python environment active and these variables set:
     H=harness; S=$N4_WORK; D=$N4_L13_RUN
 
 The SLURM scripts in `jobs/` chain these steps exactly as they were run on DESY's Maxwell cluster; read them for the
-resource requests, the checkpoints and the judges' arguments.
+resource requests, the checkpoints and the judges' arguments. Submit them from the repository root, after
+`mkdir -p logs`.
 
 **Costs:**
 - The 13-loop computation needs one node with at least 768 GB of memory, 0.73 TB of disk, and about 72 hours on
@@ -30,15 +31,21 @@ resource requests, the checkpoints and the judges' arguments.
        python scripts/packed_input.py build <L>; python scripts/packed_input.py build-index <L>       # L = 6..11
        python scripts/packed_input.py filter-nonzero <L>                                              # L = 7..11
 
-3. **The twelve-loop input of the 13-loop run**, the nonzero sector with the corrected coefficient 25/8 (paper §7):
-
-       python scripts/packed_input.py build-nonzero 12 --values=<values TSV> \
-           --expect-differ=1a4288ab6ca6491056e7cfa7bee30870
-
-   The values TSV lists the published nonzero values with the one override (`jobs/maxwell/l13_nz_build12.sh`).
-4. **The released coefficients**, loops 1–13 (appendix A), for sections 6 and 8 below:
+3. **The released coefficients**, loops 1–13 (appendix A), for step 0.4 and sections 6 and 8 below:
 
        bash scripts/fetch_release.sh                              # -> data/release/f_graphs/, checked against SHA256SUMS
+
+   `bash scripts/fetch_release.sh data/release 12` downloads loop 12 only (314 MB).
+4. **The twelve-loop input of the 13-loop run**: the nonzero loop-12 graphs of the published file, carrying the
+   released twelve-loop coefficients, which differ from the published ones only in the corrected 25/8 (paper §7):
+
+       python scripts/packed_input.py build-nonzero 12 --values=data/release/f_graphs/f_graph_12.parquet \
+           --expect-differ=1a4288ab6ca6491056e7cfa7bee30870
+
+   The builder digests each released row, refuses any difference from the published values other than the listed
+   one, and re-reads the result against the published file and the released values. It writes `data/packed_loops_nz/loop_12.{pkl0,idx}`, byte for
+   byte the input of the 13-loop run (`reference/nz/loop_12.sha256`). One node, about 10 GB
+   (`jobs/maxwell/l13_nz_build12.sh`, which runs these checks).
 
 5. **`plrun`'s input directories:**
 
@@ -132,7 +139,7 @@ The chain is `jobs/gr8c_chain.sh`, whose end-game stages are in `jobs/gr8b_endga
 ## 5. The corrected twelve-loop coefficient (paper §7)
 
 `pltri` evaluates every triangle equation of the twelve-loop data, 77,060,875 of them (`jobs/gr9_cpu.sh`, check
-G9-c). `$S/g3/L12` holds the corrected value 25/8 (step 0.3), and no equation is violated. With the published 57/8
+G9-c). `$S/g3/L12` holds the corrected value 25/8 (step 0.4), and no equation is violated. With the published 57/8
 restored, exactly one is, the equation of row 6. `--terms` lists its terms:
 
     python $H/gr9_ref.py published 12 6 0 > published.json            # the published value of row 6: 57/8
@@ -151,7 +158,7 @@ restored, exactly one is, the equation of row 6. `--terms` lists its terms:
 
 ## 6. The fishnets (paper §8, appendix B)
 
-`F13` is the 13-loop file: the released one (step 0.4), or the authors' three columns as written by step 7's
+`F13` is the 13-loop file: the released one (step 0.3), or the authors' three columns as written by step 7's
 `gr12_export.py export`; both give the same output. `F` collects the outputs.
 
     F13=data/release/f_graphs/f_graph_13.parquet; F=$S/fishnets; mkdir -p $F

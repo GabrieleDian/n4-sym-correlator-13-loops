@@ -199,6 +199,56 @@ m = dict(vals); m[d0] = Fraction(1, 1234567); attempt("h", tsv("h.tsv", m), (d0,
                    "f": "REFUSED", "g": "REFUSED", "h": "REFUSED"}, out[-3000:]
 
 
+@needs_data
+def test_build_nonzero_reads_the_values_from_a_released_file(tmp_path):
+    # the release format (README "Data"): one nonzero f-graph per row, here in the reverse order of the parquet
+    p, out = _py(tmp_path, f"""
+import os, pyarrow as pa, pyarrow.parquet as pq, packed_input as P
+from bootstrap_rules.datasets import iter_rows, split_numerators
+from bootstrap_rules.fgraphs import COEFF_DECODE
+T = {str(tmp_path)!r}
+ref, n = P.filter_nonzero(8, dst_dir=os.path.join(T, "nz"))
+nz = P.PackedLoop(str(ref))
+rows = [[dial, num, Fraction(COEFF_DECODE[ch])] for dial, cs, ns in iter_rows(8)
+        for num, ch in zip(split_numerators(ns), cs) if Fraction(COEFF_DECODE[ch]) != 0]
+assert len(rows) == nz.n == 1060 and all(rows[k][2] == nz.coeffs[k] for k in range(nz.n))
+d0 = nz.digest(3).hex()
+v2 = sorted({{Fraction(COEFF_DECODE[c]) for c in COEFF_DECODE}} - {{Fraction(0), rows[3][2]}})[0]
+def release(name, rs):
+    path = os.path.join(T, name + ".parquet")
+    rs = rs[::-1]
+    pq.write_table(pa.table({{"Dial": [r[0] for r in rs], "Numerator": [r[1] for r in rs],
+                             "coeff_num": pa.array([r[2].numerator for r in rs], pa.int32()),
+                             "coeff_den": pa.array([r[2].denominator for r in rs], pa.int32())}}), path)
+    return path
+def attempt(tag, values, differ=()):
+    try:
+        out = P.build_nonzero(8, dst_dir=os.path.join(T, "b_" + tag), values=values, expect_differ=differ)
+        print(tag, "BUILT")
+        return out
+    except BaseException as e:
+        print(tag, "REFUSED", type(e).__name__)
+# (a) the published values: the filtered file, byte for byte
+pa_, na, ra = attempt("a", release("a", rows))
+assert ra == {{}} and open(pa_, "rb").read() == open(ref, "rb").read()
+# (b) one value changed and listed: the file a TSV of the same values builds
+chg = [list(r) for r in rows]; chg[3][2] = v2
+pb, nb, rb = attempt("b", release("b", chg), (d0,))
+with open(os.path.join(T, "b.tsv"), "w") as fh:
+    for k, r in enumerate(chg):
+        fh.write(f"{{nz.digest(k).hex()}}\\t{{r[2]}}\\n")
+pt, nt, rt = attempt("t", os.path.join(T, "b.tsv"), (d0,))
+assert rb == rt == {{d0: (str(rows[3][2]), str(v2))}} and open(pb, "rb").read() == open(pt, "rb").read()
+# (c) changed, not listed; (d) a row missing; (e) a row twice
+attempt("c", release("c", chg))
+attempt("d", release("d", rows[:-1]))
+attempt("e", release("e", rows + rows[:1]))
+""")
+    assert p.returncode == 0, out[-3000:]
+    got = dict(re.findall(r"^([a-t]) (BUILT|REFUSED)", out, re.M))
+    assert got == {"a": "BUILT", "b": "BUILT", "t": "BUILT", "c": "REFUSED", "d": "REFUSED", "e": "REFUSED"}, out[-3000:]
+
+
 # ------------------------------------------------------------------ NZ-2: the readers
 
 _SETUP = """

@@ -7,8 +7,8 @@
 # Usage: sbatch jobs/maxwell/gen_square_11.sh
 #SBATCH --partition=short
 #SBATCH --job-name=gen_square_11
-#SBATCH --output=${N4_ROOT:-$PWD}/jobs/maxwell/logs/%x_%j.out
-#SBATCH --error=${N4_ROOT:-$PWD}/jobs/maxwell/logs/%x_%j.err
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
 #SBATCH --time=04:00:00
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

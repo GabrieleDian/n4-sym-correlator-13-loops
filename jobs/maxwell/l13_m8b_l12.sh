@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --partition=maxcpu
 #SBATCH --job-name=l13_m8b_l12
-#SBATCH --output=${N4_ROOT:-$PWD}/jobs/maxwell/logs/%x_%j.out
-#SBATCH --error=${N4_ROOT:-$PWD}/jobs/maxwell/logs/%x_%j.err
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --error=logs/%x_%j.err
 #SBATCH --time=20:00:00
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=64

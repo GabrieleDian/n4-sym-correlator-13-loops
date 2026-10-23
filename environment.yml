@@ -1,18 +1,20 @@
-# Recreates the `bootstrap-rules` conda environment on any machine
-# (README.md "Getting started"). Then: conda activate bootstrap-rules && pip install -e ".[test,data]"
-name: bootstrap-rules
+# The Python environment of this repository, with the versions the computation used.
+#   conda env create -f environment.yml && conda activate n4-sym-correlator && pip install -e ".[test,data]"
+# pynauty must be 2.8.8.1: the canonical digests (and so every graph key) depend on nauty's version.
+# The 13-loop parquet file was written with pyarrow 25.0.0; its sha256 is reproduced only with that version.
+name: n4-sym-correlator
 channels:
   - conda-forge
 dependencies:
   - python=3.11
-  - numpy
-  - pandas
-  - pyarrow
-  - networkx
+  - numpy=2.4.6
+  - pandas=3.0.3
+  - pyarrow=24.0.0
+  - networkx=3.6.1
   - pytest
   - c-compiler        # pynauty builds nauty from source
   - pip
   - pip:
-      - planarity
-      - pynauty
+      - planarity==1.0.0
+      - pynauty==2.8.8.1
       - "huggingface_hub[cli]"

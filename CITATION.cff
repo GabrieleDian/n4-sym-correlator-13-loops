@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this code or its data, please cite the paper below."
+title: "n4-sym-correlator-13-loops: code for the thirteen-loop four-point correlator of planar N=4 SYM"
+authors:
+  - family-names: Dian
+    given-names: Gabriele
+license: MIT
+preferred-citation:
+  type: article
+  title: "The four-point correlator integrand of planar N=4 SYM at thirteen loops"
+  authors:
+    - family-names: Dian
+      given-names: Gabriele
+  year: 2026
+  notes: "arXiv number to be added"

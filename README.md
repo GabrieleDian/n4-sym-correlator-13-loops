@@ -1,0 +1,74 @@
+# n4-sym-correlator-13-loops
+
+Code for the paper *The four-point correlator integrand of planar N=4 SYM at thirteen loops* (G. Dian, 2026). It
+computes the 13-loop coefficients of the f-graph expansion of the four-point correlator of planar N=4 super Yang–Mills
+from the 12-loop ones with the cusp (double-triangle) and triangle rules, and contains every check the paper reports.
+
+The coefficients themselves (loops 1–13, one nonzero f-graph per row) are the dataset
+[`Gabriele-dian/n4-sym-correlator-13-loops`](https://huggingface.co/datasets/Gabriele-dian/n4-sym-correlator-13-loops)
+on Hugging Face.
+
+## What is where
+
+| directory | content |
+|---|---|
+| `src/bootstrap_rules/` | the Python package: f-graphs and their encoding, canonical forms (nauty), symmetry factors, the pinch and its inverse (fibres), the cusp, triangle and rung rules, exact solvers |
+| `native/` | the C++ engine: `plrun` (the 13 → 12 computation: generation of the ansatz together with the cusp equations, exact solution, audit), `pltri` (every triangle equation of a vector), `plelim` (the exact elimination by connected components) |
+| `scripts/` | the Python reference implementation of the same method (`pipeline_prototype.py`, `owner_pipeline.py`), the triangle closure that generates and fixes the graphs without a double triangle (`triangle_closure.py`), the packed inputs, the census and the comparison with the published data, the fishnet scripts, the fetching of public data |
+| `harness/` | the stages around `plrun`: input preparation, the end-game (adapter, exact certification, family injection, DT-less closure, triangle check), the free families (the local 14 → 13 equations), the 13-loop export, and the judges of every check |
+| `jobs/` | the SLURM job scripts as run on DESY's Maxwell cluster (`jobs/maxwell/`: the Python pipeline's jobs). They document the runs; paths come from environment variables (below) |
+| `reference/` | pinned inputs and expected values that the judges read, and summaries of the 13-loop run (e.g. the three DT-less values) |
+| `release/` | the conversion to the released dataset and its card |
+| `paper/` | the paper's ancillary file and figure sources |
+| `tests/` | the test suite |
+
+## Install
+
+Python (conda):
+
+    conda env create -f environment.yml        # Python 3.11, pinned numpy, pyarrow, networkx, pynauty 2.8.8.1
+    conda activate n4-sym-correlator
+    pip install -e ".[test,data]"
+
+Native engine (Linux, GCC ≥ 11, CMake ≥ 3.18, OpenMP). It needs, in one directory `$DEPS`:
+nauty 2.8.8 (`nauty-2.8.8/`, the version bundled by pynauty 2.8.8.1, so that the digests agree), Boost 1.86 headers
+(`boost-1.86.0/include`) and planarity 4.0.1.0 (`planarity-4.0.1.0/`), plus the header-only Thrust/CUB library
+(CCCL, e.g. from a CUDA toolkit; CUDA itself is not needed for the CPU build):
+
+    cmake -S native -B build/cpu -DPL_GPU=OFF -DPL_DEPS=$DEPS -DPL_CUDA_INCLUDE=<dir containing thrust/> \
+          -DCMAKE_BUILD_TYPE=Release "-DPL_MARCH=-march=native"
+    cmake --build build/cpu -j
+
+Mathematica (any recent version) is needed only to decode the published data (below).
+
+## Data
+
+    bash scripts/fetch_published.sh [loops]    # the published data of arXiv:2503.15593, loops 1-12, all f-graphs
+                                               # -> data/f_graphs/f_graph_<L>.parquet (decoded with Mathematica)
+    bash scripts/fetch_external.sh             # arXiv:2503.15593's source: the authors' figures (fishnet tests)
+
+The 13-loop result is downloaded from the Hugging Face dataset above. Working files go to `$N4_WORK` (default
+`work/`); the job scripts also use `N4_ROOT` (the repository), `N4_L13_RUN` (the 13-loop run directory) and
+`N4_CONDA_ENVS`.
+
+## Tests
+
+    PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/ -q -m "not slow"     # ~4 min
+
+## Reproducing the paper
+
+`docs/REPRODUCE.md` gives the commands for every result, stage by stage, with the measured costs. In short:
+
+| result (paper section) | entry point | cost |
+|---|---|---|
+| checks at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
+| the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr8b_cpu.sh` | about 1.6 h on one node (128 cores, 768 GB) |
+| the thirteen-loop correlator (§4) | `jobs/gr8c_chain.sh` with `jobs/gr8b_endgame.sh` | about 72 h on one node with 768 GB |
+| the free families and the local 14 → 13 equations (§5) | `harness/gr8k_target.py`, `harness/gr10_cusp14.py` (`jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`) | hours on one node |
+| the corrected twelve-loop coefficient (§7) | `pltri` (`jobs/gr9_cpu.sh`, check G9-c) | minutes |
+| the fishnets and the certificate (§8, appendix B) | `scripts/fishnet_*.py` | minutes |
+| the 13-loop file and the released dataset (appendix A) | `harness/gr12_export.py`, `release/flatten.py` | about 2 h |
+
+## Licence
+
+MIT (`LICENSE`). nauty, planarity, Boost and Thrust are external dependencies under their own licences.

@@ -1,9 +1,9 @@
 # f-graphs data format
 
-How the f-graph dataset in `data/f_graphs/` is encoded. Primary source:
-`docs/correlation_function_tools_walkthrough.txt` (ancillary documentation of
-arXiv:2503.15593, "The Four-Point Correlator of Planar sYM at Twelve Loops");
-everything below was verified computationally against the data in July 2026.
+How the f-graph data in `data/f_graphs/` is encoded. Primary source: the walkthrough notebook
+`anc/correlation_function_tools_walkthrough.nb` of arXiv:2503.15593, "The Four-Point Correlator of Planar sYM at
+Twelve Loops" (fetched into `external/` by `scripts/fetch_external.sh`); everything below was verified
+computationally against the data.
 
 ## Files
 
@@ -15,8 +15,7 @@ everything below was verified computationally against the data in July 2026.
 
 The parquet columns are exactly the three `|`-separated parts of the raw
 line-per-graph string format `dial|coefficients|numerators` the data shipped
-in, so the same parsers handle both. The raw `f_graph_12.txt` is no longer on
-disk — it was deleted after conversion (`docs/DATASET_CONSOLIDATION.md`).
+in, so the same parsers handle both.
 
 - **One row = one plane-embedded denominator graph together with all its
   f-graphs**: the row's `Numerators` (`;`-separated) and `Coefficients` (one
@@ -78,7 +77,7 @@ One character per numerator entry, decoded via the 70-character map
 
 - A denominator contributes to the correlator iff **any** coefficient char is
   non-`'0'` (`fgraphs.label_from_coefficients`).
-- **The loop-13 extension** (`scientific_log/gpu_rewrite/GR12_PREREG.md` §1). Loop 13 has 82 distinct values, 14 of
+- **The loop-13 extension.** Loop 13 has 82 distinct values, 14 of
   them outside the published alphabet. They take 14 new characters, `fgraphs.COEFF_DECODE_EXT`:
 
   | `#` | `&` | `.` | `/` | `:` | `<` | `=` | `>` | `?` | `@` | `^` | `_` | `{` | `}` |
@@ -93,14 +92,14 @@ One character per numerator entry, decoded via the 70-character map
 
 ## `f_graph_13.parquet` — written here, not by the authors
 
-The completed L = 13 vector of `scientific_log/gpu_rewrite` (GR-11: closed, CORE_CERTIFIED, coverage unmeasured; the
-two free families' values from GR-10 / GR-10b alone), transcribed by GR-12 (`harness/gr12_export.py`):
+The completed L = 13 vector (closed, every equation certified; coverage not proved; the two free families' values from
+the local 14 → 13 equations), written by `harness/gr12_export.py`:
 - **Not from the authors or Hugging Face:** written by this repository.
 - **Nonzero rows only.** A row carries only the nonzero numerators of its denominator, so a row's numerator count is
   its nonzero count, not the denominator's full numerator count; the zero sector is not enumerated at L = 13. **A
   numerator absent from this file is not known to be zero.**
 - **The value convention:** the run's values. Loop 12's row 6 (`1a4288ab…`) entered the run as 25/8 (the triangle
-  rule's value, the 2026-09-01 candidate erratum), not the published 57/8.
+  rule's value, paper §7), not the published 57/8.
 - **Our labelling.** The vertex letters are the nauty canonical labelling of the solid denominator alone; each dial
   list starts at its smallest letter, and of the two mirror embeddings the lexicographically smaller dial string is
   kept. A numerator is the smallest image under the denominator's full automorphism group. Rows are sorted by dial,
@@ -118,21 +117,17 @@ two free families' values from GR-10 / GR-10b alone), transcribed by GR-12 (`har
 - **The footer** (key `gr12`, JSON): the source run and its `CORE_CERTIFIED.json` sha256, the counts, the alphabet
   extension, the value convention, the label.
 - Verified against the run digest by digest, every dial checked as a plane embedding, and the same writer gated
-  against the published data at L = 8..12 (GR-12's verdict in `scientific_log/gpu_rewrite/notes.md`).
+  against the published data at L = 8..12.
 
 ## Sanity anchors (verified)
 
 - Loop 7: 164 rows, 107 contributing / 57 all-zero.
-- Parquet-derived denominator graphs at loop 7 match the independent
-  `den_graph_data_7.npz` of the ML repo (same WL-hash + label multisets).
 - Total 12-loop count 19 212 867 matches `planarGraphStrings[12]//Length` in
   the walkthrough.
 
 ## Provenance
 
-Loops 1..12: decoded from the ancillary data / HuggingFace repo of arXiv:2503.15593
-(`https://huggingface.co/datasets/shicanxin/correlator_12loops`). The parquet
-conversion was done in the sibling repo
-`/data/dust/user/gdian/gnns-for-bootstrap`; see its
-`scientific_log/new_file_format_adaptation/decision_log.md` for the full
-verification trail.
+Loops 1..12: the planar-graph data of arXiv:2503.15593 on Hugging Face
+(`https://huggingface.co/datasets/shicanxin/correlator_12loops`), decoded by `scripts/fetch_published.sh`
+(Mathematica's `Uncompress`, then `scripts/published_to_parquet.py`). Decoded this way, every loop is row for row
+identical to the input of the computation.

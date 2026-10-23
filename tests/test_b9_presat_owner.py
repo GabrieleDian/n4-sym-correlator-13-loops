@@ -326,7 +326,7 @@ def test_the_l12_judge_counts_an_unsampled_sacct_step_as_a_failure():
     """Round 14, finding 6: a numbered step with a blank MaxRSS was silently skipped; with the
     '|'-separated dump (the launcher keeps it now) or the old whitespace one, it is UNSAMPLED."""
     sys.path.insert(0, str(V3))
-    import judge_b9_l12 as J
+    J = pytest.importorskip("judge_b9_l12", reason="the cluster judge of the B-9 run is not shipped")
     ok = "1.0|1190899K|00:05:08|COMPLETED\n1.1|2G|00:06:20|COMPLETED\n1.batch||00:10:00|COMPLETED\n"
     steps, uns = J.parse_sacct(ok)
     assert [x for x, _ in steps] == ["1.0", "1.1"] and not uns

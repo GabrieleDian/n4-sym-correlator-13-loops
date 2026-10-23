@@ -12,7 +12,7 @@ MG-2  the coordinator: the per-node limits read at construction (SHARDED_NODE_ME
       trip hook; the per-host summary of a step; the refusal message.
 MG-3  the task side: sharded.MemGuard refuses when its guard never becomes ready.
 MG-4  the command line: --mem-guard and --mem-guard-trip refused when misused, before anything.
-MG-5  Maxwell/mem_need_guard.sh: q x per-task GiB against the smallest shard node's limit.
+MG-5  jobs/maxwell/mem_need_guard.sh: q x per-task GiB against the smallest shard node's limit.
 Slow: L = 8, N = 3 local -- an armed run, a tripped run (refused, nothing retried, no lock
       left), and its resume to the armed run's four shas.
 
@@ -35,7 +35,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sharded as sh  # noqa: E402
 
 GUARD = ROOT / "scripts" / "memguard.py"
-NEED = ROOT / "Maxwell" / "mem_need_guard.sh"
+NEED = ROOT / "jobs" / "maxwell" / "mem_need_guard.sh"
+needs_guard = pytest.mark.skipif(not NEED.exists(), reason="the Maxwell-only mem_need_guard.sh is not shipped")
 GiB = 1 << 30
 MiB = 1 << 20
 
@@ -401,6 +402,7 @@ def _need(tmp_path, args, realmem, nodelist="h[0-2]", mem_per_node=None):
     return p.returncode, p.stdout + p.stderr
 
 
+@needs_guard
 def test_mem_need_guard_admits_and_refuses(tmp_path):
     rm = {"h0": 1000, "h1": 462000, "h2": 718000}            # the coordinator's node is not a shard node
     rc, out = _need(tmp_path, "4 4 2", rm)
@@ -413,11 +415,13 @@ def test_mem_need_guard_admits_and_refuses(tmp_path):
     assert rc == 5, out
 
 
+@needs_guard
 def test_mem_need_guard_takes_the_smaller_of_realmemory_and_mem_per_node(tmp_path):
     rc, out = _need(tmp_path, "4 4 2", {"h0": 1000, "h1": 462000, "h2": 718000}, mem_per_node=10240)
     assert rc == 5, out                                           # 16 GiB > 10 GiB
 
 
+@needs_guard
 def test_mem_need_guard_unreadable_or_malformed(tmp_path):
     rm = {"h0": 1000, "h1": 462000, "h2": 718000}
     assert _need(tmp_path, "4 4 2", {"h0": 1000, "h1": 462000})[0] == 4      # h2 has no RealMemory

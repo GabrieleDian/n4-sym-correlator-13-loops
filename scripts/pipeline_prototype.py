@@ -695,7 +695,7 @@ _PACKED_INPUT = os.environ.get("BOOTSTRAP_RULES_PACKED_INPUT") == "1"
 # would mean the campaign pays 30 GiB for forgetting to set a variable.
 #
 # `BOOTSTRAP_RULES_FLAT_KNOWN=0` restores the `frozenset`. That path is
-# what `Maxwell/gate_m12_p3_control.sh` measures and what the sha gate
+# what `jobs/maxwell/gate_m12_p3_control.sh` measures and what the sha gate
 # compares against, so it must keep working -- but it is no longer
 # exercised at scale by default, which is the cost of this decision.
 _FLAT_KNOWN = os.environ.get("BOOTSTRAP_RULES_FLAT_KNOWN", "1") != "0"
@@ -6449,7 +6449,7 @@ def main(L, sweeps, budget, procs, exhaust,
         print(f"  COVERAGE (W-8, required): python scripts/"
               f"nonzero_digest_census.py --loop={L} --emit={emit} "
               f"--positive-control [--artifact=<this run's json>]  "
-              f"(Maxwell/coverage_census.sh for L >= 11)")
+              f"(jobs/maxwell/coverage_census.sh for L >= 11)")
     h = hashlib.sha256()
     for d in sorted(graphs):
         h.update(d)

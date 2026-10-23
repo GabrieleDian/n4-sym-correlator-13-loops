@@ -41,7 +41,7 @@ L <= 13).
     ... tikz --m=6 --add=0-3,1-4 [--numerators=0-4,1-3] [--nofill] [--rotate=deg] [--expect=<hex>] --out=<tex>
         one fishnet drawn in the paper's style (scripts/fishnet_figures.py builds the notes' figures)
 
-`paper_figure(name)` reads one of the paper's own figures (litterature/arXiv-2503.15593v1/figures/<name>.pdf, whose
+`paper_figure(name)` reads one of the paper's own figures (external/arXiv-2503.15593/figures/<name>.pdf, from scripts/fetch_external.sh; whose
 LaTeXiT payload is the TikZ source) back into an f-graph: the tests compare the construction with the authors'
 drawings graph for graph.
 """
@@ -443,7 +443,7 @@ def cmd_local(o):
 
 # ------------------------------------------------------------------ the paper's own figures, read back
 
-PAPER_FIGURES = ROOT / "litterature" / "arXiv-2503.15593v1" / "figures"
+PAPER_FIGURES = ROOT / "external" / "arXiv-2503.15593" / "figures"     # scripts/fetch_external.sh
 
 
 def paper_figure_source(name):

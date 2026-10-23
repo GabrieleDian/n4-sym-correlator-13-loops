@@ -209,8 +209,8 @@ struct Prev {                              // the nonzero loop-(L-1) graphs, on 
 inline std::string residue_cmd(const char *mode, int L, const std::string &in, const std::string &out)
 {
     const char *py = getenv("PL_PYTHON"), *sc = getenv("PL_RESIDUE");
-    return std::string(py ? py : "/data/dust/user/gdian/conda/envs/gpu-feasibility/bin/python") + " " +
-           (sc ? sc : "scientific_log/gpu_rewrite/harness/residue.py") + (mode ? std::string(" ") + mode : "") + " " +
+    return std::string(py ? py : "python3") + " " +
+           (sc ? sc : "harness/residue.py") + (mode ? std::string(" ") + mode : "") + " " +
            std::to_string(L) + " " + in + " " + out;
 }
 

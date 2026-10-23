@@ -1,0 +1,639 @@
+{
+ "programme": "gpu_rewrite GR-7 (GR7_PREREG.md): L = 12 end-to-end on one node, the late route (stop after S -> the closure -> --late-inject)",
+ "sources": {
+  "LI_owner": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/owner_L12_li_L12.json",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "9bd7d3c196f7234d7e51085fe2a8364a97dad749",
+   "sha256": "9a1fac0d01c651b87a94c2cad13339a7a4beeca26dece5cf81ae7a06fb156739"
+  },
+  "B9_owner": {
+   "source": "scientific_log/barren_fibres/evidence/b9_l12/owner_L12_b9_25072238.json",
+   "sha256": "6f7d73e02b2bd85838054fb93c01d63d36bb7e13f26ba6b5827a058cd098544d"
+  },
+  "closure_stopped": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/tc_stop_L12.json",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "ec99802fee7ca62a5f3bde205dee99a78f2fd888",
+   "sha256": "beb954d2803f06d094b117fc750eda86b6bb1ff6354854161ff31638711767a1",
+   "copy": "ref/tc_stop_L12.json"
+  },
+  "closure_final": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/tc_final_L12.json",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "26830019ccc42a711f8dfa2ad05024544433846b",
+   "sha256": "1381309ae20e863d2db88445dc31154501e6e463f4518898b758b0139cb5fd93",
+   "copy": "ref/tc_final_L12.json"
+  },
+  "census_completed": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/census_completed_L12.json",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "e8076d126398369c4e9f3ba3b6a9d9bcf2d4e61a",
+   "sha256": "fdfd2fd7391659cb1a5e05f107d139b67f6af58f6b96cbafbdb6b94174a59ef0",
+   "copy": "ref/census_completed_L12.json"
+  },
+  "values_completed": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/values_L12.json",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "fb175c05f1ab05fcd4e9d901a939d77d7074cde2",
+   "sha256": "d9053ebdc1e70f10c2a9a5cef35a41dafeba229c8aa0ad46d65c246b54094932",
+   "copy": "ref/values_L12.json"
+  },
+  "inject_c4": {
+   "source": "scientific_log/pipeline_completion/evidence/c4/inject_L12_c4_24896031.tsv",
+   "sha256": "3aa4997dea843ba3bef89e558d8c56b1a617454c22a20ce96733249226b35293"
+  },
+  "inject_final_li": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/li/gate/inj_final_L12.tsv",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "c8773dea0e4efbae5c66ebd6020bdb1f51119925",
+   "sha256": "aa2176c1e29233aa17705d3b34e3f94f903590303a984a38a1dc7ecd01ad1a9d",
+   "copy": "ref/inj_final_L12.tsv"
+  },
+  "fv_log": {
+   "source": "l13-memory:scientific_log/l13_memory/evidence/fv/gate/l13_fv_L12_25173542.out",
+   "branch_head": "d5b9fa61713842f559f652e8dfaa57a100eb1462",
+   "blob": "5e90a9e299f1654a0d6ec9a04d0d8b840ec0c37a",
+   "sha256": "9f0012d3284746d4158e909bd4bc53e4b1025956d91bc026d945dae5ea1330a4"
+  },
+  "expected_gr4": {
+   "source": "reference/gr4/expected_gr4.json",
+   "sha256": "da2602ca2d37c5e4dd86163142fbaa54ba50f4859fe05c2b3025e38cbf093517"
+  },
+  "gr4_L11_export_S": {
+   "source": "reference/gr4/L11/cpu_S/export_S.json",
+   "sha256": "01918cfda2fbfb61e93bf9b18d78f3a0fde572000df532c144b487d9c14ff101"
+  },
+  "gr4_L11_export_final": {
+   "source": "reference/gr4/L11/cpu_final/export_final.json",
+   "sha256": "066c2a23f5358c9006332b2249531374f965c3b3e90234ddca1e83b2bbf2b897"
+  }
+ },
+ "per_barrier": [
+  {
+   "production": "round000_d0",
+   "tag": "d0",
+   "counters": {
+    "records": 52040593,
+    "n_opened": 52040593,
+    "n_registered": 28726097,
+    "n_nonzero": 28726097,
+    "n_unknown": 0,
+    "n_dropped": 0,
+    "n_blocked": 0,
+    "new_nz": 28726097
+   },
+   "d0_pairs": 52040593,
+   "d0_parents": 28726097
+  },
+  {
+   "production": "round001_r0",
+   "tag": "r0",
+   "counters": {
+    "records": 36404005,
+    "n_opened": 88444598,
+    "n_registered": 44375472,
+    "n_nonzero": 34371454,
+    "n_unknown": 2658749,
+    "n_dropped": 22908239,
+    "n_blocked": 2344807,
+    "new_nz": 5645357
+   },
+   "drivers": 28726097,
+   "contributions": 799208773,
+   "items": 244096639,
+   "failed": 36404005,
+   "pulled": 12826591,
+   "via_row": 23577414,
+   "balanced": 452982679
+  },
+  {
+   "production": "round002_s1",
+   "tag": "s1",
+   "counters": {
+    "records": 5015112,
+    "n_opened": 93459710,
+    "n_registered": 45198284,
+    "n_nonzero": 34724912,
+    "n_unknown": 2477759,
+    "n_dropped": 24894330,
+    "n_blocked": 3735639,
+    "new_nz": 353458
+   },
+   "drivers": 5645357,
+   "contributions": 88547525,
+   "failed": 5015112,
+   "balanced": 39138605
+  },
+  {
+   "production": "round003_s2",
+   "tag": "s2",
+   "counters": {
+    "records": 450724,
+    "n_opened": 93910434,
+    "n_registered": 45314490,
+    "n_nonzero": 34747107,
+    "n_unknown": 2510001,
+    "n_dropped": 25057493,
+    "n_blocked": 3966688,
+    "new_nz": 22195
+   },
+   "drivers": 353458,
+   "contributions": 5185403,
+   "failed": 450724,
+   "balanced": 2343836
+  },
+  {
+   "production": "round004_s3",
+   "tag": "s3",
+   "counters": {
+    "records": 43022,
+    "n_opened": 93953456,
+    "n_registered": 45332893,
+    "n_nonzero": 35197495,
+    "n_unknown": 2031222,
+    "n_dropped": 25075557,
+    "n_blocked": 2763741,
+    "new_nz": 450388
+   },
+   "drivers": 22195,
+   "contributions": 325036,
+   "failed": 43022,
+   "balanced": 140965
+  },
+  {
+   "production": "round005_s4",
+   "tag": "s4",
+   "counters": {
+    "records": 807250,
+    "n_opened": 94760706,
+    "n_registered": 45497808,
+    "n_nonzero": 35256167,
+    "n_unknown": 2003023,
+    "n_dropped": 25367244,
+    "n_blocked": 2866504,
+    "new_nz": 58672
+   },
+   "drivers": 450388,
+   "contributions": 9993116,
+   "failed": 807250,
+   "balanced": 4577488
+  },
+  {
+   "production": "round006_s5",
+   "tag": "s5",
+   "counters": {
+    "records": 8053,
+    "n_opened": 94768759,
+    "n_registered": 45499260,
+    "n_nonzero": 35256395,
+    "n_unknown": 2003331,
+    "n_dropped": 25370554,
+    "n_blocked": 2871391,
+    "new_nz": 228
+   },
+   "drivers": 58672,
+   "contributions": 878906,
+   "failed": 8053,
+   "balanced": 435268
+  },
+  {
+   "production": "round007_s6",
+   "tag": "s6",
+   "counters": {
+    "records": 78,
+    "n_opened": 94768837,
+    "n_registered": 45499286,
+    "n_nonzero": 35256398,
+    "n_unknown": 2003329,
+    "n_dropped": 25370763,
+    "n_blocked": 2871431,
+    "new_nz": 3
+   },
+   "drivers": 228,
+   "contributions": 490,
+   "failed": 78,
+   "balanced": 206
+  },
+  {
+   "production": "round008_s7",
+   "tag": "s7",
+   "counters": {
+    "records": 2,
+    "n_opened": 94768839,
+    "n_registered": 45499293,
+    "n_nonzero": 35256398,
+    "n_unknown": 2003336,
+    "n_dropped": 25370800,
+    "n_blocked": 2871433,
+    "new_nz": 0
+   },
+   "drivers": 3,
+   "contributions": 2,
+   "failed": 2,
+   "balanced": 0
+  },
+  {
+   "production": "round009_s8",
+   "tag": "s8",
+   "counters": {
+    "records": 0,
+    "n_opened": 94768839,
+    "n_registered": 45499293,
+    "n_nonzero": 35256398,
+    "n_unknown": 2003336,
+    "n_dropped": 25370800,
+    "n_blocked": 2871433,
+    "new_nz": 0
+   },
+   "drivers": 0,
+   "contributions": 0,
+   "failed": 0,
+   "balanced": 0
+  },
+  {
+   "production": "round010_det",
+   "tag": "det1",
+   "counters": {
+    "records": 31396730,
+    "n_opened": 126165569,
+    "n_registered": 50292029,
+    "n_nonzero": 35503732,
+    "n_unknown": 394769,
+    "n_dropped": 47518713,
+    "n_blocked": 215076,
+    "new_nz": 247334
+   },
+   "undetermined": 2003336,
+   "triples": 41775043
+  },
+  {
+   "production": "round011_det",
+   "tag": "det2",
+   "counters": {
+    "records": 7074929,
+    "n_opened": 133240498,
+    "n_registered": 51253484,
+    "n_nonzero": 35503732,
+    "n_unknown": 57907,
+    "n_dropped": 53885157,
+    "n_blocked": 29846,
+    "new_nz": 0
+   },
+   "undetermined": 394769,
+   "triples": 7694478
+  },
+  {
+   "production": "round012_det",
+   "tag": "det3",
+   "counters": {
+    "records": 1160121,
+    "n_opened": 134400619,
+    "n_registered": 51407546,
+    "n_nonzero": 35503732,
+    "n_unknown": 11833,
+    "n_dropped": 54812390,
+    "n_blocked": 6020,
+    "new_nz": 0
+   },
+   "undetermined": 57907,
+   "triples": 1191083
+  },
+  {
+   "production": "round013_det",
+   "tag": "det4",
+   "counters": {
+    "records": 260479,
+    "n_opened": 134661098,
+    "n_registered": 51446551,
+    "n_nonzero": 35503732,
+    "n_unknown": 2978,
+    "n_dropped": 54988622,
+    "n_blocked": 1509,
+    "new_nz": 0
+   },
+   "undetermined": 11833,
+   "triples": 264237
+  },
+  {
+   "production": "round014_det",
+   "tag": "det5",
+   "counters": {
+    "records": 70626,
+    "n_opened": 134731724,
+    "n_registered": 51458276,
+    "n_nonzero": 35503732,
+    "n_unknown": 863,
+    "n_dropped": 55030243,
+    "n_blocked": 448,
+    "new_nz": 0
+   },
+   "undetermined": 2978,
+   "triples": 71532
+  },
+  {
+   "production": "round015_det",
+   "tag": "det6",
+   "counters": {
+    "records": 21074,
+    "n_opened": 134752798,
+    "n_registered": 51461804,
+    "n_nonzero": 35503732,
+    "n_unknown": 218,
+    "n_dropped": 55041836,
+    "n_blocked": 111,
+    "new_nz": 0
+   },
+   "undetermined": 863,
+   "triples": 21339
+  },
+  {
+   "production": "round016_det",
+   "tag": "det7",
+   "counters": {
+    "records": 5537,
+    "n_opened": 134758335,
+    "n_registered": 51462803,
+    "n_nonzero": 35503732,
+    "n_unknown": 95,
+    "n_dropped": 55044715,
+    "n_blocked": 48,
+    "new_nz": 0
+   },
+   "undetermined": 218,
+   "triples": 5598
+  },
+  {
+   "production": "round017_det",
+   "tag": "det8",
+   "counters": {
+    "records": 2561,
+    "n_opened": 134760896,
+    "n_registered": 51463320,
+    "n_nonzero": 35503732,
+    "n_unknown": 39,
+    "n_dropped": 55045885,
+    "n_blocked": 21,
+    "new_nz": 0
+   },
+   "undetermined": 95,
+   "triples": 2594
+  },
+  {
+   "production": "round018_det",
+   "tag": "det9",
+   "counters": {
+    "records": 1063,
+    "n_opened": 134761959,
+    "n_registered": 51463531,
+    "n_nonzero": 35503732,
+    "n_unknown": 14,
+    "n_dropped": 55046265,
+    "n_blocked": 7,
+    "new_nz": 0
+   },
+   "undetermined": 39,
+   "triples": 1077
+  },
+  {
+   "production": "round019_det",
+   "tag": "det10",
+   "counters": {
+    "records": 373,
+    "n_opened": 134762332,
+    "n_registered": 51463602,
+    "n_nonzero": 35503732,
+    "n_unknown": 4,
+    "n_dropped": 55046418,
+    "n_blocked": 2,
+    "new_nz": 0
+   },
+   "undetermined": 14,
+   "triples": 377
+  },
+  {
+   "production": "round020_det",
+   "tag": "det11",
+   "counters": {
+    "records": 62,
+    "n_opened": 134762394,
+    "n_registered": 51463613,
+    "n_nonzero": 35503732,
+    "n_unknown": 2,
+    "n_dropped": 55046445,
+    "n_blocked": 1,
+    "new_nz": 0
+   },
+   "undetermined": 4,
+   "triples": 62
+  },
+  {
+   "production": "round021_det",
+   "tag": "elim_trigger",
+   "undetermined": 2,
+   "triples": 0
+  },
+  {
+   "production": "round022_elim",
+   "tag": "drain",
+   "counters": {
+    "records": 0,
+    "n_opened": 134762394,
+    "n_registered": 51463613,
+    "n_nonzero": 35503732,
+    "n_unknown": 2,
+    "n_dropped": 55046445,
+    "n_blocked": 1,
+    "new_nz": 0
+   }
+  },
+  {
+   "production": "round023_inj",
+   "tag": "inj",
+   "counters": {
+    "records": 0,
+    "n_opened": 134762394,
+    "n_registered": 51463613,
+    "n_nonzero": 35503733,
+    "n_unknown": 0,
+    "n_dropped": 55046445,
+    "n_blocked": 0,
+    "new_nz": 1
+   }
+  },
+  {
+   "production": "round024_p1",
+   "tag": "p1-close",
+   "drivers": 247335,
+   "contributions": 626,
+   "failed": 0,
+   "balanced": 313
+  },
+  {
+   "production": "round025_audit",
+   "tag": "audit",
+   "drivers": 35503733,
+   "contributions": 853769266,
+   "failed": 0,
+   "balanced": 492892153
+  }
+ ],
+ "phase_d_end": {
+  "undetermined": 2003336,
+  "nonzero": 35256398,
+  "registered": 45499293,
+  "opened": 94768839
+ },
+ "elim": {
+  "undetermined": 2,
+  "published": 0,
+  "inconsistent": 0
+ },
+ "stopped": {
+  "undetermined": 2,
+  "digests": [
+   "0fef2355e24671be6cea38da4396691a",
+   "6f2b1215190e190aeb61ec7e34bc4d9b"
+  ]
+ },
+ "late_inject": {
+  "pairs": 4,
+  "published": 2,
+  "equal_repeats": 0,
+  "undiscovered": 2,
+  "parked": 1,
+  "parked_closed": 1,
+  "undetermined_before": 2,
+  "undetermined_after": 0
+ },
+ "audit": {
+  "drivers": 35503733,
+  "contributions": 853769266,
+  "items": 231130844,
+  "keys": 492892153,
+  "failed": 0
+ },
+ "final": {
+  "opened": 134762394,
+  "records": 134762394,
+  "discovered": 106510058,
+  "nonzero": 35503733,
+  "registered": 51463613
+ },
+ "free_pair": {
+  "6f2b1215190e190aeb61ec7e34bc4d9b": "-17/4",
+  "0fef2355e24671be6cea38da4396691a": "0"
+ },
+ "dtless": {
+  "5f51da708477c34e30c5a94156be7df9": "17/4",
+  "1a4288ab6ca6491056e7cfa7bee30870": "25/8"
+ },
+ "erratum": {
+  "digest": "1a4288ab6ca6491056e7cfa7bee30870",
+  "published": "57/8",
+  "triangle_rule": "25/8"
+ },
+ "published_nonzero": 35503735,
+ "closure_stopped": {
+  "command": "triangle_closure.py 12 --run=<S> --free-from=<S> --inject-out --out",
+  "n_equations": 7,
+  "rank": 4,
+  "solved": true,
+  "control_n": 0,
+  "reference": "ref/tc_stop_L12.json"
+ },
+ "closure_final": {
+  "command": "triangle_closure.py 12 --run=<final> --as-unknown=50 --inject-out --emit-out --out",
+  "n_equations": 1121,
+  "rank": 52,
+  "solved": true,
+  "control_n": 50,
+  "reference": "ref/tc_final_L12.json"
+ },
+ "inject_file": {
+  "sha256": "3aa4997dea843ba3bef89e558d8c56b1a617454c22a20ce96733249226b35293",
+  "copy": "ref/inject_L12_c4_24896031.tsv"
+ },
+ "inject_file_final": {
+  "sha256": "aa2176c1e29233aa17705d3b34e3f94f903590303a984a38a1dc7ecd01ad1a9d",
+  "copy": "ref/inj_final_L12.tsv",
+  "rows": [
+   [
+    "1a4288ab6ca6491056e7cfa7bee30870",
+    "25/8"
+   ],
+   [
+    "5f51da708477c34e30c5a94156be7df9",
+    "17/4"
+   ]
+  ],
+  "amendment": 1
+ },
+ "recheck": {
+  "pass_line": "RECHECK L=12: 2/2 injected free value(s) re-derived exactly -> PASS",
+  "seen_in_production": "closure tc_rc_L12 rc=0 (want 0) 19:46:28: TRIANGLE CLOSURE L=12: 54 unknowns (2 DT-less, 0 free, 50 control, 2 recheck), 1126 equations, rank 54 -> SOLVED RECHECK L=12: 2/2 injected free value(s) re-derived exactly -> PASS 13:01.26"
+ },
+ "census_completed": {
+  "ok": true,
+  "published_nonzero": 35503735,
+  "missing": 0,
+  "missing_dtless": 0,
+  "extra": 0,
+  "positive_control_detected": true
+ },
+ "values_completed": {
+  "compared": 35503735,
+  "equal": 35503734,
+  "differ": 1,
+  "differ_digests": [
+   "1a4288ab6ca6491056e7cfa7bee30870"
+  ],
+  "missing": 0,
+  "extra_nonzero": 0
+ },
+ "gr3_shas": {
+  "8": {
+   "emit.bin": "cc92a3f6d9464a18c5966c14e736c5233bd5a845f6001f4a8ba0dd6188d51d90",
+   "records.bin": "ebe1198fc98f9a6303d173f276a4a4445879be9bcdadb45168e24182992cea54",
+   "barriers_nowall": "1add595a74d78ec634b32b5030fd022647ea902dd4bd445bbfd18bd015fe898b"
+  },
+  "9": {
+   "emit.bin": "2c91f404163db1cd9ddaee3b953e074257897abd529be557071068c5bfdeb930",
+   "records.bin": "8872429e98e5f26d70e564025c30ad5b0ce975318f14268ccb3419c5233e9b8e",
+   "barriers_nowall": "1d8710edee5d6751ecb26662bf1e1a55676a036eeaa2df91237dd80ff659a24d"
+  },
+  "10": {
+   "emit.bin": "7ec36b7dd795639d04de03f01ab62fa424026d1c245189c29c6f6775f19b419a",
+   "records.bin": "990122add2b6f840ed04fed290c068014cee1a93643cd178e36c37302487dec5",
+   "barriers_nowall": "db0bd09332356fba1576d6a0d13d25482a14bbf1b2b2169c1a832e1065193fe5"
+  },
+  "11": {
+   "emit.bin": "62e246ff7846113b92969614949c19316c705a3beac98a0ac7f2d23837fc130a",
+   "records.bin": "bca7741ed746f8e0e551204e7455565b267680346d9d0173ad6153ed1ba98a27",
+   "barriers_nowall": "cba1a6229560cbfc3ecd357e7e243e767ca33a9cdbe215a804501fdf96d968e4"
+  }
+ },
+ "gr4_L11_exports": {
+  "S": {
+   "nz.bin": "04530e03353d83c41f8565ba1105c4579e8c7e9c6d160ebf6b0e4c574f2fb6a5",
+   "unknown.bin": "0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8"
+  },
+  "final": {
+   "nz.bin": "04530e03353d83c41f8565ba1105c4579e8c7e9c6d160ebf6b0e4c574f2fb6a5",
+   "unknown.bin": "0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8"
+  }
+ },
+ "dryrun_L10": {
+  "pairs": 1561,
+  "published": 1561,
+  "parked": 794,
+  "parked_closed": 794,
+  "source": "the GR-4 review's probe (iii), evidence/review_gr4/REVIEW.md item 1"
+ },
+ "reevaluation_rule": {
+  "source": "PLAN.md \u00a79.4",
+  "ram_fraction_of_node": 0.8,
+  "wall_days": 3,
+  "growth": "measured L = 11 -> L = 12 on the same build and node, wall and peak host RAM"
+ }
+}

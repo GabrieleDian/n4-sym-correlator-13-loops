@@ -15,6 +15,10 @@ from fishnet_threading import (A, Truth, base_counts, crossings, multisets,  # n
 from bootstrap_rules.canonical import cert_digest  # noqa: E402
 from bootstrap_rules.graph import FGraph, check_weights  # noqa: E402
 from bootstrap_rules.symmetry import graph_key  # noqa: E402
+from fishnet_threading import PAPER_FIGURES  # noqa: E402
+
+needs_figures = pytest.mark.skipif(not PAPER_FIGURES.is_dir(),
+                                   reason="the figures of arXiv:2503.15593: run scripts/fetch_external.sh")
 
 
 def _digest(fg):
@@ -46,6 +50,7 @@ PAPER = [
 
 
 @pytest.mark.parametrize("name,loop,value", PAPER)
+@needs_figures
 def test_paper_figure_is_the_construction(name, loop, value):
     """The authors' drawing, read back as an f-graph, IS the fishnet that its frame and numerators specify: same
     certificate, one arrangement, the stated prediction."""
@@ -60,6 +65,7 @@ def test_paper_figure_is_the_construction(name, loop, value):
     assert next(iter(r.values()))["prediction"] == value
 
 
+@needs_figures
 def test_paper_wrong_numerator_figure():
     """Fig. 3's third graph: the denominator of m6th13th46 with numerators on two crossing long diagonals -- not a
     fishnet (the fishnet those numerators specify has 17 vertices, not 16)."""
@@ -71,6 +77,7 @@ def test_paper_wrong_numerator_figure():
     assert all(x["fg"].n == 17 for x in r.values())
 
 
+@needs_figures
 def test_octahedron_is_A3():
     """m = 3: the 6-point anti-prism, the 2-loop octahedron, the only triangle-framed fishnet; coefficient A_3 = 1."""
     fg, frame, extra = paper_figure("anti6")

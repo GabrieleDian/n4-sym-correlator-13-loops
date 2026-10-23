@@ -3,7 +3,7 @@
 // Two positions use it: --inject-values at Phase S's entry (in the run identity) and --late-inject at Phase P's entry
 // (on a resume; l13_memory LI). The barrier itself (publish + the drain) is Run::inject in plrun.cu.
 //
-// The file (written by scientific_log/gpu_rewrite/harness/gr4_adapt.py): "PLINJ001", int64 count, then per entry the
+// The file (written by harness/gr4_adapt.py): "PLINJ001", int64 count, then per entry the
 // graph's 192-byte record (a map record, or a non-map record: [0] = 0, [1] = 0xFE, [2:18] = production's digest) and
 // V = 2^16 c (int32). plrun computes every entry's identity itself, from the record, with its own canonical code.
 #pragma once

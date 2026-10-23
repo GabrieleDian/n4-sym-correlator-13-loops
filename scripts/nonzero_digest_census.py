@@ -55,7 +55,7 @@ mandated triangle-closure residue) but are always printed.
 Usage:
   python scripts/nonzero_digest_census.py --loop=10 --procs=8 \\
       --emit=data/emit_L10_<tag>.tsv --positive-control \\
-      [--out=PATH.json] [--artifact=scientific_log/loop13_programme/prototype_L10_<tag>.json]
+      [--out=PATH.json] [--artifact=work/prototype_L10_<tag>.json]
 Default output: $N4_WORK/nonzero_digest_census_L<loop>.json (N4_WORK defaults to work/)
 (the location the L = 11/12 records already live at); `--artifact` also
 merges the result into the run's own JSON under "coverage".

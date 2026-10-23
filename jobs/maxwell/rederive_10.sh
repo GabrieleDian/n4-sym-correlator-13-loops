@@ -13,4 +13,4 @@ unset LD_PRELOAD
 source ${N4_ROOT:-$PWD}/jobs/maxwell/activate_module.sh
 cd ${N4_ROOT:-$PWD}
 
-python scripts/run_rederivation.py 10 --md scientific_log/phase4_rederivation/runbook.md
+python scripts/run_rederivation.py 10 --md ${N4_WORK:-$PWD/work}/runbook_10.md

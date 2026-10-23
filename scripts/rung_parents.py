@@ -23,6 +23,7 @@ Usage: python scripts/rung_parents.py <L> [--procs=P]
 """
 
 import json
+import os
 import sys
 import time
 from itertools import combinations
@@ -30,8 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-OUT = Path(__file__).resolve().parents[1] / "scientific_log" / \
-    "loop13_programme"
+OUT = Path(os.environ.get("N4_WORK", Path(__file__).resolve().parents[1] / "work"))
 
 _G = {}
 
@@ -143,6 +143,7 @@ def main(L, procs):
     ok = (n_value_bad == 0 and n_extra == 0 and not missing)
     print("D0 LAW " + ("HOLDS — parents == non-seed nonzero, values "
                        "exact" if ok else "FAILS"))
+    OUT.mkdir(parents=True, exist_ok=True)
     OUT.joinpath(f"rung_parents_L{L}.json").write_text(json.dumps({
         "loop": L, "engine": "nauty", "procs": procs,
         "n_parents": len(parents),

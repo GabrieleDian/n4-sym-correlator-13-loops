@@ -22,7 +22,7 @@ WT=$1; CJ=$2; shift 2
 LOOPS=${*:-8 9 10 11 12}
 MAIN=${N4_ROOT:-$PWD}
 SCRATCH=${N4_WORK:-$PWD/work}/scratch_t2
-EVID=$MAIN/scientific_log/pipeline_completion/evidence/c4
+EVID=${N4_WORK:-$MAIN/work}/evidence/c4
 export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0
 cd "$WT" || exit 1
 [ -e data ] || ln -s $MAIN/data data

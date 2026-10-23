@@ -1,0 +1,45 @@
+{
+ "loop": 12,
+ "n_fgraphs": 35503735,
+ "n_distinct": 35503735,
+ "published_nonzero": 35503735,
+ "reproduces_published": true,
+ "n_isomorphic_duplicates": 0,
+ "duplicate_examples": [],
+ "emit": "/data/dust/user/gdian/l13_scratch/li/L12_25145596/emitc_L12.tsv",
+ "scan_s": 205.4,
+ "campaign": {
+  "emit_nonzero": 35503735,
+  "dataset_nonzero_not_in_campaign": 0,
+  "dataset_nonzero_not_in_campaign_dtless": 0,
+  "dataset_nonzero_not_in_campaign_total": 0,
+  "campaign_nonzero_not_in_dataset": 0,
+  "missing_list": [],
+  "extra_list": [],
+  "emit_rows": 106510060,
+  "emit_undetermined": 0,
+  "known_dtless_rows": [
+   [
+    4,
+    0
+   ],
+   [
+    6,
+    0
+   ]
+  ],
+  "known_dtless_all_reported_dtless": false
+ },
+ "positive_control": {
+  "digest": "00000012f3f469d3668dd794e61a601a",
+  "row": 18797172,
+  "num": 55,
+  "dtless": false,
+  "victim_forced_non_dtless": true,
+  "missing_before": 0,
+  "missing_after": 1,
+  "detected": true
+ },
+ "ok": true,
+ "wall_s": 509.3
+}

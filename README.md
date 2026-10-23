@@ -50,12 +50,21 @@ Mathematica (any recent version) is needed only to decode the published data (be
 
 Decoded from the published data, loops 1 to 12 are row for row identical to the input of the computation. Working files go to `$N4_WORK` (default
 `work/`); the job scripts also use `N4_ROOT` (the repository), `N4_L13_RUN` (the 13-loop run directory) and
-`N4_CONDA_ENVS`.
+`N4_CONDA_ENVS`. As run, `N4_CONDA_ENVS` held two environments:
+- `bootstrap-rules`, for the Python pipeline and the tests;
+- `gpu-feasibility`, for the harness and the native build. It also provides `cmake` and the Thrust headers of a CUDA
+  toolkit, and has pyarrow 25.0.0.
+
+The environment of `environment.yml` serves for both.
 
 ## Tests
 
     PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/ -q -m "not slow"     # ~4 min
     PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/test_native_gate.py -m slow   # plrun end to end, and pltri's terms, at 8 loops
+
+Most tests read the published data (`data/f_graphs`, above). Without it they are skipped, and the reason is printed. The
+fishnet tests also need `scripts/fetch_external.sh`. From a fresh clone with `environment.yml` and the data, the fast
+suite gives 918 passed and 24 skipped (the fishnet figures and one cluster judge not shipped).
 
 ## Reproducing the paper
 

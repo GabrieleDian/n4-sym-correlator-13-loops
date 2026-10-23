@@ -9,12 +9,13 @@ L<=10: exactly the loop-8 anti-prism.
 
 Usage: python scripts/scan_dtless_par.py <L> [processes] [batch_rows]
 
-Evidence -> scientific_log/triangle_expansion/evidence/dtless_census_L<L>.json
+Output -> $N4_WORK/dtless_census_L<L>.json (N4_WORK defaults to work/)
 (hits recorded as (row_index, numerator_position) plus dial/numerator
 strings -- stable identifiers independent of global indexing).
 """
 
 import json
+import os
 import multiprocessing as mp
 import sys
 import time
@@ -77,8 +78,7 @@ def main(L, procs, batch_rows):
           f"({procs} procs); DT-less: {len(hits)}", flush=True)
     for r, p, dial, num in hits[:20]:
         print(f"  DT-less at row {r} numerator {p}: dial={dial} num={num}")
-    ev = Path(__file__).resolve().parents[1] / \
-        "scientific_log/triangle_expansion/evidence"
+    ev = Path(os.environ.get("N4_WORK", Path(__file__).resolve().parents[1] / "work"))
     ev.mkdir(parents=True, exist_ok=True)
     with open(ev / f"dtless_census_L{L}.json", "w") as f:
         json.dump({"L": L, "n_graphs": total, "n_dtless": len(hits),

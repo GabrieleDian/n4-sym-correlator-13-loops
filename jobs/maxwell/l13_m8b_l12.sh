@@ -37,12 +37,12 @@ git -C "$WT" diff --quiet $BINARY HEAD -- scripts src || { echo "REFUSED: script
 [ -e "$WT/data" ] || ln -s $MAIN/data "$WT/data"
 REF_SHAS="SHAS: system 7c02e76873aceeb8 content 03555f4cab1996b0 status 078a84cc6d19ff47 values dc3bdebd04d8aa05"
 REF_EMIT=$MAIN/data/emit_L12_b9_25072238.tsv
-INJ=$WT/scientific_log/pipeline_completion/evidence/c4/inject_L12_c4_24896031.tsv
+INJ=$WT/reference/gr7/ref/inject_L12_c4_24896031.tsv
 [ "$(sha256sum "$INJ" | cut -c1-64)" = "3aa4997dea843ba3bef89e558d8c56b1a617454c22a20ce96733249226b35293" ] || { echo "REFUSED: $INJ"; exit 4; }
 [ -f "$REF_EMIT" ] || { echo "REFUSED: no $REF_EMIT"; exit 4; }
 export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0 BOOTSTRAP_RULES_PACKED_INPUT=1 BOOTSTRAP_RULES_FLAT_KNOWN=1
 SCRATCH=${N4_WORK:-$PWD/work}/l13_scratch/m8b/L12_$SLURM_JOB_ID
-EVID=$MAIN/scientific_log/l13_memory/evidence/m8b/run_$SLURM_JOB_ID
+EVID=${N4_WORK:-$MAIN/work}/evidence/m8b/run_$SLURM_JOB_ID
 mkdir -p "$(dirname $SCRATCH)" && mkdir "$SCRATCH" && mkdir -p "$EVID" || { echo "REFUSED: $SCRATCH exists"; exit 3; }
 export BOOTSTRAP_RULES_OUT_DIR=$SCRATCH BOOTSTRAP_RULES_RECORDS_ROOT=$SCRATCH
 quota_g() { my-quota 2>/dev/null | awk '$1=="dust"{v=$3; u=substr(v,length(v)); n=substr(v,1,length(v)-1)+0;

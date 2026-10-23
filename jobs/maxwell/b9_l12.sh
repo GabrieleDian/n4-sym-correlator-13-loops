@@ -27,7 +27,7 @@ MAIN=${N4_ROOT:-$PWD}
 [ -d "$WT" ] && [ "$(readlink -f "$WT")" != "$(readlink -f $MAIN)" ] || { echo "usage: $0 <frozen worktree> rg|resume [rg job]"; exit 2; }
 case "$MODE" in rg) RGJOB=$SLURM_JOB_ID;; resume) RGJOB=$3; [ -n "$RGJOB" ] || { echo "resume needs the rg job id"; exit 2; };; *) echo "mode rg|resume"; exit 2;; esac
 SCRATCH=${N4_WORK:-$PWD/work}/scratch_t2
-EVID=$MAIN/scientific_log/barren_fibres/evidence/b9_l12; mkdir -p "$EVID"
+EVID=${N4_WORK:-$MAIN/work}/evidence/b9_l12; mkdir -p "$EVID"
 export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0 BOOTSTRAP_RULES_PACKED_INPUT=1 BOOTSTRAP_RULES_FLAT_KNOWN=1 \
        BOOTSTRAP_RULES_OUT_DIR=$SCRATCH/b9_l12_art
 mkdir -p "$BOOTSTRAP_RULES_OUT_DIR"

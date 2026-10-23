@@ -22,7 +22,7 @@
 # control; exit status is the verdict.
 #
 # Usage: sbatch jobs/maxwell/coverage_census.sh <L> <emit.tsv> <tag> [<prototype artifact json>]
-#   e.g. sbatch jobs/maxwell/coverage_census.sh 11 data/emit_L11_w5.tsv w5 scientific_log/loop13_programme/prototype_L11_w5.json
+#   e.g. sbatch jobs/maxwell/coverage_census.sh 11 data/emit_L11_w5.tsv w5 work/prototype_L11_w5.json
 unset LD_PRELOAD
 source ${N4_ROOT:-$PWD}/jobs/maxwell/activate_module.sh
 cd ${N4_ROOT:-$PWD}
@@ -33,7 +33,7 @@ L=$1; EMIT=$2; TAG=$3; ART=$4
 echo "=== node: $(hostname), L=$L emit=$EMIT tag=$TAG"; date
 python scripts/nonzero_digest_census.py --loop="$L" --procs=19 \
     --emit="$EMIT" --positive-control \
-    --out="scientific_log/loop13_programme/coverage_L${L}_${TAG}.json" \
+    --out="${N4_WORK:-$PWD/work}/coverage_L${L}_${TAG}.json" \
     ${ART:+--artifact="$ART"}
 RC=$?
 date; echo "coverage exit $RC"

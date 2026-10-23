@@ -17,4 +17,5 @@ dependencies:
   - pip:
       - planarity==1.0.0
       - pynauty==2.8.8.1
-      - "huggingface_hub[cli]"
+      - mmh3==5.3.1     # the native tests compare the C++ MurmurHash3 with it
+      - huggingface_hub   # fetch_release.sh

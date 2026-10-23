@@ -37,7 +37,7 @@ case "$USED" in *G) FREE=$(python -c "print(int(1024 - float('${USED%G}')))");; 
 [ "$FREE" -ge 30 ] 2>/dev/null || { echo "REFUSED: DUST used '$USED', free ${FREE} GB < 30 GB"; exit 3; }
 [ -e "$WT/data" ] || ln -s $MAIN/data "$WT/data"
 EMIT=${N4_WORK:-$PWD/work}/l13_scratch/m8b/L12_25122113/emit_m8bL12_25122113.tsv
-INJ=$MAIN/scientific_log/pipeline_completion/evidence/c4/inject_L12_c4_24896031.tsv
+INJ=$MAIN/reference/gr7/ref/inject_L12_c4_24896031.tsv      # C-4's injection (jobs/maxwell/c4_triangle_closure.sh)
 DIFFER=1a4288ab6ca6491056e7cfa7bee30870
 SCRATCH=${N4_WORK:-$PWD/work}/l13_scratch/nz/build12_$SLURM_JOB_ID
 mkdir -p "$(dirname $SCRATCH)" && mkdir "$SCRATCH" || { echo "REFUSED: $SCRATCH exists"; exit 3; }

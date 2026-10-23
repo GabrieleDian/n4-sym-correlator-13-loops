@@ -1,0 +1,372 @@
+{
+ "rows": [
+  {
+   "step": "det1",
+   "kind": "barrier",
+   "end12_GiB": 14.03,
+   "end13_GiB": 307.6,
+   "records_growth": 39.26,
+   "state_growth": 21.92,
+   "top_stage": "test",
+   "top_excess13_GiB": 106.3,
+   "test_factor": 1.66,
+   "peak13_GiB": 413.9
+  },
+  {
+   "step": "audit",
+   "kind": "audit",
+   "end12_GiB": 13.34,
+   "end13_GiB": 286.6,
+   "excess12_GiB": 11.55,
+   "excess_rule": "the test at F = 1.660",
+   "top_excess13_GiB": 106.3,
+   "peak13_GiB": 392.9
+  },
+  {
+   "step": "emit",
+   "kind": "emit",
+   "end12_GiB": 13.86,
+   "end13_GiB": 298.0,
+   "excess12_GiB": 3.17,
+   "excess_rule": "x the discovered graphs' growth",
+   "top_excess13_GiB": 84.7,
+   "peak13_GiB": 382.7
+  },
+  {
+   "step": "r0",
+   "kind": "barrier",
+   "end12_GiB": 14.54,
+   "end13_GiB": 271.3,
+   "records_growth": 17.23,
+   "state_growth": 18.66,
+   "top_stage": "test",
+   "top_excess13_GiB": 106.3,
+   "test_factor": 1.66,
+   "peak13_GiB": 377.6
+  },
+  {
+   "step": "setup@22",
+   "kind": "setup",
+   "end12_GiB": 13.1,
+   "end13_GiB": 281.5,
+   "excess12_GiB": 2.84,
+   "excess_rule": "x max(round-0, graphs + keys) growth",
+   "top_excess13_GiB": 75.8,
+   "peak13_GiB": 357.3
+  },
+  {
+   "step": "setup@last",
+   "kind": "setup",
+   "end13_GiB": 281.5,
+   "excess12_GiB": 2.84,
+   "excess_rule": "the L = 12 resume's excess x the final graphs + keys / its point's",
+   "top_excess13_GiB": 75.8,
+   "peak13_GiB": 357.3
+  },
+  {
+   "step": "s1",
+   "kind": "barrier",
+   "end12_GiB": 12.07,
+   "end13_GiB": 250.5,
+   "records_growth": 28.23,
+   "state_growth": 20.75,
+   "top_stage": "test",
+   "top_excess13_GiB": 106.3,
+   "test_factor": 1.66,
+   "peak13_GiB": 356.7
+  },
+  {
+   "step": "det2",
+   "kind": "barrier",
+   "end12_GiB": 13.78,
+   "end13_GiB": 298.9,
+   "records_growth": 44.46,
+   "state_growth": 21.69,
+   "top_stage": "test",
+   "top_excess13_GiB": 30.7,
+   "test_factor": 1.66,
+   "peak13_GiB": 329.6
+  },
+  {
+   "step": "det3",
+   "kind": "barrier",
+   "end12_GiB": 13.58,
+   "end13_GiB": 292.1,
+   "records_growth": 35.67,
+   "state_growth": 21.51,
+   "top_stage": "open",
+   "top_excess13_GiB": 5.9,
+   "test_factor": 1.66,
+   "peak13_GiB": 298.0
+  },
+  {
+   "step": "det4",
+   "kind": "barrier",
+   "end12_GiB": 13.59,
+   "end13_GiB": 292.2,
+   "records_growth": 34.67,
+   "state_growth": 21.5,
+   "top_stage": "open",
+   "top_excess13_GiB": 5.4,
+   "test_factor": 1.66,
+   "peak13_GiB": 297.6
+  },
+  {
+   "step": "det5",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 47.85,
+   "state_growth": 21.5,
+   "top_stage": "open",
+   "top_excess13_GiB": 0.6,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.9
+  },
+  {
+   "step": "det6",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 45.52,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.1,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.4
+  },
+  {
+   "step": "det7",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 32.01,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "det8",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 13.2,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "det9",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 19.0,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "det10",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 19.0,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "det11",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 19.0,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "drain",
+   "kind": "barrier",
+   "end12_GiB": 13.6,
+   "end13_GiB": 292.3,
+   "records_growth": 19.0,
+   "state_growth": 21.49,
+   "top_stage": "test",
+   "top_excess13_GiB": 0.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 292.3
+  },
+  {
+   "step": "s3",
+   "kind": "barrier",
+   "end12_GiB": 11.6,
+   "end13_GiB": 232.8,
+   "records_growth": 19.0,
+   "state_growth": 20.06,
+   "top_stage": "test",
+   "top_excess13_GiB": 55.3,
+   "test_factor": 1.66,
+   "peak13_GiB": 288.0
+  },
+  {
+   "step": "inj",
+   "kind": "barrier",
+   "end12_GiB": 13.1,
+   "end13_GiB": 281.5,
+   "records_growth": 19.0,
+   "state_growth": 21.49,
+   "top_stage": "ckpt",
+   "top_excess13_GiB": 1.9,
+   "test_factor": null,
+   "peak13_GiB": 283.4
+  },
+  {
+   "step": "s2",
+   "kind": "barrier",
+   "end12_GiB": 11.79,
+   "end13_GiB": 267.2,
+   "records_growth": 486.74,
+   "state_growth": 22.66,
+   "top_stage": "test",
+   "top_excess13_GiB": 13.6,
+   "test_factor": 1.66,
+   "peak13_GiB": 280.8
+  },
+  {
+   "step": "d0",
+   "kind": "barrier",
+   "end12_GiB": 14.22,
+   "end13_GiB": 256.4,
+   "records_growth": 19.29,
+   "state_growth": 18.03,
+   "top_stage": "solve",
+   "top_excess13_GiB": 5.5,
+   "test_factor": null,
+   "peak13_GiB": 261.9
+  },
+  {
+   "step": "s4",
+   "kind": "barrier",
+   "end12_GiB": 11.88,
+   "end13_GiB": 220.0,
+   "records_growth": 19.0,
+   "state_growth": 18.52,
+   "top_stage": "test",
+   "top_excess13_GiB": 16.4,
+   "test_factor": 1.66,
+   "peak13_GiB": 236.4
+  },
+  {
+   "step": "s5",
+   "kind": "barrier",
+   "end12_GiB": 11.92,
+   "end13_GiB": 220.7,
+   "records_growth": 19.0,
+   "state_growth": 18.52,
+   "top_stage": "test",
+   "top_excess13_GiB": 2.9,
+   "test_factor": 1.66,
+   "peak13_GiB": 223.5
+  },
+  {
+   "step": "s8",
+   "kind": "barrier",
+   "end12_GiB": 11.96,
+   "end13_GiB": 221.4,
+   "records_growth": 19.0,
+   "state_growth": 18.52,
+   "top_stage": "solve",
+   "top_excess13_GiB": 0.5,
+   "test_factor": 1.66,
+   "peak13_GiB": 221.9
+  },
+  {
+   "step": "s6",
+   "kind": "barrier",
+   "end12_GiB": 11.95,
+   "end13_GiB": 221.2,
+   "records_growth": 19.0,
+   "state_growth": 18.52,
+   "top_stage": "solve",
+   "top_excess13_GiB": 0.5,
+   "test_factor": 1.66,
+   "peak13_GiB": 221.7
+  },
+  {
+   "step": "s7",
+   "kind": "barrier",
+   "end12_GiB": 11.91,
+   "end13_GiB": 220.5,
+   "records_growth": 19.0,
+   "state_growth": 18.52,
+   "top_stage": "solve",
+   "top_excess13_GiB": 1.0,
+   "test_factor": 1.66,
+   "peak13_GiB": 221.5
+  },
+  {
+   "step": "setup@0",
+   "kind": "setup",
+   "end12_GiB": 7.12,
+   "end13_GiB": 118.7,
+   "excess12_GiB": 5.25,
+   "excess_rule": "x the round-0 growth",
+   "top_excess13_GiB": 88.0,
+   "peak13_GiB": 206.8
+  }
+ ],
+ "max_peak13_GiB": 413.9,
+ "max_step": "det1",
+ "test_budget_GiB": 64.0,
+ "chunk_floor13_GiB": 8.0,
+ "chunk_floor12_GiB": 1.0,
+ "d0_floor": 19.295,
+ "test_factor_F": 1.66,
+ "test_factor_from": [
+  [
+   "r0",
+   0.994
+  ],
+  [
+   "s1",
+   1.435
+  ],
+  [
+   "det1",
+   0.585
+  ],
+  [
+   "audit",
+   1.66
+  ]
+ ],
+ "page_cache13_GiB": 212.8,
+ "records13": 3610685472,
+ "kept13": 1189846987,
+ "graphs13": 2841513917,
+ "disk13_TB": {
+  "ckpt/ckpt.bin": 0.024,
+  "ckpt/graphs.seg": 0.068,
+  "ckpt/opened.seg": 0.058,
+  "ckpt/r0side.bin": 0.015,
+  "ckpt/records.seg": 0.242,
+  "ckpt/recs.seg": 0.228,
+  "emit.bin": 0.068,
+  "export": 0.031,
+  "largest spill": 0.107,
+  "records.bin": 0.169,
+  "records.idx": 0.0
+ },
+ "disk13_total_TB": 1.011
+}

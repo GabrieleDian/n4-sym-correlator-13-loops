@@ -1,0 +1,67 @@
+{
+ "source": "GR-3's gate outputs (CPU leg 25264255 = GPU leg 25266009), as reproduced by GR-3b (25269602 / 25269603); copied from evidence/gr3b/expected_gr3b.json; barriers_nowall = sha256 of the lines with 'wall' removed, json.dumps(sort_keys=True), joined by newlines with a final newline",
+ "legs": {
+  "8": {
+   "emit.bin": "cc92a3f6d9464a18c5966c14e736c5233bd5a845f6001f4a8ba0dd6188d51d90",
+   "records.bin": "ebe1198fc98f9a6303d173f276a4a4445879be9bcdadb45168e24182992cea54",
+   "barriers_nowall": "1add595a74d78ec634b32b5030fd022647ea902dd4bd445bbfd18bd015fe898b"
+  },
+  "9": {
+   "emit.bin": "2c91f404163db1cd9ddaee3b953e074257897abd529be557071068c5bfdeb930",
+   "records.bin": "8872429e98e5f26d70e564025c30ad5b0ce975318f14268ccb3419c5233e9b8e",
+   "barriers_nowall": "1d8710edee5d6751ecb26662bf1e1a55676a036eeaa2df91237dd80ff659a24d"
+  },
+  "10": {
+   "emit.bin": "7ec36b7dd795639d04de03f01ab62fa424026d1c245189c29c6f6775f19b419a",
+   "records.bin": "990122add2b6f840ed04fed290c068014cee1a93643cd178e36c37302487dec5",
+   "barriers_nowall": "db0bd09332356fba1576d6a0d13d25482a14bbf1b2b2169c1a832e1065193fe5"
+  },
+  "11": {
+   "emit.bin": "62e246ff7846113b92969614949c19316c705a3beac98a0ac7f2d23837fc130a",
+   "records.bin": "bca7741ed746f8e0e551204e7455565b267680346d9d0173ad6153ed1ba98a27",
+   "barriers_nowall": "cba1a6229560cbfc3ecd357e7e243e767ca33a9cdbe215a804501fdf96d968e4"
+  }
+ },
+ "chunked": {
+  "chunk_budget": "256MiB",
+  "device_cap_gpu": "4GiB",
+  "test_passes_leg": 4,
+  "min_chunks_L11": {
+   "d0_parents_survey": 8,
+   "r0_survey": 8,
+   "r0_open": 8,
+   "audit_survey": 8,
+   "r0_table": 4
+  }
+ },
+ "unchunked": {
+  "chunk_budget": "1TiB",
+  "max_chunks_per_pass": 1
+ },
+ "kill": {
+  "cpu_L10_stop_after": "every barrier",
+  "cpu_L11_kill_at": [
+   "1:open",
+   "1:stream",
+   "1:ckpt",
+   "2:stream",
+   "6:open",
+   "6:ckpt"
+  ],
+  "cpu_L11_resume_unchunked": "1:stream",
+  "gpu_L11": [
+   "stop-after=0",
+   "kill-at=1:stream"
+  ]
+ },
+ "negative_controls": [
+  "N1 flipped ckpt byte refused",
+  "N2 changed prev.val refused",
+  "N3 short records.seg refused",
+  "N4 PL_MUTANT_NO_TRUNCATE differs",
+  "M1 PL_MUTANT_TEST_PER_CHUNK differs",
+  "M2 PL_MUTANT_POOL_NODEDUP differs",
+  "F1-F3 PL_MUTANT_FILL_{CUSP,RUNG,SQUARE} refused at L=8"
+ ],
+ "rss_bar_cpu_chunked_L11_GB": 16.0
+}

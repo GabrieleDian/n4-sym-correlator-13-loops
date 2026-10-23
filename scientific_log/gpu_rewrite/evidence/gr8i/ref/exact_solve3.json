@@ -1,0 +1,84 @@
+{
+ "params": 51,
+ "rank": 49,
+ "determined_params": 38,
+ "free_params": 13,
+ "free_trees": [
+  {
+   "root": 0,
+   "unknowns": 1218082,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 3,
+   "unknowns": 8026,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 38,
+   "unknowns": 8026,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 64,
+   "unknowns": 1166,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 850,
+   "unknowns": 64,
+   "component_unknowns": 64
+  },
+  {
+   "root": 1063,
+   "unknowns": 1166,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 2058,
+   "unknowns": 1166,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 4404,
+   "unknowns": 222,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 68985,
+   "unknowns": 5,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 839276,
+   "unknowns": 222,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 930499,
+   "unknowns": 8,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 1023151,
+   "unknowns": 8,
+   "component_unknowns": 1238161
+  },
+  {
+   "root": 1303823,
+   "unknowns": 64,
+   "component_unknowns": 1238161
+  }
+ ],
+ "components": [
+  1238161,
+  73398,
+  64
+ ],
+ "determined_unknowns": 73398,
+ "undetermined_unknowns": 1238225,
+ "rows_all_determined": 690526,
+ "bad_rows": 0,
+ "non_dyadic": 0,
+ "nonzero_determined": 57965
+}

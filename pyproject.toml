@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bootstrap_rules"
+version = "0.1.0"
+description = "Triangle rule, rung rule and cusp rule for the graphical bootstrap of N=4 SYM four-point correlators"
+requires-python = ">=3.9"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "networkx",
+    "planarity",
+    "pynauty",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+data = ["huggingface_hub[cli]"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "slow: long-running validations (loops >= 7); deselect with -m 'not slow'",
+]

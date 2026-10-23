@@ -1,0 +1,97 @@
+"""gpu_rewrite GR-10 (GR10_PREREG.md + Amendment 1): the gate's judge.
+
+    python gr10_check.py judge --dir=<the job's output dir> --family-sha=<GR-9's family.bin sha256> --out=<verdict json>
+
+G10-a (L = 9, 10): no contradiction, no wrong value, >= 1 seed determined, on (A); (B) reported. G10-a' (L = 9): the
+first determined seed's outcome changes under the mutant (O2, or a determined value other than the published one).
+G10-b: the L = 13 bindings (l13.json's bind_pass, family.bin = GR-9's). G10-c: the L = 13 run reached one of its stops,
+and the run's listing is unchanged; its outcome is reported, not judged. PASS iff G10-a, G10-a', G10-b pass and G10-c ran.
+"""
+import json
+import sys
+
+
+def check(c, name, fn):
+    try:
+        c[name] = bool(fn())
+    except Exception as err:  # noqa: BLE001
+        c[name] = False
+        c[name + "_text"] = f"{type(err).__name__}: {err}"
+
+
+def ok(c):
+    return bool(c) and all(v for k, v in c.items() if not k.endswith("_text"))
+
+
+def judge(argv):
+    o = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
+    O = o["dir"]
+    st = {}
+    for ln in open(f"{O}/steps.jsonl"):
+        x = json.loads(ln)
+        st[x["step"]] = x
+    ran = lambda *ks: all(k in st and st[k]["exit"] == 0 for k in ks)  # noqa: E731
+    v = {"gates": {}, "report": {}}
+    a = {}
+    for L in (9, 10):
+        def ctl(L=L):
+            if not ran(f"control{L}"):
+                return False
+            j = json.load(open(f"{O}/c{L}.json"))
+            v["report"][f"control{L}"] = {k: j[k] for k in ("seeds", "determined", "correct", "wrong", "contradictions",
+                                                             "determined_B", "wrong_B", "wall_s")}
+            return j["contradictions"] == 0 and j["wrong"] == 0 and j["determined"] >= 1 and j["seeds"] == 20
+        check(a, f"L{L}", ctl)
+    v["gates"]["G10-a"] = {"pass": ok(a), "checks": a}
+    m = {}
+
+    def mut():
+        if not ran("mutant9"):
+            return False
+        c = json.load(open(f"{O}/c9.json"))
+        mm = json.load(open(f"{O}/c9m.json"))
+        first = next(x for x in c["items"] if x["s_S"]["determined"])
+        tgt = next(x for x in mm["items"] if x["seed"] == first["seed"])
+        v["report"]["mutant9"] = {"seed": first["seed"], "target": mm["mutate"], "truth": first["truth"],
+                                  "before": first["s_S"], "after": tgt["s_S"], "after_outcome": tgt["outcome"]}
+        return mm["mutate"] == first["mutant_target"] and (tgt["outcome"] == "O2" or (tgt["s_S"]["determined"] and
+                                                                                      tgt["s_S"]["value"] != first["truth"]))
+    check(m, "caught", mut)
+    v["gates"]["G10-a'"] = {"pass": ok(m), "checks": m}
+    b, c = {}, {}
+
+    def l13():
+        return json.load(open(f"{O}/l13.json"))
+    check(b, "bind_pass", lambda: l13()["bind_pass"])
+    check(b, "family_bin_is_gr9s", lambda: l13()["bind"]["family_bin_sha256"] == o["family-sha"])
+    v["gates"]["G10-b"] = {"pass": ok(b), "checks": b}
+    check(c, "ran", lambda: ran("l13") and l13().get("stop") is not None)
+    check(c, "run_unchanged", lambda: open(f"{O}/plrun_listing_before.txt").read() == open(f"{O}/plrun_listing_after.txt").read())
+    v["gates"]["G10-c"] = {"pass": ok(c), "checks": c, "note": "the outcome is reported, not judged"}
+    try:
+        j = l13()
+        v["report"]["L13"] = {"outcome": j.get("outcome"), "stop": j.get("stop"), "s_S": j.get("result", {}).get("s_S"),
+                              "s_L": j.get("result", {}).get("s_L"), "B": j.get("result_B", {}).get("s_S"),
+                              "B_s_L": j.get("result_B", {}).get("s_L"), "determined_round": j.get("determined_round"),
+                              "rounds": [{k: r[k] for k in ("round", "records", "total_graphs", "wall_s")} | {"A": r["solve"], "B": r["solve_B"]}
+                                         for r in j.get("rounds", [])],
+                              "contradictions": j.get("result", {}).get("contradictions"), "wall_s": j.get("wall_s")}
+    except Exception as err:  # noqa: BLE001
+        v["report"]["L13"] = {"error": str(err)}
+    v["verdict"] = "PASS" if all(v["gates"][g]["pass"] for g in v["gates"]) else "FAIL"
+    json.dump(v, open(o["out"], "w"), indent=1)
+    for g, x in v["gates"].items():
+        print(f"{g}: {'PASS' if x['pass'] else 'FAIL'}  " + ", ".join(f"{k}={'ok' if y else 'NO'}" for k, y in x["checks"].items()
+                                                                     if not k.endswith("_text")))
+        for k, y in x["checks"].items():
+            if k.endswith("_text"):
+                print(f"    {k}: {y}")
+    print(json.dumps(v["report"], indent=1, default=str)[:4000])
+    print(f"VERDICT: {v['verdict']}")
+    return 0
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[1] != "judge":
+        raise SystemExit(__doc__)
+    sys.exit(judge(sys.argv[2:]))

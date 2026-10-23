@@ -1,0 +1,277 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,tikz,array}
+\definecolor{hblue}{rgb}{0,0,0.575}
+\definecolor{hred}{rgb}{0.575,0.0,0.225}
+\definecolor{hgreen}{rgb}{0.0,0.4,0.2}
+\definecolor{hteal}{rgb}{0.0,0.545,0.7451}
+\tikzset{dline/.style={black,line width=0.5pt,line cap=round}}
+\tikzset{hrline/.style={red,line width=0.9pt,line cap=round}}
+\tikzset{bdot/.style={fill=black,circle,minimum size=0.25*10,inner sep=0}}
+\tikzset{nline/.style={blue,line width=0.6pt,dashed}}
+\tikzset{hgline/.style={hteal,line width=0.9pt,line cap=round,rounded corners=1pt}}
+\tikzset{hdot/.style={fill=hblue,circle,minimum size=0.3*10,inner sep=0}}
+\newcommand{\hr}[1]{{\color{hred}#1}}
+\newcommand{\cb}[1]{{\color{hblue}#1}}
+\newcommand{\cg}[1]{{\color{hgreen}#1}}
+\newcommand{\ct}[1]{{\color{hteal}#1}}
+\newcommand{\lab}[1]{\text{\footnotesize #1}}
+\newsavebox{\figbox}
+\begin{document}
+\pagestyle{empty}
+\begin{lrbox}{\figbox}
+\scalebox{1.5}{$\begin{array}{@{}c@{\qquad}c@{\qquad}c@{\qquad}c@{}}
+\lab{(a) $\ell=12$} & \lab{(b) $\ell=13$} & \lab{(c) $\ell=13$} & \lab{(d) $\ell=13$}\\[2pt]
+\begin{tikzpicture}[baseline=-2.0pt,scale=1]
+\coordinate(v1)at(0.500,0.866);
+\coordinate(v2)at(-0.500,0.866);
+\coordinate(v3)at(-1.000,0.000);
+\coordinate(v4)at(-0.500,-0.866);
+\coordinate(v5)at(0.500,-0.866);
+\coordinate(v6)at(1.000,0.000);
+\coordinate(v7)at(-0.548,0.316);
+\coordinate(v8)at(-0.113,0.604);
+\coordinate(v9)at(0.097,0.368);
+\coordinate(v10)at(-0.270,-0.268);
+\coordinate(v11)at(0.270,0.268);
+\coordinate(v12)at(-0.097,-0.368);
+\coordinate(v13)at(0.579,0.204);
+\coordinate(v14)at(0.548,-0.316);
+\coordinate(v15)at(-0.579,-0.204);
+\coordinate(v16)at(0.113,-0.604);
+\draw[draw=none,line width=0,fill=hblue!50,opacity=0.45](v7)--(v15)--(v10)--(v9)--(v8);
+\draw[draw=none,line width=0,fill=hteal!50,opacity=0.45](v11)--(v12)--(v16)--(v14)--(v13);
+\draw[draw=none,line width=0,fill=hred!50,opacity=0.45](v9)--(v10)--(v12)--(v11);
+\draw[dline](v1)--(v2);
+\draw[dline](v1)--(v6);
+\draw[dline](v1)--(v8);
+\draw[hrline](v1)--(v9);
+\draw[hrline](v1)--(v11);
+\draw[dline](v1)--(v13);
+\draw[dline](v2)--(v3);
+\draw[dline](v2)--(v7);
+\draw[dline](v2)--(v8);
+\draw[dline](v3)--(v4);
+\draw[dline](v3)--(v7);
+\draw[dline](v3)--(v15);
+\draw[dline](v4)--(v5);
+\draw[hrline](v4)--(v10);
+\draw[hrline](v4)--(v12);
+\draw[dline](v4)--(v15);
+\draw[dline](v4)--(v16);
+\draw[dline](v5)--(v6);
+\draw[dline](v5)--(v14);
+\draw[dline](v5)--(v16);
+\draw[dline](v6)--(v13);
+\draw[dline](v6)--(v14);
+\draw[dline](v7)--(v8);
+\draw[dline](v7)--(v15);
+\draw[dline](v8)--(v9);
+\draw[hrline](v9)--(v10);
+\draw[dline](v9)--(v11);
+\draw[dline](v10)--(v12);
+\draw[dline](v10)--(v15);
+\draw[hrline](v11)--(v12);
+\draw[dline](v11)--(v13);
+\draw[dline](v12)--(v16);
+\draw[dline](v13)--(v14);
+\draw[dline](v14)--(v16);
+\draw[nline](v1)to [bend right=7](v4);
+\draw[nline](v1)to [bend left=7](v4);
+\foreach\n in{1,...,16}{\node[bdot]at(v\n){};}
+\end{tikzpicture} & \begin{tikzpicture}[baseline=-2.0pt,scale=1]
+\coordinate(v1)at(0.500,0.866);
+\coordinate(v2)at(-0.500,0.866);
+\coordinate(v3)at(-1.000,0.000);
+\coordinate(v4)at(-0.500,-0.866);
+\coordinate(v5)at(0.500,-0.866);
+\coordinate(v6)at(1.000,0.000);
+\coordinate(v7)at(-0.589,0.357);
+\coordinate(v8)at(-0.300,0.519);
+\coordinate(v9)at(-0.014,0.688);
+\coordinate(v10)at(-0.555,0.041);
+\coordinate(v11)at(-0.097,0.167);
+\coordinate(v12)at(0.242,0.501);
+\coordinate(v13)at(0.580,0.281);
+\coordinate(v14)at(0.576,-0.244);
+\coordinate(v15)at(-0.533,-0.362);
+\coordinate(v16)at(0.226,-0.391);
+\coordinate(v17)at(-0.077,-0.621);
+\draw[draw=none,line width=0,fill=hblue!50,opacity=0.45](v11)--(v16)--(v14)--(v13)--(v12);
+\draw[draw=none,line width=0,fill=hteal!50,opacity=0.45](v10)--(v15)--(v17)--(v16)--(v11);
+\draw[draw=none,line width=0,fill=hred!50,opacity=0.45](v8)--(v11)--(v12)--(v9);
+\draw[draw=none,line width=0,fill=hgreen!50,opacity=0.45](v7)--(v10)--(v11)--(v8);
+\draw[dline](v1)--(v2);
+\draw[dline](v1)--(v6);
+\draw[dline](v1)--(v9);
+\draw[hrline](v1)--(v12);
+\draw[dline](v1)--(v13);
+\draw[dline](v2)--(v3);
+\draw[dline](v2)--(v7);
+\draw[hrline](v2)--(v8);
+\draw[dline](v2)--(v9);
+\draw[dline](v3)--(v4);
+\draw[dline](v3)--(v7);
+\draw[hrline](v3)--(v10);
+\draw[dline](v3)--(v15);
+\draw[dline](v4)--(v5);
+\draw[dline](v4)--(v15);
+\draw[dline](v4)--(v17);
+\draw[dline](v5)--(v6);
+\draw[dline](v5)--(v14);
+\draw[hrline](v5)--(v16);
+\draw[dline](v5)--(v17);
+\draw[dline](v6)--(v13);
+\draw[dline](v6)--(v14);
+\draw[dline](v7)--(v8);
+\draw[dline](v7)--(v10);
+\draw[dline](v8)--(v9);
+\draw[hrline](v8)--(v11);
+\draw[dline](v9)--(v12);
+\draw[hrline](v10)--(v11);
+\draw[dline](v10)--(v15);
+\draw[hrline](v11)--(v12);
+\draw[hrline](v11)--(v16);
+\draw[dline](v12)--(v13);
+\draw[dline](v13)--(v14);
+\draw[dline](v14)--(v16);
+\draw[dline](v15)--(v17);
+\draw[dline](v16)--(v17);
+\draw[nline](v1)to [bend left=10](v3);
+\draw[nline](v2)to [bend left=10](v5);
+\foreach\n in{1,...,17}{\node[bdot]at(v\n){};}
+\end{tikzpicture} & \begin{tikzpicture}[baseline=-2.0pt,scale=1]
+\coordinate(v1)at(0.500,0.866);
+\coordinate(v2)at(-0.500,0.866);
+\coordinate(v3)at(-1.000,0.000);
+\coordinate(v4)at(-0.500,-0.866);
+\coordinate(v5)at(0.500,-0.866);
+\coordinate(v6)at(1.000,0.000);
+\coordinate(v7)at(-0.591,0.262);
+\coordinate(v8)at(-0.273,0.446);
+\coordinate(v9)at(-0.000,0.656);
+\coordinate(v10)at(-0.000,0.000);
+\coordinate(v11)at(0.273,0.446);
+\coordinate(v12)at(-0.273,-0.446);
+\coordinate(v13)at(0.591,0.262);
+\coordinate(v14)at(0.591,-0.262);
+\coordinate(v15)at(-0.591,-0.262);
+\coordinate(v16)at(0.273,-0.446);
+\coordinate(v17)at(-0.000,-0.656);
+\draw[draw=none,line width=0,fill=hblue!50,opacity=0.45](v10)--(v16)--(v14)--(v13)--(v11);
+\draw[draw=none,line width=0,fill=hteal!50,opacity=0.45](v7)--(v15)--(v12)--(v10)--(v8);
+\draw[draw=none,line width=0,fill=hred!50,opacity=0.45](v8)--(v10)--(v11)--(v9);
+\draw[draw=none,line width=0,fill=hgreen!50,opacity=0.45](v10)--(v12)--(v17)--(v16);
+\draw[dline](v1)--(v2);
+\draw[dline](v1)--(v6);
+\draw[dline](v1)--(v9);
+\draw[hrline](v1)--(v11);
+\draw[dline](v1)--(v13);
+\draw[dline](v2)--(v3);
+\draw[dline](v2)--(v7);
+\draw[hrline](v2)--(v8);
+\draw[dline](v2)--(v9);
+\draw[dline](v3)--(v4);
+\draw[dline](v3)--(v7);
+\draw[dline](v3)--(v15);
+\draw[dline](v4)--(v5);
+\draw[hrline](v4)--(v12);
+\draw[dline](v4)--(v15);
+\draw[dline](v4)--(v17);
+\draw[dline](v5)--(v6);
+\draw[dline](v5)--(v14);
+\draw[hrline](v5)--(v16);
+\draw[dline](v5)--(v17);
+\draw[dline](v6)--(v13);
+\draw[dline](v6)--(v14);
+\draw[dline](v7)--(v8);
+\draw[dline](v7)--(v15);
+\draw[dline](v8)--(v9);
+\draw[hrline](v8)--(v10);
+\draw[dline](v9)--(v11);
+\draw[hrline](v10)--(v11);
+\draw[hrline](v10)--(v12);
+\draw[hrline](v10)--(v16);
+\draw[dline](v11)--(v13);
+\draw[dline](v12)--(v15);
+\draw[dline](v12)--(v17);
+\draw[dline](v13)--(v14);
+\draw[dline](v14)--(v16);
+\draw[dline](v16)--(v17);
+\draw[nline](v1)to [bend left=10](v4);
+\draw[nline](v2)to [bend left=10](v5);
+\foreach\n in{1,...,17}{\node[bdot]at(v\n){};}
+\node[font=\scriptsize] at (0.625,1.083) {$o_0$};
+\node[font=\scriptsize] at (-0.625,1.083) {$o_1$};
+\node[font=\scriptsize] at (-1.250,0.000) {$o_2$};
+\node[font=\scriptsize] at (-0.625,-1.083) {$o_3$};
+\node[font=\scriptsize] at (0.625,-1.083) {$o_4$};
+\node[font=\scriptsize] at (1.250,0.000) {$o_5$};
+\end{tikzpicture} & \begin{tikzpicture}[baseline=-2.0pt,scale=1]
+\coordinate(v1)at(0.500,0.866);
+\coordinate(v2)at(-0.500,0.866);
+\coordinate(v3)at(-1.000,0.000);
+\coordinate(v4)at(-0.500,-0.866);
+\coordinate(v5)at(0.500,-0.866);
+\coordinate(v6)at(1.000,0.000);
+\coordinate(v7)at(-0.591,0.262);
+\coordinate(v8)at(-0.273,0.446);
+\coordinate(v9)at(-0.000,0.656);
+\coordinate(v10)at(-0.000,0.000);
+\coordinate(v11)at(0.273,0.446);
+\coordinate(v12)at(-0.273,-0.446);
+\coordinate(v13)at(0.591,0.262);
+\coordinate(v14)at(0.591,-0.262);
+\coordinate(v15)at(-0.591,-0.262);
+\coordinate(v16)at(0.273,-0.446);
+\coordinate(v17)at(-0.000,-0.656);
+\draw[dline](v1)--(v2);
+\draw[dline](v1)--(v6);
+\draw[dline](v1)--(v9);
+\draw[hrline](v1)--(v11);
+\draw[dline](v1)--(v13);
+\draw[dline](v2)--(v3);
+\draw[dline](v2)--(v7);
+\draw[hrline](v2)--(v8);
+\draw[dline](v2)--(v9);
+\draw[dline](v3)--(v4);
+\draw[dline](v3)--(v7);
+\draw[dline](v3)--(v15);
+\draw[dline](v4)--(v5);
+\draw[hrline](v4)--(v12);
+\draw[dline](v4)--(v15);
+\draw[dline](v4)--(v17);
+\draw[dline](v5)--(v6);
+\draw[dline](v5)--(v14);
+\draw[hrline](v5)--(v16);
+\draw[dline](v5)--(v17);
+\draw[dline](v6)--(v13);
+\draw[dline](v6)--(v14);
+\draw[dline](v7)--(v8);
+\draw[dline](v7)--(v15);
+\draw[dline](v8)--(v9);
+\draw[hrline](v8)--(v10);
+\draw[dline](v9)--(v11);
+\draw[hrline](v10)--(v11);
+\draw[hrline](v10)--(v12);
+\draw[hrline](v10)--(v16);
+\draw[dline](v11)--(v13);
+\draw[dline](v12)--(v15);
+\draw[dline](v12)--(v17);
+\draw[dline](v13)--(v14);
+\draw[dline](v14)--(v16);
+\draw[dline](v16)--(v17);
+\draw[nline](v1)to [bend left=10](v5);
+\draw[nline](v2)to [bend left=10](v4);
+\foreach\n in{1,...,17}{\node[bdot]at(v\n){};}
+\end{tikzpicture}\\[6pt]
+\cb{A_5}\ct{A_5}\hr{A_4}={-}4 & \cb{A_5}\ct{A_5}\hr{A_4}\cg{A_4}=4 & \cb{A_5}\ct{A_5}\hr{A_4}\cg{A_4}=4 & \lab{not a fishnet}\\[1pt]
+\lab{published: ${-}4$} & \lab{computed: $4$} & \lab{computed: $\mathbf{3}$} & \lab{computed: ${-}2$}
+\end{array}$}
+\end{lrbox}
+\setlength{\pdfpagewidth}{\dimexpr\wd\figbox+8pt\relax}
+\setlength{\pdfpageheight}{\dimexpr\ht\figbox+\dp\figbox+8pt\relax}
+\setlength{\hoffset}{-1in}\setlength{\voffset}{-1in}
+\setlength{\oddsidemargin}{4pt}\setlength{\topmargin}{4pt}
+\setlength{\headheight}{0pt}\setlength{\headsep}{0pt}
+\noindent\usebox{\figbox}
+\end{document}

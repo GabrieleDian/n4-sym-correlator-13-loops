@@ -1,0 +1,18 @@
+# Recreates the `bootstrap-rules` conda environment on any machine
+# (README.md "Getting started"). Then: conda activate bootstrap-rules && pip install -e ".[test,data]"
+name: bootstrap-rules
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - pandas
+  - pyarrow
+  - networkx
+  - pytest
+  - c-compiler        # pynauty builds nauty from source
+  - pip
+  - pip:
+      - planarity
+      - pynauty
+      - "huggingface_hub[cli]"

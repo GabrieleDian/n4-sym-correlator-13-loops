@@ -1,0 +1,51 @@
+{
+ "programme": "gpu_rewrite GR-8l whole-family triangle scan",
+ "loop": 13,
+ "run": "/data/dust/user/gdian/l13_gr8c/run",
+ "family": "/data/dust/user/gdian/gpu_scratch/gr8k/family.npz",
+ "family_sha256": "87870df89d89d587082099715a9dbce01baba18084f113eb867d96c46caa8418",
+ "procs": 96,
+ "chunks": 16,
+ "passes": {
+  "A'": {
+   "graphs": 1238225,
+   "orbits": 29993577
+  },
+  "A": {
+   "graphs": 695597375,
+   "orbits": 16767350087,
+   "hits": 7933820,
+   "sites": 962889
+  },
+  "B": {
+   "graphs": 35503735,
+   "orbits": 1388488664,
+   "hits": 579591,
+   "sites": 269710
+  }
+ },
+ "n_sites": 4299011,
+ "n_seeing": {
+  "large": 0,
+  "small": 0
+ },
+ "n_contradiction": 0,
+ "contradictions": [],
+ "blind_nontrivial": 218703,
+ "seeing_sites": [],
+ "rank": 0,
+ "inconsistent": false,
+ "s": {},
+ "outcome": {
+  "large": "O3",
+  "small": "O3"
+ },
+ "table_sha256": "ef65072a8adccaf454f35575db5f6631f595f6f9823ddf2952009ad7c77676a9",
+ "table": "/data/dust/user/gdian/gpu_scratch/gr8l/L13_sites.tsv.gz",
+ "gr8k_sites": {
+  "n": 4839,
+  "missing": 0,
+  "differ": 0
+ },
+ "wall_s": 32536.7
+}

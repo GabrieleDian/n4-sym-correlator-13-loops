@@ -173,7 +173,7 @@ def judge(argv):
         print(f"G9-e L13: {re_['sites']:,} sites, holds {re_['holds']:,} (non-trivial {re_['nontrivial']:,}), violations "
               f"{re_['violations']:,}, seeing {re_['seeing']:,}, wall {re_['wall_s']} s")
     print(f"VERDICT: {v['verdict']}")
-    return 0
+    return 0 if v["verdict"] == "PASS" else 1
 
 
 if __name__ == "__main__":

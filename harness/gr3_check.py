@@ -163,7 +163,8 @@ def main():
     gates = [k for k in res if k.startswith("G3")]
     res["verdict"] = "PASS" if all("PASS" in res[k] for k in gates) else "FAIL"
     print(json.dumps(res, indent=1, default=str))
+    return 0 if res["verdict"] == "PASS" else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

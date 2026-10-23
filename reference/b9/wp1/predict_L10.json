@@ -1,0 +1,222 @@
+{
+ "loop": 10,
+ "push": "/data/dust/user/gdian/bf_scratch/b8b/push_current/cusp_10_9.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_10_9.parquet",
+   641485525,
+   "1330956f6f8aaadccf93b5e0b9a570f79bea6bf7b196225e5a63bdcd477c1d5b"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict.py",
+  "size": 7880,
+  "mtime_ns": 1790658327691019000,
+  "sha256": "8f2c5767ec69f71b5fc23fc7add0100e452d5a927ece5ab4722d2f4ba1649e24"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "registry": "zeros dropped (owner mode)",
+ "budget": 1,
+ "policies": {
+  "std": {
+   "policy": "std",
+   "barriers": [
+    [
+     "r0",
+     1194746
+    ],
+    [
+     "s1",
+     822746
+    ],
+    [
+     "s2",
+     45820
+    ],
+    [
+     "s3",
+     1575
+    ],
+    [
+     "s4",
+     0
+    ],
+    [
+     "det",
+     488
+    ],
+    [
+     "det",
+     52
+    ],
+    [
+     "det",
+     8
+    ],
+    [
+     "p1",
+     0
+    ]
+   ],
+   "n_barriers": 9,
+   "opened": 2065435,
+   "registry": 163473,
+   "system_sha": "c581ca1762050899",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 73.6
+  },
+  "presat_noundec": {
+   "policy": "presat_noundec",
+   "barriers": [
+    [
+     "r0",
+     1194746
+    ],
+    [
+     "s1",
+     64878
+    ],
+    [
+     "s2",
+     5828
+    ],
+    [
+     "s3",
+     36
+    ],
+    [
+     "s4",
+     0
+    ],
+    [
+     "det",
+     1130
+    ],
+    [
+     "det",
+     241
+    ],
+    [
+     "det",
+     54
+    ],
+    [
+     "det",
+     6
+    ],
+    [
+     "det",
+     2
+    ],
+    [
+     "det",
+     4
+    ],
+    [
+     "p1",
+     0
+    ]
+   ],
+   "n_barriers": 12,
+   "opened": 1266925,
+   "registry": 156310,
+   "system_sha": "edd865c9c79fffb6",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 139.9
+  }
+ },
+ "control": {
+  "artifact": "scientific_log/pipeline_completion/evidence/c2/owner_L10_c2_24882382_on.json",
+  "artifact_sha256": "a33bc4ee0c0b5fa19701c38f46cea6653a703393e9a4eee57b73bcb687b27f18",
+  "real_barriers": [
+   [
+    "r0",
+    1194746
+   ],
+   [
+    "s1",
+    822746
+   ],
+   [
+    "s2",
+    45820
+   ],
+   [
+    "s3",
+    1575
+   ],
+   [
+    "s4",
+    0
+   ],
+   [
+    "det",
+    488
+   ],
+   [
+    "det",
+    52
+   ],
+   [
+    "det",
+    8
+   ],
+   [
+    "p1",
+    0
+   ]
+  ],
+  "pred_barriers": [
+   [
+    "r0",
+    1194746
+   ],
+   [
+    "s1",
+    822746
+   ],
+   [
+    "s2",
+    45820
+   ],
+   [
+    "s3",
+    1575
+   ],
+   [
+    "s4",
+    0
+   ],
+   [
+    "det",
+    488
+   ],
+   [
+    "det",
+    52
+   ],
+   [
+    "det",
+    8
+   ],
+   [
+    "p1",
+    0
+   ]
+  ],
+  "barriers_equal": true,
+  "real_system_sha": "c581ca1762050899",
+  "system_sha_equal": true,
+  "real_records": 2065435,
+  "records_equal": true,
+  "PASS": true
+ },
+ "wall_s": 288.3
+}

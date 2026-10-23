@@ -97,7 +97,18 @@ def main(argv):
                      "member_graphs": {m: sorted([list(k), v] for k, v in graphs[m].adj.items()) for m in members}}
         print(name, {k: v for k, v in out[name].items() if k != "member_graphs"}, flush=True)
     json.dump(out, open(o["out"], "w"), indent=1)
+    bad = [n for n, r in out.items() if not certified(r)]
+    if bad:
+        print(f"FAIL: the certificate of {', '.join(bad)} is not re-derived in full by unpinch", flush=True)
+    return 1 if bad else 0
+
+
+def certified(r):
+    """Every equation of the certificate found and identical under `unpinch`, and the re-summed combination the unit
+    vector of its target."""
+    return (r["found"] == r["identical_under_unpinch"] == r["equations"] > 0
+            and r["certificate_sum_is_unit_vector"] and r["value"] is not None)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

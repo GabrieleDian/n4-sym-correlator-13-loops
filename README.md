@@ -29,16 +29,21 @@ developed (GR-9, G-3, C-4, B-9, M-8b, …) and often cite their notes in the dev
 
 ## Install
 
-Python (conda):
+Python (conda), two environments, as the computation used them:
 
-    conda env create -f environment.yml        # Python 3.11, pinned numpy, pyarrow, networkx, pynauty 2.8.8.1
-    conda activate n4-sym-correlator
+    conda env create -f environment.yml        # the Python pipeline and the tests: Python 3.11, numpy, pyarrow 24.0.0,
+    conda activate n4-sym-correlator           #   networkx, pynauty 2.8.8.1
     pip install -e ".[test,data]"
+
+    conda env create -f environment-native.yml # the harness, the native build and the exports: pyarrow 25.0.0 (the
+    conda activate n4-native                   #   writer of the released files), cmake, the Thrust headers
+    pip install -e .
 
 Native engine (Linux, GCC ≥ 11, CMake ≥ 3.18, OpenMP). It needs, in one directory `$DEPS`:
 nauty 2.8.8 (`nauty-2.8.8/`, the version bundled by pynauty 2.8.8.1, so that the digests agree), Boost 1.86 headers
 (`boost-1.86.0/include`) and planarity 4.0.1.0 (`planarity-4.0.1.0/`), plus the header-only Thrust/CUB library
-(CCCL, e.g. from a CUDA toolkit; CUDA itself is not needed for the CPU build):
+(CCCL, e.g. from a CUDA toolkit, or `$CONDA_PREFIX/targets/x86_64-linux/include` in `environment-native.yml`; CUDA
+itself is not needed for the CPU build):
 
     cmake -S native -B build/cpu -DPL_GPU=OFF -DPL_DEPS=$DEPS -DPL_CUDA_INCLUDE=<dir containing thrust/> \
           -DCMAKE_BUILD_TYPE=Release "-DPL_MARCH=-march=native"
@@ -56,11 +61,10 @@ Mathematica (any recent version) is needed only to decode the published data (be
 Decoded from the published data, loops 1 to 12 are row for row identical to the input of the computation. Working files go to `$N4_WORK` (default
 `work/`); the job scripts also use `N4_ROOT` (the repository), `N4_L13_RUN` (the 13-loop run directory) and
 `N4_CONDA_ENVS`. As run, `N4_CONDA_ENVS` held two environments:
-- `bootstrap-rules`, for the Python pipeline and the tests;
-- `gpu-feasibility`, for the harness and the native build. It also provides `cmake` and the Thrust headers of a CUDA
-  toolkit, and has pyarrow 25.0.0.
+- `bootstrap-rules`, for the Python pipeline and the tests: `environment.yml`;
+- `gpu-feasibility`, for the harness, the native build and the exports: `environment-native.yml`.
 
-The environment of `environment.yml` serves for both.
+Create them under these names (`conda env create -f … -n <name>`), or edit the jobs' environment lines.
 
 ## Tests
 
@@ -73,20 +77,21 @@ suite gives 918 passed and 24 skipped (the fishnet figures and one cluster judge
 
 ## Reproducing the paper
 
-`docs/REPRODUCE.md` gives the commands for every result, stage by stage, with the measured costs. In short:
+`docs/REPRODUCE.md` gives the commands for every result computed here, stage by stage, with the measured costs; its last
+section lists what the paper takes from elsewhere (the light-like limits of the companion paper). In short:
 
 | result (paper section) | entry point | cost |
 |---|---|---|
 | the published coefficients satisfy the cusp, triangle and rung equations, 2 → 1 to 11 → 10 (§4) | `scripts/gen_{cusp,triangle,square}_equations.py`, `scripts/ooc_campaign.py`, `scripts/run_rederivation.py`, `scripts/rederive_ooc.py` | seconds to hours on one node |
 | the Python version of the method at 8–11 loops (§4) | `scripts/owner_pipeline.py` + `scripts/triangle_closure.py` + `scripts/emit_vs_published.py` | minutes; L = 11 on five nodes |
 | the native engine at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
-| the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr8b_cpu.sh` | about 1.6 h on one node (128 cores, 768 GB) |
+| the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr7_cpu.sh` (its L = 12 leg) | 94 minutes on one node (128 cores, 768 GB) |
 | the thirteen-loop correlator (§4) | `jobs/gr8c_chain.sh` with `jobs/gr8b_endgame.sh` | about 72 h on one node with 768 GB |
-| the free families and the local 14 → 13 equations (§5) | `harness/family_structure.py`, `harness/gr8k_target.py`, `harness/gr10_cusp14.py` (`jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`) | hours on one node |
-| the statistics of the coefficients (§6) | `scripts/paper_tables.py` | about 20 minutes |
+| the free families and the local 14 → 13 equations (§5) | `harness/family_structure.py`, `harness/gr8k_target.py`, `harness/gr8l_full.py`, `harness/gr10_cusp14.py` (`jobs/gr8k_target.sh`, `jobs/gr8l_full.sh`, `jobs/gr9_cpu.sh`, `jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`), between steps of the 13-loop run | hours on one node |
+| the statistics of the coefficients (§6) | `scripts/paper_tables.py`; the anti-prism, `harness/gr12_m42.py` | about 20 minutes |
 | the corrected twelve-loop coefficient (§7, table of appendix A) | `pltri pub … --terms` (`jobs/gr9_cpu.sh`, check G9-c) + `scripts/paper_row6.py` | minutes on one node |
 | the fishnets, the certificate and the ancillary file (§8, appendix B) | `scripts/fishnet_*.py` | minutes |
-| the 13-loop file and the released dataset (appendix A) | `harness/gr12_export.py`, `release/flatten.py` | about 2 h |
+| the 13-loop file and the released dataset (appendix A) | `jobs/gr12_l13.sh`, `release/export_1_11.sh`, `jobs/gr12_l12.sh`, `release/build.sh` | hours |
 
 ## Licence
 

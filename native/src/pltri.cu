@@ -82,15 +82,17 @@ std::string hexs(const uint8_t *b, int n)
     return s;
 }
 
-std::string b2_256(const Map &m)
+std::string b2_hex(const uint8_t *p, size_t n, int outlen)
 {
-    res::Blake2b s(32);
+    res::Blake2b s(outlen);
     const size_t B = 1 << 26;
-    for (size_t o = 0; o < m.n; o += B) s.update(m.p + o, std::min(B, m.n - o));
-    uint8_t h[32];
+    for (size_t o = 0; o < n; o += B) s.update(p + o, std::min(B, n - o));
+    uint8_t h[64];
     s.final(h);
-    return hexs(h, 32);
+    return hexs(h, outlen);
 }
+
+std::string b2_256(const Map &m) { return b2_hex(m.p, m.n, 32); }
 
 // export.json's "<file>": {"bytes": N, "blake2b256": "<hex>"
 std::string json_field(const std::string &js, const std::string &file, const std::string &key)
@@ -230,9 +232,13 @@ int main(int argc, char **argv)
             if (b2_256(*f.second) != json_field(js, f.first, "blake2b256")) refuse(f.first + "'s BLAKE2b-256 differs from export.json");
         }
         long rows = atol(json_field(js, "recs_seg", "rows").c_str());
+        if (rows <= 0 || atol(json_field(js, "recs_seg", "bytes").c_str()) != rows * (long)res::REC)
+            refuse("export.json's recs_seg: bytes are not rows x the record size");
         if (rs.n < (size_t)rows * res::REC) refuse("recs.seg is shorter than export.json's prefix");
-        binding = "nz.bin, unknown.bin = export.json's BLAKE2b-256; recs.seg " + std::to_string(rs.n) + " bytes >= the bound prefix of " +
-                  std::to_string(rows) + " rows";
+        if (b2_hex(rs.p, (size_t)rows * res::REC, 16) != json_field(js, "recs_seg", "blake2b128"))
+            refuse("recs.seg's first " + std::to_string(rows) + " records are not the exported prefix (BLAKE2b-128)");
+        binding = "nz.bin, unknown.bin = export.json's BLAKE2b-256; recs.seg's prefix of " + std::to_string(rows) +
+                  " records = export.json's BLAKE2b-128";
         if (nz.n % 24 || un.n % 20 || fm.n % 37) refuse("nz.bin / unknown.bin / family.bin: a partial row");
         for (size_t i = 0; i < nz.n / 24; i++) {
             int32_t V = rd<int32_t>(nz.p + 24 * i + 16);

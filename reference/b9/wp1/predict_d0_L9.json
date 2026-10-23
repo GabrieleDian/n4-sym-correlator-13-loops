@@ -1,0 +1,62 @@
+{
+ "loop": 9,
+ "push": "data/equations/cusp_9_8.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_9_8.parquet",
+   25765538,
+   "2f3c944f244a631658b25a9819e10dd358c02535f041db3fe0e83c64db5c017e"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict_d0.py",
+  "size": 6875,
+  "mtime_ns": 1790659945195279000,
+  "sha256": "0148b5f141390b3a89db1f049648ff30f24c7a56819a22d6a85a5a991dcf5bfd"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "registry": "zeros dropped (owner mode)",
+ "budget": 1,
+ "policies": {
+  "owner_presat_d0": {
+   "policy": "owner_presat_d0",
+   "barriers": [
+    [
+     "d0",
+     17479
+    ],
+    [
+     "r0",
+     10799
+    ],
+    [
+     "s1",
+     5
+    ],
+    [
+     "s2",
+     0
+    ],
+    [
+     "det",
+     53
+    ]
+   ],
+   "n_barriers": 5,
+   "registration_pairs": 17479,
+   "registered_d0_graphs": 9139,
+   "inherit_nonzero_total": 9139,
+   "opened": 28336,
+   "registry": 11882,
+   "system_sha": "4e72b7f78d76845c",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0
+  }
+ },
+ "wall_s": 16.7
+}

@@ -1,7 +1,8 @@
-# The Python environment of this repository, with the versions the computation used.
+# The environment of the Python pipeline and the tests (the jobs' `bootstrap-rules`), with the versions the
+# computation used.
 #   conda env create -f environment.yml && conda activate n4-sym-correlator && pip install -e ".[test,data]"
 # pynauty must be 2.8.8.1: the canonical digests (and so every graph key) depend on nauty's version.
-# The 13-loop parquet file was written with pyarrow 25.0.0; its sha256 is reproduced only with that version.
+# The harness, the native build and the exports use environment-native.yml (pyarrow 25.0.0, cmake, Thrust headers).
 name: n4-sym-correlator
 channels:
   - conda-forge

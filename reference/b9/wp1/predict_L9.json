@@ -1,0 +1,134 @@
+{
+ "loop": 9,
+ "push": "data/equations/cusp_9_8.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_9_8.parquet",
+   25765538,
+   "2f3c944f244a631658b25a9819e10dd358c02535f041db3fe0e83c64db5c017e"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict.py",
+  "size": 7880,
+  "mtime_ns": 1790658327691019000,
+  "sha256": "8f2c5767ec69f71b5fc23fc7add0100e452d5a927ece5ab4722d2f4ba1649e24"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "registry": "zeros dropped (owner mode)",
+ "budget": 1,
+ "policies": {
+  "std": {
+   "policy": "std",
+   "barriers": [
+    [
+     "r0",
+     92491
+    ],
+    [
+     "s1",
+     56507
+    ],
+    [
+     "s2",
+     167
+    ],
+    [
+     "det",
+     11
+    ]
+   ],
+   "n_barriers": 4,
+   "opened": 149176,
+   "registry": 11997,
+   "system_sha": "fac51daa536e5e82",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 4.5
+  },
+  "presat_noundec": {
+   "policy": "presat_noundec",
+   "barriers": [
+    [
+     "r0",
+     92491
+    ],
+    [
+     "s1",
+     2120
+    ],
+    [
+     "s2",
+     4
+    ],
+    [
+     "s3",
+     0
+    ],
+    [
+     "det",
+     31
+    ]
+   ],
+   "n_barriers": 5,
+   "opened": 94646,
+   "registry": 11520,
+   "system_sha": "7ab832ffb7f9c7fe",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 7.5
+  }
+ },
+ "control": {
+  "artifact": "/data/dust/user/gdian/scratch_t2/art/owner_L9_c2login_202609232355_L9_on.json",
+  "artifact_sha256": "6c1cc3b59aa232a1c01134bd7bdface1bba4ab903497f7a733510a77d5e538dd",
+  "real_barriers": [
+   [
+    "r0",
+    92491
+   ],
+   [
+    "s1",
+    56507
+   ],
+   [
+    "s2",
+    167
+   ],
+   [
+    "det",
+    11
+   ]
+  ],
+  "pred_barriers": [
+   [
+    "r0",
+    92491
+   ],
+   [
+    "s1",
+    56507
+   ],
+   [
+    "s2",
+    167
+   ],
+   [
+    "det",
+    11
+   ]
+  ],
+  "barriers_equal": true,
+  "real_system_sha": "fac51daa536e5e82",
+  "system_sha_equal": true,
+  "real_records": 149176,
+  "records_equal": true,
+  "PASS": true
+ },
+ "wall_s": 15.8
+}

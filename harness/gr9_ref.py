@@ -304,7 +304,9 @@ def cmd_devdata(argv):
         open(os.path.join(out, "l13", "export", name), "wb").write(b)
         files[name] = {"bytes": len(b), "blake2b256": hashlib.blake2b(b, digest_size=32).hexdigest(), "row": w}
     open(os.path.join(out, "l13", "family.bin"), "wb").write(b"".join(famr))
-    json.dump({"format": "PLEXP02 (development, synthetic)", "recs_seg": {"rows": ncur, "bytes": ncur * REC}, "files": files},
+    rb = hashlib.blake2b(open(os.path.join(g3, "cur.rec"), "rb").read(ncur * REC), digest_size=16).hexdigest()
+    json.dump({"format": "PLEXP02 (development, synthetic)",
+               "recs_seg": {"rows": ncur, "bytes": ncur * REC, "blake2b128": rb}, "files": files},
               open(os.path.join(out, "l13", "export", "export.json"), "w"))
     print(json.dumps({"cur": ncur, "prev": nprev, "nz": len(nzr), "family": len(famr), "cur_nonzero": int((cv != 0).sum()),
                       "prev_nonzero": int((pv != 0).sum())}))

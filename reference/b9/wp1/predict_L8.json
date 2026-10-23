@@ -1,0 +1,146 @@
+{
+ "loop": 8,
+ "push": "/data/dust/user/gdian/bf_scratch/b8b/push_current/cusp_8_7.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_8_7.parquet",
+   1417344,
+   "7780341803ed29444327adc2216e35d6d350cd33becd1e2e08245deb234e8d57"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict.py",
+  "size": 7880,
+  "mtime_ns": 1790658327691019000,
+  "sha256": "8f2c5767ec69f71b5fc23fc7add0100e452d5a927ece5ab4722d2f4ba1649e24"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "registry": "zeros dropped (owner mode)",
+ "budget": 1,
+ "policies": {
+  "std": {
+   "policy": "std",
+   "barriers": [
+    [
+     "r0",
+     8304
+    ],
+    [
+     "s1",
+     4114
+    ],
+    [
+     "s2",
+     163
+    ],
+    [
+     "s3",
+     5
+    ],
+    [
+     "s4",
+     0
+    ]
+   ],
+   "n_barriers": 5,
+   "opened": 12586,
+   "registry": 1128,
+   "system_sha": "fddab099f0b5c4eb",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 0.4
+  },
+  "presat_noundec": {
+   "policy": "presat_noundec",
+   "barriers": [
+    [
+     "r0",
+     8304
+    ],
+    [
+     "s1",
+     441
+    ],
+    [
+     "s2",
+     29
+    ],
+    [
+     "s3",
+     2
+    ],
+    [
+     "s4",
+     0
+    ]
+   ],
+   "n_barriers": 5,
+   "opened": 8776,
+   "registry": 1111,
+   "system_sha": "9ad259a1c323987d",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 0.7
+  }
+ },
+ "control": {
+  "artifact": "/data/dust/user/gdian/scratch_t2/art/owner_L8_c2login_202609232355_L8_on.json",
+  "artifact_sha256": "a59c4df2bc2b62b688256c62ab34381540459c774e5f2fd8cf808183caca96c6",
+  "real_barriers": [
+   [
+    "r0",
+    8304
+   ],
+   [
+    "s1",
+    4114
+   ],
+   [
+    "s2",
+    163
+   ],
+   [
+    "s3",
+    5
+   ],
+   [
+    "s4",
+    0
+   ]
+  ],
+  "pred_barriers": [
+   [
+    "r0",
+    8304
+   ],
+   [
+    "s1",
+    4114
+   ],
+   [
+    "s2",
+    163
+   ],
+   [
+    "s3",
+    5
+   ],
+   [
+    "s4",
+    0
+   ]
+  ],
+  "barriers_equal": true,
+  "real_system_sha": "fddab099f0b5c4eb",
+  "system_sha_equal": true,
+  "real_records": 12586,
+  "records_equal": true,
+  "PASS": true
+ },
+ "wall_s": 1.8
+}

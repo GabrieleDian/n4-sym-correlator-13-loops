@@ -1,0 +1,18 @@
+561538a5b74c992dc8607bd52ce5a1e302893ea9fcff279a46f9547f48e7145d  predict_v3_L7_b1.json
+d4ef4d88d5678564ddcc172ec0307ef05a3c8c245e3c426de3167be7599efd69  predict_v3_L7_b0.json
+d3469b39f195c88a6592db5e83d4592577c0c19df377717ab43fa0a28f4d9f2b  predict_v3_L8_b1.json
+1056100c0a9006acf969c8946952568add788ddb355b0474719268bb73719728  predict_v3_L8_b0.json
+ecd1efc217cd267041cc458d83fa76d0e786f3434c235de55f9178945de448ff  predict_v3_L8_b1_k1000.json
+e94a36bea99c1a75ad90fc9c1eca3aa068750478cd906f535a40c72679672dc6  predict_v3_L9_b1.json
+06bc2e4a3a48eed248ade1dbbd5176426d357e11810b1884849d80f9e1ec6bb1  predict_v3_L9_b0.json
+b142fe1690fb50312755779b85297a02b6b1cedd33cfb2953b94d534373430da  predict_v3_L10_b1.json
+48b7ddcb360bde5d0c1b43462a1c9b3103408b434164094960beb7bbfcae90b9  predict_v3_L10_b0.json
+b303f24319a1c4d1cb3d448e7548c1902babc4f6ae4e75674ea8f9da9cf278c9  ../../../../../scripts/probe_b9_predict_v3.py
+a58eeca3661afe76b9d11d3349d32281268972e89f01a6b84ad4df1efa2e67be  ../../../../../scripts/probe_b9_predict_d0v2.py
+50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0  ../../../../../scripts/probe_barren_fibres.py
+e185e7e51187c8da043d078caf283dfe14586b22099ff9415e1a94ad6caf32ef  ../../../../../scripts/rung_parents.py
+9740de5993bc5b8e2f4288d7a77a0381511074a9223a5c4c92a41b22b1760d99  ../b9_run_identities.py
+7b82457d8c854aa007ec28448897a6f95ccfeec8255044cd50ad084673303ada  ../compare_identities.py
+5e299216ec25676f03a09df132f538d5c5748e79873d57dc4bbea3d76ef6d2ef  predict_v3_L11_b1.json
+d36b0a6725eec6ccf857c41b5a1b357a6ea3eea3d8df998d12f6dc311697f4f9  predict_v3_L11_b0.json
+# predict_v3_L11_b{1,0}.json: job 25028911, frozen worktree bf_b9p4_wt (f283301 + the v3 probe), BEFORE the round-12 build fixes were written (13:29 start); control EQUAL vs C-2 op11_c2n24882383_on_N16 on all 18 barrier identities

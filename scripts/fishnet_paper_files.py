@@ -9,7 +9,9 @@
             --published=published_values_check.json --out=fishnet_certificate.json
         the ancillary file of appendix B: the fifteen equations of G's certificate (`fishnet_local_system.py
         --certificate=1`), the member graphs as re-derived by `fishnet_certificate_check.py`, and the three published
-        right-hand sides (`fishnet_published_check.py`). The graphs are named G, A, B, Z (the other member of the first
+        right-hand sides (`fishnet_published_check.py`). It refuses unless the second generator re-derived every
+        equation and re-summed the combination to c(G) = 3, and every planar right-hand side is the published
+        coefficient (a non-planar one is 0). The graphs are named G, A, B, Z (the other member of the first
         equation) and X1, X2, ... in order of first appearance (within an equation, by digest). The combination is re-summed exactly: it must give
         c(G) = 3. -> paper/anc/fishnet_certificate.json
 """
@@ -44,9 +46,16 @@ def cmd_seeds(o):
 def cmd_ancillary(o):
     report = json.load(open(o["report"]))
     cert = report["certificates"]["G"]
-    mg = json.load(open(o["check"]))["G"]["member_graphs"]
+    chk = json.load(open(o["check"]))["G"]
+    mg = chk["member_graphs"]
     pub = json.load(open(o["published"]))
     eqs0 = cert["combination"]
+    # the second generator must have re-derived every equation and re-summed the combination to c(G) = 3
+    n = len(eqs0)
+    if not (chk["equations"] == chk["found"] == chk["identical_under_unpinch"] == n > 0
+            and chk["certificate_sum_is_unit_vector"] and chk["value"] is not None and Fraction(chk["value"]) == 3):
+        raise SystemExit(f"refusal: the independent check did not reproduce the certificate "
+                         f"({ {k: v for k, v in chk.items() if k != 'member_graphs'} })")
     names, order = {}, []
 
     def name(d, nm):
@@ -93,7 +102,12 @@ def cmd_ancillary(o):
                  image=eq["kind"], rhs=eq["rhs"])
         if eq["kind"] == "planar":
             p = pub[eq["rhs_digest"]]
+            if p["published"] is None or Fraction(p["published"]) != Fraction(eq["rhs"]):
+                raise SystemExit(f"refusal: equation {i}'s right-hand side {eq['rhs']} is not the published "
+                                 f"coefficient {p['published']} of {eq['rhs_digest']}")
             e["image_published"] = dict(Dial=p["dial"], Numerator=p["numerator"], coefficient=p["published"])
+        elif Fraction(eq["rhs"]) != 0:
+            raise SystemExit(f"refusal: equation {i} has a {eq['kind']} image and right-hand side {eq['rhs']}, not 0")
         eqs.append(e)
     if {k: v for k, v in tot.items() if v} != {"G": Fraction(1)} or rhs != 3:
         raise SystemExit(f"refusal: the combination gives {tot} = {rhs}, not c(G) = 3")

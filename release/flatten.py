@@ -4,6 +4,7 @@
     python flatten.py flatten --src=<parquet> --L=<L> --out=<parquet> [--override=<dial>|<numerator>=<p/q>]
                               [--label=<text>]
     python flatten.py check   --src=<parquet> --out=<parquet> [--override=...]
+    python flatten.py same    <parquet> <parquet>
 
 flatten: the source (Dial / Numerators / Coefficients, one row per denominator, `;`-separated numerators, one
 coefficient character each, decoded by COEFF_DECODE_ALL) is written as one row per NONZERO f-graph:
@@ -17,6 +18,10 @@ exactly one f-graph whose source value differs, or the run refuses.
 check: both files read in step: the flattened sequence must be the source's nonzero f-graphs in the same order,
 value for value (the override applied), the (Dial, Numerator) keys strictly increasing when the source is sorted,
 and the row count the footer's. Exit 0 iff it all holds.
+
+same: two files of the release format hold the same rows, in the same order (Dial, Numerator, coeff_num, coeff_den);
+the footers, which record where each file's source was, are not compared. Exit 0 iff they do. A file rebuilt here and
+the downloaded one (scripts/fetch_release.sh) differ in sha256 by their footers alone.
 """
 import hashlib
 import json
@@ -214,6 +219,49 @@ def cmd_check(o):
     return 0 if ok else 1
 
 
+def cmd_same(paths):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+    cols = ["Dial", "Numerator", "coeff_num", "coeff_den"]
+
+    def tables(path):
+        for batch in pq.ParquetFile(path).iter_batches(batch_size=1_000_000, columns=cols):
+            yield pa.Table.from_batches([batch])
+
+    ia, ib = tables(paths[0]), tables(paths[1])
+    ra = rb = None
+    n = 0
+    while True:
+        while ra is None or ra.num_rows == 0:
+            ra = next(ia, False)
+            if ra is False:
+                break
+        while rb is None or rb.num_rows == 0:
+            rb = next(ib, False)
+            if rb is False:
+                break
+        if ra is False or rb is False:
+            if ra is not rb:
+                print(f"DIFFER: one file ends after {n:,} rows")
+                return 1
+            break
+        k = min(ra.num_rows, rb.num_rows)
+        xa, xb = ra.slice(0, k), rb.slice(0, k)
+        if not xa.equals(xb):
+            la, lb = xa.to_pylist(), xb.to_pylist()
+            j = next(j for j in range(k) if la[j] != lb[j])
+            print(f"DIFFER at row {n + j:,}: {la[j]} vs {lb[j]}")
+            return 1
+        n += k
+        ra, rb = ra.slice(k), rb.slice(k)
+    print(f"SAME: {n:,} rows")
+    return 0
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if a and a[0] == "same":
+        if len(a) != 3:
+            raise SystemExit(__doc__)
+        sys.exit(cmd_same(a[1:]))
     sys.exit({"flatten": cmd_flatten, "check": cmd_check}[a[0]](opts(a[1:])) or 0)

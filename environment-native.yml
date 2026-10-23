@@ -1,0 +1,24 @@
+# The environment of the harness, the native build and the exports (the jobs' `gpu-feasibility`), with the versions
+# the computation used.
+#   conda env create -f environment-native.yml && conda activate n4-native && pip install -e .
+# The 13-loop parquet file and the released files were written with pyarrow 25.0.0, and harness/gr12_export.py refuses
+# any other version. pynauty must be 2.8.8.1, as in environment.yml.
+# The Thrust/CUB headers (cuda-cccl) are those of the CPU build: CUDA itself is not needed. They are in
+# $CONDA_PREFIX/targets/x86_64-linux/include.
+name: n4-native
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy=2.4.6
+  - pyarrow=25.0.0
+  - networkx=3.6.1
+  - cuda-cccl=12.4
+  - c-compiler
+  - cxx-compiler
+  - pip
+  - pip:
+      - cmake==4.4.4
+      - planarity==1.0.0
+      - pynauty==2.8.8.1
+      - mmh3==5.3.1

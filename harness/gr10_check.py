@@ -88,7 +88,7 @@ def judge(argv):
                 print(f"    {k}: {y}")
     print(json.dumps(v["report"], indent=1, default=str)[:4000])
     print(f"VERDICT: {v['verdict']}")
-    return 0
+    return 0 if v["verdict"] == "PASS" else 1
 
 
 if __name__ == "__main__":

@@ -1,0 +1,499 @@
+{
+ "loop": 10,
+ "push": "/data/dust/user/gdian/bf_scratch/b8b/push_current/cusp_10_9.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_10_9.parquet",
+   641485525,
+   "1330956f6f8aaadccf93b5e0b9a570f79bea6bf7b196225e5a63bdcd477c1d5b"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict_v3.py",
+  "size": 11458,
+  "mtime_ns": 1790681166900186000,
+  "sha256": "b303f24319a1c4d1cb3d448e7548c1902babc4f6ae4e75674ea8f9da9cf278c9"
+ },
+ "v2": {
+  "name": "probe_b9_predict_d0v2.py",
+  "size": 5649,
+  "mtime_ns": 1790660749516411000,
+  "sha256": "a58eeca3661afe76b9d11d3349d32281268972e89f01a6b84ad4df1efa2e67be"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "revision": 3,
+ "policies": {
+  "std": {
+   "policy": "std",
+   "budget": 0,
+   "sweep_sample": 0,
+   "owners": [
+    3,
+    4,
+    16
+   ],
+   "barriers": [
+    {
+     "tag": "r0",
+     "records": 1194746,
+     "roots": {
+      "opened": {
+       "3": "80af107a3f0969de",
+       "4": "f994d0f6db2ec50f",
+       "16": "1ee463879191e9d2"
+      },
+      "registered": {
+       "3": "1916eba19a3127b5",
+       "4": "a559c999c6c66451",
+       "16": "5f66ac8c9a4a5fa2"
+      },
+      "dropped": {
+       "3": "ae26d349888c588c",
+       "4": "3f0b5128883b9efd",
+       "16": "b8bc0fa1ef04900f"
+      }
+     }
+    },
+    {
+     "tag": "s1",
+     "records": 822746,
+     "roots": {
+      "opened": {
+       "3": "d6ca25d8640fceff",
+       "4": "4e2d83297ac43c80",
+       "16": "a19df2d615a20e85"
+      },
+      "registered": {
+       "3": "e6fac14c9430c4f7",
+       "4": "f8606b6f08193c4c",
+       "16": "a49da8b937c7aa27"
+      },
+      "dropped": {
+       "3": "ffa272f102c0e9b8",
+       "4": "e2924fb1564992c7",
+       "16": "1ac29f80b5067952"
+      }
+     }
+    },
+    {
+     "tag": "s2",
+     "records": 45820,
+     "roots": {
+      "opened": {
+       "3": "8cfc1c5766c72bd1",
+       "4": "5f6abf9e1df14b0b",
+       "16": "6ea9df278a90f5e0"
+      },
+      "registered": {
+       "3": "5b872f04b7048171",
+       "4": "1fcae498529f052c",
+       "16": "dc0e7332a5e2e839"
+      },
+      "dropped": {
+       "3": "d446b60e283ebb77",
+       "4": "b52dfc1586703468",
+       "16": "9fae032c3903ae30"
+      }
+     }
+    },
+    {
+     "tag": "s3",
+     "records": 1575,
+     "roots": {
+      "opened": {
+       "3": "07c22f492ba0a76f",
+       "4": "d1c7c5c2c9fe17ac",
+       "16": "22945717137e75ac"
+      },
+      "registered": {
+       "3": "aef4c70d4dcaa9f7",
+       "4": "9a74bbbee0fa6ba8",
+       "16": "4918060567a2f063"
+      },
+      "dropped": {
+       "3": "85e97f81f4bb78d1",
+       "4": "c3d7bf16b8e41559",
+       "16": "38b8a56d98af6578"
+      }
+     }
+    },
+    {
+     "tag": "s4",
+     "records": 0,
+     "roots": {
+      "opened": {
+       "3": "07c22f492ba0a76f",
+       "4": "d1c7c5c2c9fe17ac",
+       "16": "22945717137e75ac"
+      },
+      "registered": {
+       "3": "aef4c70d4dcaa9f7",
+       "4": "9a74bbbee0fa6ba8",
+       "16": "4918060567a2f063"
+      },
+      "dropped": {
+       "3": "85e97f81f4bb78d1",
+       "4": "c3d7bf16b8e41559",
+       "16": "38b8a56d98af6578"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 6972,
+     "roots": {
+      "opened": {
+       "3": "687a6622d6216e14",
+       "4": "aeadd15f6a6903c2",
+       "16": "2193cbffd85f6beb"
+      },
+      "registered": {
+       "3": "ae3cb808785b43a5",
+       "4": "766f7abaef2ce981",
+       "16": "96edfc0242a441ed"
+      },
+      "dropped": {
+       "3": "d939bcc023d52110",
+       "4": "f2a4674bb56d1351",
+       "16": "7b2271518bfe677f"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 1041,
+     "roots": {
+      "opened": {
+       "3": "ffac264fa6f914bb",
+       "4": "0d7ae04758071617",
+       "16": "57d04aa0e8eb5127"
+      },
+      "registered": {
+       "3": "be09194bf28f1608",
+       "4": "e27170ff63ec474e",
+       "16": "faf6fba76f358071"
+      },
+      "dropped": {
+       "3": "f187342d12370ad3",
+       "4": "865f916bffe86598",
+       "16": "835e7db19086b50e"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 400,
+     "roots": {
+      "opened": {
+       "3": "6b08284610d5f785",
+       "4": "023f69f9110ddef8",
+       "16": "e48943315b0c486c"
+      },
+      "registered": {
+       "3": "825cb4699df9a340",
+       "4": "7a1ec5ee5fce90e9",
+       "16": "7255ac378caa20fb"
+      },
+      "dropped": {
+       "3": "906fb33ecea248de",
+       "4": "d2e0620066edc40d",
+       "16": "04b63b1f002ad1a5"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 130,
+     "roots": {
+      "opened": {
+       "3": "9fa64777e9fe211e",
+       "4": "a0976e4973a5dc99",
+       "16": "618fee9af9d9b554"
+      },
+      "registered": {
+       "3": "456e6f17c2784975",
+       "4": "c8b3d8f47c5213d2",
+       "16": "263c846f7e3821ad"
+      },
+      "dropped": {
+       "3": "0e1f8708c73457e6",
+       "4": "d02c02500160695a",
+       "16": "129c0d3043c38fe6"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 20,
+     "roots": {
+      "opened": {
+       "3": "b894587127721caa",
+       "4": "82bcb3427ce66d10",
+       "16": "39e49080a5eb561e"
+      },
+      "registered": {
+       "3": "3f6e5b1cd3e90fbf",
+       "4": "14e90545bff2c272",
+       "16": "c90e3ba21e19defd"
+      },
+      "dropped": {
+       "3": "d3f841ea7a2373f4",
+       "4": "b6044844b0a96043",
+       "16": "0a2220a6bd82865a"
+      }
+     }
+    },
+    {
+     "tag": "p1",
+     "records": 0,
+     "roots": null
+    }
+   ],
+   "n_barriers": 11,
+   "opened": 2073450,
+   "system_sha": "8abb2b2e9cd059a0",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 71.8
+  },
+  "owner_presat_d0": {
+   "policy": "owner_presat_d0",
+   "budget": 0,
+   "sweep_sample": 0,
+   "owners": [
+    3,
+    4,
+    16
+   ],
+   "barriers": [
+    {
+     "tag": "d0",
+     "records": 209221,
+     "roots": {
+      "opened": {
+       "3": "871c33087e494466",
+       "4": "b7a985d0e0f8d913",
+       "16": "abf965f6319e7485"
+      },
+      "registered": {
+       "3": "e92844ce663e5827",
+       "4": "6e780be4e9007bdb",
+       "16": "7f137bc1de9727e6"
+      },
+      "dropped": {
+       "3": "1a03c02fb531d7e1",
+       "4": "9fb03d22515ca48e",
+       "16": "4e08d3e518269270"
+      }
+     }
+    },
+    {
+     "tag": "r0",
+     "records": 131130,
+     "roots": {
+      "opened": {
+       "3": "720c6a21c4384252",
+       "4": "a8d957351a85c55d",
+       "16": "01af4af5dc12fb52"
+      },
+      "registered": {
+       "3": "126adecdd3b63d7d",
+       "4": "3904784630499abd",
+       "16": "cbbe98ed3efff423"
+      },
+      "dropped": {
+       "3": "baf8cc5180317274",
+       "4": "867db190647fac47",
+       "16": "ffe0c5e9bbbc5d87"
+      }
+     }
+    },
+    {
+     "tag": "s1",
+     "records": 16723,
+     "roots": {
+      "opened": {
+       "3": "6655aadea28e4048",
+       "4": "c8628021c3143f3e",
+       "16": "7e1abb64d71cba09"
+      },
+      "registered": {
+       "3": "8ce5830dac46ba10",
+       "4": "e46dbb29b441fe1d",
+       "16": "b366a21300cbc13b"
+      },
+      "dropped": {
+       "3": "2d3eaf97e3bf145f",
+       "4": "9b134cc76a6ec3d9",
+       "16": "68915e9503eed018"
+      }
+     }
+    },
+    {
+     "tag": "s2",
+     "records": 1483,
+     "roots": {
+      "opened": {
+       "3": "2187352368fd0734",
+       "4": "743b47a437507c4f",
+       "16": "053188f0d79c9734"
+      },
+      "registered": {
+       "3": "321ff292890997bc",
+       "4": "c39f560d0c56b819",
+       "16": "7952732221ee4948"
+      },
+      "dropped": {
+       "3": "7b93d5fcc5c1ddc4",
+       "4": "72ef4a2e73bed61d",
+       "16": "a3e5dc7d579bf837"
+      }
+     }
+    },
+    {
+     "tag": "s3",
+     "records": 0,
+     "roots": {
+      "opened": {
+       "3": "2187352368fd0734",
+       "4": "743b47a437507c4f",
+       "16": "053188f0d79c9734"
+      },
+      "registered": {
+       "3": "321ff292890997bc",
+       "4": "c39f560d0c56b819",
+       "16": "7952732221ee4948"
+      },
+      "dropped": {
+       "3": "7b93d5fcc5c1ddc4",
+       "4": "72ef4a2e73bed61d",
+       "16": "a3e5dc7d579bf837"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 22208,
+     "roots": {
+      "opened": {
+       "3": "b31ed3355a1989f7",
+       "4": "127645ee0a1a2bb9",
+       "16": "2670dc1446415fb6"
+      },
+      "registered": {
+       "3": "bf3cc6cde94af6e9",
+       "4": "0af6ec94732c056a",
+       "16": "d646711dcc2fdaaf"
+      },
+      "dropped": {
+       "3": "322e325e066ddbeb",
+       "4": "be47b4ed0f8b4875",
+       "16": "78518459834840bd"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 3269,
+     "roots": {
+      "opened": {
+       "3": "35fdf67a3be36660",
+       "4": "be0acf3007e290d6",
+       "16": "5fced54791e07efd"
+      },
+      "registered": {
+       "3": "7442d24df4a70755",
+       "4": "abbb32525d7e49ad",
+       "16": "89679abfe163e102"
+      },
+      "dropped": {
+       "3": "4dc690db9451264a",
+       "4": "8bacc914667ca4a1",
+       "16": "84738412469d7031"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 588,
+     "roots": {
+      "opened": {
+       "3": "1c65cdb6e70468fc",
+       "4": "b2eb441d80127541",
+       "16": "0cf45f1e9b0fa73b"
+      },
+      "registered": {
+       "3": "01bf6e993541ee18",
+       "4": "62e596f66fa8f753",
+       "16": "4352fb56d3e78021"
+      },
+      "dropped": {
+       "3": "38aed44a42a1e105",
+       "4": "0b48db65c37885f5",
+       "16": "c008419af68e7e8f"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 230,
+     "roots": {
+      "opened": {
+       "3": "1df4bda3b045f504",
+       "4": "8fe6546639b64163",
+       "16": "9e4d2f7fb7620a63"
+      },
+      "registered": {
+       "3": "b1354090b91eb85f",
+       "4": "97432e28342a0f21",
+       "16": "b5cce053dfc99d5b"
+      },
+      "dropped": {
+       "3": "39be23b211a4a89a",
+       "4": "e55b013dd0fd2983",
+       "16": "14b29f26d4430577"
+      }
+     }
+    },
+    {
+     "tag": "det",
+     "records": 28,
+     "roots": {
+      "opened": {
+       "3": "831fbeac517a89eb",
+       "4": "5266b00e394aab56",
+       "16": "eb3101f31fb69aed"
+      },
+      "registered": {
+       "3": "9a6551775c93d4ee",
+       "4": "0391109cafa2537b",
+       "16": "b0deb5d8d0c646a1"
+      },
+      "dropped": {
+       "3": "4c6810041cb725b4",
+       "4": "f5df14f169368fdc",
+       "16": "cae0dae89c0c09b4"
+      }
+     }
+    },
+    {
+     "tag": "p1",
+     "records": 0,
+     "roots": null
+    }
+   ],
+   "n_barriers": 11,
+   "opened": 384880,
+   "system_sha": "025691a326398baf",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 69.8
+  }
+ },
+ "wall_s": 217.8
+}

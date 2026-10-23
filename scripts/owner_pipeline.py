@@ -2579,7 +2579,7 @@ def main(argv):
         # v18 stub: the recovery point is the shard directory's CLOSED chain. Written only
         # AFTER the constructor accepted the run -- run.json compared and, on a resume, the
         # chain preflight passed (both happen in OwnerRun.__init__) -- so a refused resume
-        # no longer overwrites the locator (B-9 plan WP-1, Astra, 2026-09-29)
+        # no longer overwrites the locator (B-9 plan WP-1, 2026-09-29)
         with open(opt["checkpoint"], "w") as fh:
             fh.write(json.dumps({"version": 18, "mode": "owner_resident", "shard_dir": opt["shard-dir"], "loop": L}) + "\n")
     r = run.run()

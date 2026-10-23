@@ -21,6 +21,7 @@ deduplicated exactly by digest in the evidence JSON
 Usage: python scripts/probe_lightport_quotient.py <L> [--procs=P]
 """
 
+import os
 import sys
 from collections import Counter
 from multiprocessing import Pool
@@ -243,9 +244,9 @@ def main(L, procs):
         uniq = {}
         for r in bad:
             uniq.setdefault(r["digest"], r)
-        ev = Path(__file__).resolve().parents[1] / "scientific_log" / \
-            "graph_of_graphs" / "evidence" / \
+        ev = Path(os.environ.get("N4_WORK", Path(__file__).resolve().parents[1] / "work")) / \
             f"lightport_quotient_L{L}.json"
+        ev.parent.mkdir(parents=True, exist_ok=True)
         ev.write_text(json.dumps({
             "pair": f"{L}->{L - 1}", "engine": "nauty",
             "n_fibre_instances": sum(stats.values()),

@@ -1,0 +1,195 @@
+{
+ "loop": 7,
+ "push": "/data/dust/user/gdian/bf_scratch/b8b/push_current/cusp_7_6.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_7_6.parquet",
+   91646,
+   "ff24b08f49922b6120af173a5bd39527a1ad827bfe4fda38a0f68ebdb509add0"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict_v3.py",
+  "size": 11458,
+  "mtime_ns": 1790681166900186000,
+  "sha256": "b303f24319a1c4d1cb3d448e7548c1902babc4f6ae4e75674ea8f9da9cf278c9"
+ },
+ "v2": {
+  "name": "probe_b9_predict_d0v2.py",
+  "size": 5649,
+  "mtime_ns": 1790660749516411000,
+  "sha256": "a58eeca3661afe76b9d11d3349d32281268972e89f01a6b84ad4df1efa2e67be"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "revision": 3,
+ "policies": {
+  "std": {
+   "policy": "std",
+   "budget": 1,
+   "sweep_sample": 0,
+   "owners": [
+    3,
+    4,
+    16
+   ],
+   "barriers": [
+    {
+     "tag": "r0",
+     "records": 904,
+     "roots": {
+      "opened": {
+       "3": "fca74ff923c4886e",
+       "4": "6a1b20d10ac799b7",
+       "16": "acd734703a61d22b"
+      },
+      "registered": {
+       "3": "995c218512ce168d",
+       "4": "b057f8e8e9554eb3",
+       "16": "cfb6410578fcd6d1"
+      },
+      "dropped": {
+       "3": "7e95aab2d5b113dd",
+       "4": "b42c6457621bec4a",
+       "16": "ac1ffc121cf0aa3d"
+      }
+     }
+    },
+    {
+     "tag": "s1",
+     "records": 354,
+     "roots": {
+      "opened": {
+       "3": "4022ed1dd83d223d",
+       "4": "4e225d2112524e78",
+       "16": "e76b1b50d8a8eb33"
+      },
+      "registered": {
+       "3": "edd014a53f501c82",
+       "4": "332c1ff75b1b1f98",
+       "16": "e3431b4500759e5e"
+      },
+      "dropped": {
+       "3": "9b711d1a0998f730",
+       "4": "ecbfe68e410c964c",
+       "16": "a2c68686317877d0"
+      }
+     }
+    },
+    {
+     "tag": "s2",
+     "records": 1,
+     "roots": {
+      "opened": {
+       "3": "9ca597a4a1089807",
+       "4": "2a36f70e1abc9ff8",
+       "16": "eb446c706f89a70e"
+      },
+      "registered": {
+       "3": "edd014a53f501c82",
+       "4": "332c1ff75b1b1f98",
+       "16": "e3431b4500759e5e"
+      },
+      "dropped": {
+       "3": "9b711d1a0998f730",
+       "4": "ecbfe68e410c964c",
+       "16": "a2c68686317877d0"
+      }
+     }
+    }
+   ],
+   "n_barriers": 3,
+   "opened": 1259,
+   "system_sha": "b47ae2990dc7b2b6",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 0.0
+  },
+  "owner_presat_d0": {
+   "policy": "owner_presat_d0",
+   "budget": 1,
+   "sweep_sample": 0,
+   "owners": [
+    3,
+    4,
+    16
+   ],
+   "barriers": [
+    {
+     "tag": "d0",
+     "records": 183,
+     "roots": {
+      "opened": {
+       "3": "10617ef5d97e3632",
+       "4": "7db498fdaa74ef83",
+       "16": "ef8abb993887a6d6"
+      },
+      "registered": {
+       "3": "4366d0ee45f1450f",
+       "4": "947b14cfd157eb40",
+       "16": "e7a6c47982f38e9f"
+      },
+      "dropped": {
+       "3": "1a03c02fb531d7e1",
+       "4": "9fb03d22515ca48e",
+       "16": "4e08d3e518269270"
+      }
+     }
+    },
+    {
+     "tag": "r0",
+     "records": 81,
+     "roots": {
+      "opened": {
+       "3": "1e2ac43fa5d3d096",
+       "4": "a6f976c45088ccd0",
+       "16": "81c76ed605204a2b"
+      },
+      "registered": {
+       "3": "aad7694d733b12d4",
+       "4": "01c09181b48c6e7a",
+       "16": "73865fc828e6ca6a"
+      },
+      "dropped": {
+       "3": "c8ea1f12f173617f",
+       "4": "0288323ede2c9ddd",
+       "16": "d75eac5b84c7d1d7"
+      }
+     }
+    },
+    {
+     "tag": "s1",
+     "records": 0,
+     "roots": {
+      "opened": {
+       "3": "1e2ac43fa5d3d096",
+       "4": "a6f976c45088ccd0",
+       "16": "81c76ed605204a2b"
+      },
+      "registered": {
+       "3": "aad7694d733b12d4",
+       "4": "01c09181b48c6e7a",
+       "16": "73865fc828e6ca6a"
+      },
+      "dropped": {
+       "3": "c8ea1f12f173617f",
+       "4": "0288323ede2c9ddd",
+       "16": "d75eac5b84c7d1d7"
+      }
+     }
+    }
+   ],
+   "n_barriers": 3,
+   "opened": 264,
+   "system_sha": "4bb79143608f1c89",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0,
+   "wall_s": 0.2
+  }
+ },
+ "wall_s": 0.8
+}

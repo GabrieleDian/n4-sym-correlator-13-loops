@@ -8,6 +8,10 @@ GR-7 code or run (GR7_PREREG.md). Reads only committed artifacts:
   GR-3 / GR-4  reference/gr4/expected_gr4.json (GR-3's shas), gr4/L11 (the exports)
 
     python gr7_expected.py <out dir>      (writes <out>/expected_gr7.json and <out>/ref/)
+
+A development tool, kept as the record of how reference/gr7/ was made: it reads the development log and its
+`l13-memory` branch, which are not part of this repository, and refuses to run without them. Its outputs are shipped:
+reference/gr7/expected_gr7.json and reference/gr7/ref/.
 """
 import hashlib
 import json
@@ -22,6 +26,8 @@ FVG = "scientific_log/l13_memory/evidence/fv/gate"
 B9 = "scientific_log/barren_fibres/evidence/b9_l12/owner_L12_b9_25072238.json"
 C4INJ = "scientific_log/pipeline_completion/evidence/c4/inject_L12_c4_24896031.tsv"
 CNT = ("records", "n_opened", "n_registered", "n_nonzero", "n_unknown", "n_dropped", "n_blocked", "new_nz")
+if not os.path.isdir(os.path.join(ROOT, "scientific_log")):
+    raise SystemExit("gr7_expected.py reads the development log (not shipped); its outputs are reference/gr7/")
 
 
 def git_blob(path):

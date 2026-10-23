@@ -1,0 +1,66 @@
+{
+ "loop": 8,
+ "push": "/data/dust/user/gdian/bf_scratch/b8b/push_current/cusp_8_7.parquet",
+ "push_file_sha256": [
+  [
+   "cusp_8_7.parquet",
+   1417344,
+   "7780341803ed29444327adc2216e35d6d350cd33becd1e2e08245deb234e8d57"
+  ]
+ ],
+ "script": {
+  "name": "probe_b9_predict_d0.py",
+  "size": 6875,
+  "mtime_ns": 1790659945195279000,
+  "sha256": "0148b5f141390b3a89db1f049648ff30f24c7a56819a22d6a85a5a991dcf5bfd"
+ },
+ "replay_module": {
+  "name": "probe_barren_fibres.py",
+  "size": 89599,
+  "mtime_ns": 1790546150588932000,
+  "sha256": "50f48082f603d1643fa00fb740eb55ff469b232b1f2d594eb5e9c11c58c23fe0"
+ },
+ "registry": "zeros dropped (owner mode)",
+ "budget": 1,
+ "policies": {
+  "owner_presat_d0": {
+   "policy": "owner_presat_d0",
+   "barriers": [
+    [
+     "d0",
+     1631
+    ],
+    [
+     "r0",
+     774
+    ],
+    [
+     "s1",
+     170
+    ],
+    [
+     "s2",
+     12
+    ],
+    [
+     "s3",
+     2
+    ],
+    [
+     "s4",
+     0
+    ]
+   ],
+   "n_barriers": 6,
+   "registration_pairs": 1631,
+   "registered_d0_graphs": 839,
+   "inherit_nonzero_total": 839,
+   "opened": 2589,
+   "registry": 1123,
+   "system_sha": "ff5616924b362571",
+   "undetermined_end": 0,
+   "missed_nonzero_non_dtless": 0
+  }
+ },
+ "wall_s": 2.4
+}

@@ -101,73 +101,128 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
 
 ## 2. The twelve-loop correlator from eleven loops (paper §4 and §7)
 
-`jobs/gr8b_cpu.sh`, in about 1.6 hours on one node:
+The paper's recomputation is the L = 12 leg of `jobs/gr7_cpu.sh` (sections `l12` and `cv`). Its loop-12 index is
+`$S/g3/L12` (steps 0.4 and 0.5): the nonzero twelve-loop graphs, as an index only.
 
-1. `plrun` stops after its solve;
-2. the triangle closure fixes the graphs without a double triangle;
-3. `plrun` resumes with their values;
-4. the exact certification runs (`$H/gr8b_cert.py`);
-5. the final closure, census and comparison with the published data follow (`scripts/triangle_closure.py`,
-   `scripts/nonzero_digest_census.py`, `scripts/emit_vs_published.py`).
+    sbatch jobs/gr7_cpu.sh                                      # from a frozen worktree's root; L = 12 leg: 94 minutes
+    python $H/gr7_check.py judge --dir=$S/gr7 --out=$S/gr7/verdict.json
 
-The comparison reports exactly one difference: the coefficient of row 6, 25/8 against the published 57/8.
+The leg's steps, in `$S/gr7/L12`:
+1. `plrun` stops at the end of Phase S (`--stop-after=S`);
+2. the adapter and the triangle closure (`scripts/triangle_closure.py --free-from`) value the graphs without a double
+   triangle and the free pair;
+3. `plrun` resumes with these values (`--late-inject`) and exports;
+4. then come the exact certification (`$H/gr7_cert.py`), the certified run, the final closure and FV's re-check;
+5. last, the census and the comparison with the published values (`scripts/nonzero_digest_census.py`,
+   `scripts/emit_vs_published.py`).
+
+`values.json` reports exactly one difference: the coefficient of row 6, 25/8 against the published 57/8.
 
 ## 3. The thirteen-loop correlator (paper §4)
 
-The chain is `jobs/gr8c_chain.sh`, whose end-game stages are in `jobs/gr8b_endgame.sh`. `ARGS` is the launch line:
+The run took one node with 768 GB. `G=$D/in/g3none_L13` is `plrun`'s input (step 0.5), and `ARGS` is the launch line:
 
     ARGS="--chunk-budget=8GiB --test-passes=auto --test-budget=64G --open-spill=256MiB --solve-stream=16777216 \
           --req-spill=4194304 --consume-stream"
 
-| step | command | as run |
-|---|---|---|
-| build the input | `python $H/gr8b_prep.py g3none 13 $D/in/g3none_L13` | |
-| rung-rule pre-images and the first fibres | `PL_NZPREV=$D/in/g3none_L13/nzprev.bin $B/plrun $D/in/g3none_L13 13 $D/plrun --stop-after=1 $ARGS` | 23.9 h |
-| sweeps, determination, exact solution by components | `$B/plrun $D/in/g3none_L13 13 $D/plrun --resume --stop-after=S $ARGS` | 9.7 h; stops with 1,238,225 undetermined |
-| the adapted run | `python $H/gr8b_adapt.py run $D/plrun/export/S $D/run --input=nonzero` | 39 min |
-| **the two families** (before the next step: it reads the checkpoint) | `python $H/gr8k_target.py family --plrun=$D/plrun --run=$D/run --out=$S/gr8k/family` | |
-| inject the family values | `python $H/gr11_fam.py inject --family=$S/gr8k/family.npz --run=$D/run --s=-1/2,-7/4 --out-dir=$D` | 4.1 h |
-| final sweep, audit, outputs | `$B/plrun $D/in/g3none_L13 13 $D/plrun --resume --late-inject=$D/late.bin --export $ARGS` | 28 h, of which 27.2 h is the audit |
-| exact certification of all 3,079,612,746 equations | `python $H/gr8b_cert.py $D/plrun --out=$D/cert.json` | 1 h |
-| the certified run | `python $H/gr8b_adapt.py run $D/plrun/export/final $D/run --certified=$D/cert.json --input=nonzero` | |
-| the graphs without a double triangle | `python $H/gr8j_dtless.py run 13 --run=$D/run --worker=mmap --out=$D/dtless_final.json` | 3.4 h |
-| every triangle equation | `$B/pltri l13 $D/plrun/export/final $D/plrun/ckpt/recs.seg <empty family file> $D/in/g3none_L13 $D/tri_final` | 41 min |
-| the families' values in the run | `python $H/gr11_fam.py check --family=… --run=$D/run --s=-1/2,-7/4 --plrun=$D/plrun` | |
-| the verdict | `python $H/gr11_check.py l13` | |
+The steps must run in this order:
+- Step 2 stops where section 4 reads the undetermined system.
+- Section 4's families need the state that steps 3 and 4 leave: the export after S, its checkpoint and the adapted run
+  `$D/run`. The end-game of step 5 replaces that state.
 
-**The family values.** The values s = −1/2 and −7/4 come from step 4 below. They are given in the gauge of
-`family.npz`: x₀ has its first free parameter at 0, and the kernel vector is 1 there.
+`jobs/gr8c_chain.sh` runs each step as a job under the run's chain lock:
+- link A runs step 1;
+- link B runs the end-game stages of `jobs/gr8b_endgame.sh` that `GR8C_STAGES` names.
+
+1. **The rung-rule pre-images and the first fibres** (23.9 h):
+
+       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --stop-after=1 $ARGS
+
+2. **The determination rounds**, to the last one (barrier 24 in the paper's run). Here section 4 reads the system:
+
+       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --resume --stop-after=24 $ARGS
+
+3. **The exact solution by components, to the end of Phase S** (9.7 h with step 2; it stops with 1,238,225
+   undetermined). This is link B's stage `resumeS`:
+
+       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --resume --stop-after=S $ARGS
+
+4. **The adapted run after S** (39 min). This is the stage `adaptS`:
+
+       python $H/gr8b_adapt.py run $D/plrun/export/S $D/run --input=nonzero --procs=128
+
+   Then section 4 runs, before step 5: the families, and their values s = −1/2 and −7/4. They are given in the gauge
+   of `family.npz`, where x₀ has its first free parameter at 0 and the kernel vector is 1 there.
+5. **The end-game**, as one link B. Linked after a direct step 1, it needs `GR8C_B_WITHOUT_GO=1`; link A's memory
+   projection writes the decision it otherwise reads.
+
+       EG_S=-1/2,-7/4 sbatch --time=2-00:00:00 --signal=B:USR1@3600 \
+         "--export=ALL,GR8C_LINK=B,GR8C_L=13,GR8C_D=$D,GR8C_G3=$G,GR8C_STAGES=famS nfmut cleanS late cert cleanck adaptF dtlessF trifinal famcheck cleanrecs,EG_INPUT=nonzero,EG_STOP_CONTROLS=0,EG_NF2_REAL=0,EG_FAMILY=$S/gr8k/family.npz" \
+         jobs/gr8c_chain.sh
+
+   Its stages:
+
+   | stage | what it does | as run |
+   |---|---|---|
+   | `famS` | the families' values into a late-injection file: `gr11_fam.py inject --family=… --run=$D/run --s=-1/2,-7/4 --out-dir=$D` | 4.1 h |
+   | `nfmut` | a mutant of that file, refused by `plrun`'s dry run with nothing changed | |
+   | `cleanS` | removes the adapted run after S and the S export's files | |
+   | `late` | the final sweep, the audit and the outputs: `plrun … --resume --late-inject=$D/late.bin --export` | 28 h, of which 27.2 h is the audit |
+   | `cert` | the exact certification of all 3,079,612,746 equations: `gr8b_cert.py $D/plrun --out=$D/cert.json` | 1 h |
+   | `cleanck`, `adaptF` | the certified run: `gr8b_adapt.py run $D/plrun/export/final $D/run --certified=$D/cert.json --input=nonzero` | |
+   | `dtlessF` | the graphs without a double triangle: `gr8j_dtless.py run 13 --run=$D/run --worker=mmap --out=$D/dtless_final.json`, then `gr11_check.py dtless` | 3.4 h |
+   | `trifinal` | every triangle equation: `pltri l13` on the final export, with an empty family file, to `$D/tri_final`; then the DT-less equations closed by their values (`gr9_dtless.py --l13=$D/tri_final.json --gr8j=$D/dtless_final.json`) and `gr11_check.py tri` | 41 min |
+   | `famcheck` | every family member's final value is x₀ + s·n: `gr11_fam.py check … --out=$D/famcheck.json` | |
+
+6. **The verdict:**
+
+       python $H/gr11_check.py l13 --dir=$D --out=$D/verdict_l13.json
+
+   It reads the stages' outputs and logs in `$D`.
 
 ## 4. The free families and the local 14 → 13 equations (paper §5)
 
-- **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
-  equations and their bipartite graph). Stop the run once more before the exact solution by components, after its
-  last determination round (barrier 24 in the paper's run), cache the rows of the system, and read them:
+Each item below runs at the point of section 3 that it names. The jobs take `$D` from `N4_L13_RUN`.
 
-      $B/plrun $D/in/g3none_L13 13 $D/plrun --resume --stop-after=24 $ARGS
+- **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
+  equations and their bipartite graph). This runs at the stop of step 2, from its checkpoint:
+
       python reference/gr8i/ref/exact_solve2.py $D/plrun $S/elim      # rows.npz, and the exact solution
       python $H/family_structure.py $S/elim/rows.npz                    # about 1 minute, 7 GB
 
-  The run then resumes with `--stop-after=S` as in step 3.
-- **The elimination by components:** inside `plrun`; it can be checked off line with `$B/plelim` and
+- **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh`, whose L = 11 control comes first:
+
+      python $H/gr8k_target.py family --plrun=$D/plrun --run=$D/run --out=$S/gr8k/family
+
+- **The elimination by components:** inside `plrun`. It can be checked off line with `$B/plelim` and
   `$H/gr8i_check.py`.
-- **The triangle rule on every site of the families:**
-  `python $H/gr8l_full.py run 13 --run=$D/run --family=$S/gr8k/family.npz …` (`jobs/gr8l_full.sh`).
-  Also `pltri l13 … family.bin`, with the family file written by `python $H/gr9_prep.py family …`
-  (`jobs/gr9_cpu.sh`, checks G9-d/e).
-- **The local 14 → 13 cusp equations:**
-  - the control at 9 and 10 loops:
+- **The triangle rule on every site of the families** runs after step 4, in two jobs:
+  - `jobs/gr8l_full.sh`:
 
-        python $H/gr10_cusp14.py control 9 --seeds=20 --rounds=2
-        python $H/gr10_cusp14.py control 10 --seeds=20 --rounds=2
+        python $H/gr8l_full.py run 13 --run=$D/run --family=$S/gr8k/family.npz --gr8k=reference/gr8k/L13.json.gz \
+            --table=$S/gr8l/L13_sites.tsv.gz --procs=128 --out=$S/gr8l/L13.json
 
-  - the families:
+  - natively, `jobs/gr9_cpu.sh` (checks G9-d and G9-e):
 
-        python $H/gr10_cusp14.py l13 --D=$D --family=$S/gr9/e/family.bin --gr8j=reference/gr8j/L13.json --rounds=3 …
+        python $H/gr9_prep.py family $S/gr8k/family.npz $D/plrun --out=$S/gr9/e/family.bin
+        $B/pltri l13 $D/plrun/export/S $D/plrun/ckpt/recs.seg $S/gr9/e/family.bin $G $S/gr9/e/L13
 
-    (`jobs/gr10_cusp14.sh`; about 2.5 h on one node).
-  - the direct relations and the second neighbourhood: `jobs/gr10b.sh`, `jobs/gr10b_b.sh`.
-- **The light-like limit of the family directions:** computed in the companion repository, not here.
+- **The local 14 → 13 cusp equations** run after step 4 and the previous item. The job is `jobs/gr10_cusp14.sh`, about
+  2.5 h on one node; `harness/gr10_check.py judge` decides.
+  - The control at 9 and 10 loops, with a mutant at 9:
+
+        python $H/gr10_cusp14.py control 9 --seeds=20 --rounds=2 --procs=128 --out=$S/gr10/c9
+        python $H/gr10_cusp14.py control 10 --seeds=20 --rounds=2 --procs=128 --out=$S/gr10/c10
+
+  - The families. `--family-sha` is the line `e/family.bin` of `reference/gr9/tables.sha256`:
+
+        python $H/gr10_cusp14.py l13 --D=$D --family=$S/gr9/e/family.bin --family-sha=<sha256> \
+            --gr8j=reference/gr8j/L13.json --rounds=3 --max-keys=200000000 --wall=72000 --procs=128 --out=$S/gr10/l13
+
+  - The direct relations and the second neighbourhood: `jobs/gr10b.sh`, `jobs/gr10b_b.sh`
+    (`harness/gr10b_check.py judge`).
+- **The light-like limit of the family directions:** computed in the companion repository, not here (see "Not
+  reproduced here" at the end).
 
 ## 5. The corrected twelve-loop coefficient (paper §7)
 
@@ -216,14 +271,52 @@ The three digests are the planar images of the certificate, whose right-hand sid
 
 ## 7. The 13-loop file and the released dataset (appendix A)
 
-    python $H/gr12_export.py export --L=13 --source=run:$D/run,dtless:$D/dtless_final.json --out=f_graph_13.parquet
-    python $H/gr12_export.py verify --file=f_graph_13.parquet --L=13 --truth=run:$D/run --family=$S/gr8k/family.npz \
-        --s=-1/2,-7/4 --expect-dtless=0772ad1e:3/4,27554eb4:4,b5bb9e6f:-15/4 --expect-hist=$H/gr12_l13_tally.txt
-    python release/flatten.py flatten --src=f_graph_13.parquet --L=13 --out=<release dir>   # release/build.sh
+These steps use the native environment (`environment-native.yml`). `harness/gr12_export.py` writes with pyarrow
+25.0.0 and refuses any other version. The 13-loop file comes first: `jobs/gr12_l13.sh`, under the run's chain lock,
+about 2 h. `harness/gr12_check.py l13` judges it.
+
+    W=$S/gr12/l13
+    python $H/gr12_export.py export --L=13 --source=run:$D/run,dtless:$D/dtless_final.json --work=$W/work/L13 \
+        --out=$W/L13/f_graph_13.parquet --procs=128 --report=$W/L13.export.json
+    python $H/gr12_export.py verify --file=$W/L13/f_graph_13.parquet --L=13 --truth=run:$D/run,dtless:$D/dtless_final.json \
+        --work=$W/work/L13.vA --out=$W/L13.vA.json --procs=128 --family=$S/gr8k/family.npz --s=-1/2,-7/4 \
+        --expect-dtless=0772ad1e:3/4,27554eb4:4,b5bb9e6f:-15/4 --expect-hist=$H/gr12_l13_tally.txt --hist-plus=3/4,4,-15/4
+
+`$W/L13/f_graph_13.parquet` is in the authors' three columns. The released dataset follows:
+
+    bash release/export_1_11.sh        # loops 1-11: canonical exports of the published files, each verified
+    sbatch jobs/gr12_l12.sh            # loop 12: the same, at scale
+    bash release/build.sh              # loops 1-13 in the release format, each checked against its source
+    python release/flatten.py same $S/n4ds/release/f_graphs/f_graph_13.parquet data/release/f_graphs/f_graph_13.parquet
+
+`release/build.sh` applies the one correction at loop 12 (57/8 → 25/8). The rebuilt files hold the downloaded ones'
+rows, which `flatten.py same` compares. Their sha256 differs from `SHA256SUMS` only through the footer, which records
+where the sources were (`docs/DATA_FORMAT.md`).
+
+**The anti-prism** (§6) has one checker:
+
+    PYTHONPATH=src:scripts python $H/gr12_m42.py --file=$W/L13/f_graph_13.parquet --out=$S/m42.json
+
+It exits 0 if and only if three things hold:
+- exactly one f-graph carries −42;
+- its rung image is the 16-point anti-prism C₁₆(1,2);
+- the anti-prism has exactly one rung pre-image, that f-graph.
 
 ## 8. The statistics of the coefficients (paper §6)
 
     python scripts/paper_tables.py --release=data/release/f_graphs --out=stats.json      # about 20 minutes
 
-It prints tables tab:counts and tab:values and the numbers of section 6's text, from the released files; the column of
-all f-graphs, zeros included, comes from the published data (step 0.1).
+It prints tables tab:counts and tab:values and the numbers in the text of section 6, from the released files. The
+column of all f-graphs, zeros included, comes from the published data (step 0.1).
+
+## Not reproduced here
+
+These parts of the paper are computed elsewhere, or follow from the computations above without code of their own:
+- **The light-like limits** of §§4, 5, 7 and 8 (the finite-field evaluations at 16 and 17 points, the Hamiltonian
+  cycles of the nonzero f-graphs, and the light-like limit of the family directions). They are the companion paper's
+  computations and code (`Dian:companion`).
+- **The vanishing of f-graphs of connectivity < 3, derived from the cusp rule up to n = 14 points** (§4). This is
+  section 1's re-derivation: at L ≤ 10, `run_rederivation.py`'s cusp-only mode determines every coefficient but those
+  of the graphs without a double triangle, with no mismatch against the published data, where every f-graph of
+  connectivity < 3 has coefficient 0.
+- **The published data** themselves (arXiv:2503.15593), which step 0.1 downloads and decodes.

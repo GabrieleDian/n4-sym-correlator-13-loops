@@ -472,6 +472,7 @@ def judge(o, exp_path, out_path, cpu_only=False):
     if out_path:
         open(out_path, "w").write(txt + "\n")
     print(txt)
+    return 0 if res["verdict"].startswith("PASS") else 1
 
 
 def main():
@@ -481,7 +482,7 @@ def main():
     if cmd == "same":
         print(json.dumps(same(args[0], args[1]), indent=1))
     elif cmd == "judge":
-        judge(opt["dir"], opt.get("expected", EXPECTED), opt.get("out"), "--cpu-only" in sys.argv)
+        sys.exit(judge(opt["dir"], opt.get("expected", EXPECTED), opt.get("out"), "--cpu-only" in sys.argv))
     else:
         raise SystemExit(__doc__)
 

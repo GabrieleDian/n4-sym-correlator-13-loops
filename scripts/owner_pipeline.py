@@ -109,7 +109,7 @@ import pipeline_prototype as pp                                           # noqa
 import owner_reclaim as RC                                                # noqa: E402
 from packed_input import NZ_DIR, PACKED_DIR, PackedLoop                   # noqa: E402
 
-OUT = Path(os.environ.get("BOOTSTRAP_RULES_OUT_DIR", str(SCRIPTS.parent / "scientific_log" / "loop13_programme")))
+OUT = Path(os.environ.get("BOOTSTRAP_RULES_OUT_DIR", str(SCRIPTS.parent / "work")))
 
 # The CLOSED.json record's own version -- ONE definition, in the module that VALIDATES
 # the record (`owner_reclaim`, where the history of the versions is), used here to write

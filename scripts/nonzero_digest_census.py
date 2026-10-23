@@ -56,11 +56,12 @@ Usage:
   python scripts/nonzero_digest_census.py --loop=10 --procs=8 \\
       --emit=data/emit_L10_<tag>.tsv --positive-control \\
       [--out=PATH.json] [--artifact=scientific_log/loop13_programme/prototype_L10_<tag>.json]
-Default output: scientific_log/loop12_campaign/evidence/nonzero_digest_census_L<loop>.json
+Default output: $N4_WORK/nonzero_digest_census_L<loop>.json (N4_WORK defaults to work/)
 (the location the L = 11/12 records already live at); `--artifact` also
 merges the result into the run's own JSON under "coverage".
 """
 import json
+import os
 import sys
 import time
 from fractions import Fraction
@@ -69,7 +70,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "scientific_log" / "loop12_campaign" / "evidence"
+OUT = Path(os.environ.get("N4_WORK", ROOT / "work"))
 
 # published nonzero counts (dataset_audit/fgraph_counts.csv) — the scan
 # must reproduce these exactly or the scan itself is wrong

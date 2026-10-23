@@ -32,7 +32,7 @@ H=$R/harness
 EXP=$R/reference/gr8c/expected_gr8c.json
 echo "# gr8i gate | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | commit $(git rev-parse HEAD) | old $(git -C $OLD rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum scientific_log/gpu_rewrite/GR8I_PREREG.md $EXP
+sha256sum $EXP
 rm -rf $O; mkdir -p $O/in $O/hide $O/l13 $O/xb
 : > $O/steps.jsonl
 st() { printf '{"step": "%s", "exit": %s, "log": "%s", "dir": "%s"}\n' "$1" $2 "$3" "$4" >> $O/steps.jsonl; echo "  [$1] exit $2 | $(date +%T)"; }

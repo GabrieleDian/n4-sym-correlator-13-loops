@@ -1,11 +1,13 @@
 #!/usr/bin/env python
 """The local system's fast fibre generators against the reference (PROBE-ONLY): G's and Z's cusp equations by
 fishnet_local_system.equations_of (embedding split / class walk) against the `unpinch` equations already in
-evidence/local_G.json and local_Z.json, member for member and weight for weight.
+$N4_WORK/fishnets/local_G.json and local_Z.json (`fishnet_threading.py local`), member for member and weight for
+weight.
 
-    BOOTSTRAP_RULES_ENGINE=nauty python scripts/fishnet_generator_check.py   # -> evidence/local_system_generator_check.json
+    BOOTSTRAP_RULES_ENGINE=nauty python scripts/fishnet_generator_check.py   # -> $N4_WORK/fishnets/local_system_generator_check.json
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -15,7 +17,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 from fishnet_local_system import GEN_COUNT, FGraph, Published12, equations_of  # noqa: E402
 
-E = ROOT / "scientific_log" / "fishnet_threading" / "evidence"
+E = Path(os.environ.get("N4_WORK", ROOT / "work")) / "fishnets"
 
 
 def main():

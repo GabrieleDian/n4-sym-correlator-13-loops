@@ -28,7 +28,7 @@ PROCS=${GR10B_PROCS:-$(nproc)}
 ME=${SLURM_JOB_ID:-pid$$}
 echo "# gr10b_b | job $ME | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | $(nproc) CPUs | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum scientific_log/gpu_rewrite/GR10B_PREREG.md $FAM $NPZ $G8J $G10/l13.json.gz
+sha256sum $FAM $NPZ $G8J $G10/l13.json.gz
 rm -rf $O; mkdir -p $O
 : > $O/steps.jsonl
 st() { printf '{"step": "%s", "exit": %s, "log": "%s"}\n' "$1" $2 "$3" >> $O/steps.jsonl; echo "  [$1] exit $2 | $(date +%T)"; }

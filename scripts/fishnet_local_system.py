@@ -40,8 +40,7 @@ from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts"),
-                str(ROOT / "scientific_log" / "gpu_rewrite" / "harness")]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts"), str(ROOT / "harness")]
 
 from bootstrap_rules.canonical import cert_digest  # noqa: E402
 from bootstrap_rules.graph import FGraph  # noqa: E402

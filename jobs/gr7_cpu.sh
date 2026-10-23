@@ -26,12 +26,12 @@ LOOPS=${GR7_LOOPS:-"8 9 10 11"}; LBIG=${GR7_LBIG:-11}; LCTL=${GR7_LCTL:-10}; L12
 SECTIONS=${GR7_SECTIONS:-"g h i l12 cv nf2 p8"}                    # (a development run may pick some; the gate runs all)
 want() { [[ " $SECTIONS " == *" $1 "* ]]; }
 H=$R/harness
-EV=$R/scientific_log/gpu_rewrite/evidence
+EV=$R/reference
 PYN="env BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0 $E/bin/python"
 PY=$E/bin/python
 echo "# host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | nproc $NPROC | mem $(free -g | awk '/Mem:/{print $2}') GB | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum reference/gr7/expected_gr7.json scientific_log/gpu_rewrite/GR7_PREREG.md
+sha256sum reference/gr7/expected_gr7.json
 my-quota 2>/dev/null | grep dust
 rm -rf $O; mkdir -p $O/in $O/ctl $O/L12
 if [ -z "$GR7_BUILD" ]; then

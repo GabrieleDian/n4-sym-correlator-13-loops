@@ -14,7 +14,6 @@ run() { local s=$1 l=$2; shift 2; /usr/bin/time -v "$@" > $l 2>&1; local e=$?; s
 header() {
     echo "# $1 | job $ME | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | nproc $(nproc) | procs $PROCS | commit $(git rev-parse HEAD) | $(date -Is)"
     git status --porcelain --untracked-files=no | head -5
-    sha256sum scientific_log/gpu_rewrite/GR12_PREREG.md
 }
 mma() {   # check F (reported): the paper's package on a sample of the file
     type module > /dev/null 2>&1 || source /etc/profile.d/modules.sh

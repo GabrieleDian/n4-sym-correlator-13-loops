@@ -24,12 +24,12 @@ B=${GR8B_BUILD:-$S/gr8b_build_cpu_$SLURM_JOB_ID}
 SECTIONS=${GR8B_SECTIONS:-"a b d e g"}                             # (a development run may pick some; the gate runs all)
 want() { [[ " $SECTIONS " == *" $1 "* ]]; }
 H=$R/harness
-EV=$R/scientific_log/gpu_rewrite/evidence
+EV=$R/reference
 PY=$E/bin/python
 PYN="env BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0 $PY"
 echo "# host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | nproc $NPROC | mem $(free -g | awk '/Mem:/{print $2}') GB | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum reference/gr8b/expected_gr8b.json scientific_log/gpu_rewrite/GR8B_PREREG.md
+sha256sum reference/gr8b/expected_gr8b.json
 my-quota 2>/dev/null | grep dust
 rm -rf $O; mkdir -p $O/in $O/ctl $O/nb $O/cert $O/samp
 if [ -z "$GR8B_BUILD" ]; then

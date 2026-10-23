@@ -66,7 +66,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # reported is the same class one level out. Both default to where they
 # have always been; the startup log prints them. Neither enters any sha.
 OUT = Path(os.environ.get("BOOTSTRAP_RULES_OUT_DIR")
-           or ROOT / "scientific_log" / "loop13_programme")
+           or ROOT / "work")
 # `RECORDS_ROOT` is the root AS GIVEN (the environment variable, or
 # `data/`). It is never used as an identity: the identity of the root is
 # derived FROM THE HELD DESCRIPTOR by `_root_dfd()` -- the run opens the

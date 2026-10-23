@@ -32,7 +32,7 @@ the crossings along every thread is fixed by the frame's cyclic order -- so `enu
 L <= 13).
 
     BOOTSTRAP_RULES_ENGINE=nauty python scripts/fishnet_threading.py enumerate --max-loop=12 --out=<json>
-    ... check --in=<json> --out=<json> [--l13=<f_graph_13.parquet>]
+    ... check --in=<json> --out=<json> [--l13=<f_graph_13.parquet>]   (the released file, or the authors' three columns)
     ... local --in=<json> --digest=<hex prefix> --l13=<f_graph_13.parquet> --out=<json>
         every cusp equation of one L = 13 f-graph (its double-triangle orbits pinched; the fibre by unpinch from the
         built image -- exhaustive inverse surgery, complete for a non-planar image too, cross-checked against the
@@ -314,7 +314,7 @@ class Truth:
         return self._l13(fg), "computed L = 13 (nonzero rows only; absent = 0 in the computed vector)"
 
     def _l13(self, fg):
-        sys.path.insert(0, str(ROOT / "scientific_log" / "gpu_rewrite" / "harness"))
+        sys.path.insert(0, str(ROOT / "harness"))
         import pyarrow.parquet as pq
         import spec_codec
         from gr12_export import dial_strings, map_one
@@ -329,6 +329,21 @@ class Truth:
         f = pq.ParquetFile(self.l13)
         md = f.metadata
         ci = f.schema_arrow.get_field_index("Dial")
+        if "coeff_num" in f.schema_arrow.names:
+            # the released file (release/flatten.py): one nonzero f-graph per row, sorted by (Dial, Numerator); the rows
+            # of one Dial may span two row groups
+            for g in range(md.num_row_groups):
+                st = md.row_group(g).column(ci).statistics
+                if st is None or not (st.min <= dial <= st.max):
+                    continue
+                t = f.read_row_group(g, columns=["Dial", "Numerator", "coeff_num", "coeff_den"])
+                dials = t.column("Dial").to_pylist()
+                k = bisect_left(dials, dial)
+                while k < len(dials) and dials[k] == dial:
+                    if t.column("Numerator")[k].as_py() == r[2]:
+                        return Fraction(t.column("coeff_num")[k].as_py(), t.column("coeff_den")[k].as_py())
+                    k += 1
+            return Fraction(0)
         for g in range(md.num_row_groups):
             st = md.row_group(g).column(ci).statistics
             if st is None or not (st.min <= dial <= st.max):

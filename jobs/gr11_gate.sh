@@ -25,7 +25,6 @@ G3=$S/g3/L$L
 d=$O/eg
 echo "# gr11 gate | job ${SLURM_JOB_ID:-} | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | nproc $(nproc) | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum scientific_log/gpu_rewrite/GR11_PREREG.md
 rm -rf $O; mkdir -p $O/in $d
 step() { printf '{"step": "%s", "exit": %s, "log": "%s"}\n' "$1" "$2" "$3" >> $d/steps.jsonl; echo "  [$1] exit $2 | $(date +%T)"; }
 ckpt_listing() { (cd $d/plrun/ckpt && for f in $(ls -A); do printf '%s %s\n' "$f" "$(stat -c %s "$f")"; done && sha256sum ckpt.bin); }

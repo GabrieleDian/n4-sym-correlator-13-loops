@@ -2,7 +2,7 @@
 
     python gr3_check.py <L> --out=<plrun outdir> [--other=<outdir of the other build>]
   G3-a  the emit = the certified vector graph by graph; every nonzero dataset graph discovered except the DT-less ones
-        (graphs_L.parquet shape_n_fibres == 0), which are exactly the missing; 0 outside the dataset; indices distinct
+        (no double triangle: `dt_counts`), which are exactly the missing; 0 outside the dataset; indices distinct
   G3-b  the recorded --presat counts (GR3_REFERENCE.md), barrier by barrier
   G3-c  Fraction certification of every record with the final values (exact integers: sum V_t M/a_t == rhsV M/rden)
   G3-d  the run's counters: 0 errors, 0 collisions, audit failed 0
@@ -69,6 +69,26 @@ def counts(rows):
     return by
 
 
+def dt_counts(L, cert):
+    """per graph of the packed loop-L file: 0 iff it has no double triangle (the DT-less graphs, which the cusp rule
+    cannot reach), read from the research dataset's graphs_L<L>.parquet (shape_n_fibres) when present, else decided
+    directly for the nonzero graphs (the zero ones are never compared; they are given 1)"""
+    path = f"{BF}/graphs_L{L}.parquet"
+    if os.path.exists(path):
+        gt = pq.read_table(path, columns=["graph", "shape_n_fibres"])
+        nf = gt.column("shape_n_fibres").to_numpy()
+        assert (gt.column("graph").to_numpy() == np.arange(len(nf))).all()
+        return nf
+    sys.path[:0] = [f"{ROOT}/src", f"{ROOT}/scripts"]
+    from bootstrap_rules.highlights import raw_double_triangles
+    from packed_input import PACKED_DIR, PackedLoop
+    pk = PackedLoop(str(PACKED_DIR / f"loop_{L}.pkl0"))
+    nf = np.ones(len(cert), dtype=np.int64)
+    for i in np.flatnonzero(cert != 0).tolist():
+        nf[i] = len(raw_double_triangles(pk.fgraphs[i]))
+    return nf
+
+
 def main():
     L = int(sys.argv[1])
     opt = dict(x[2:].split("=", 1) for x in sys.argv[2:] if x.startswith("--"))
@@ -80,9 +100,7 @@ def main():
     _, cidx, _ = packed(L)
     tab = ctab()
     cert = np.array([int(tab[c] * 65536) for c in range(len(tab))], dtype=np.int64)[cidx]
-    gt = pq.read_table(f"{BF}/graphs_L{L}.parquet", columns=["graph", "shape_n_fibres"])
-    nf = gt.column("shape_n_fibres").to_numpy()
-    assert (gt.column("graph").to_numpy() == np.arange(len(nf))).all()
+    nf = dt_counts(L, cert)
     inds = em["idx"]
     a = {"discovered": int(len(em)), "outside_dataset": int((inds < 0).sum()),
          "indices_distinct": bool(len(np.unique(inds)) == len(inds)), "unvalued": int((em["known"] == 0).sum())}

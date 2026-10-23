@@ -26,7 +26,6 @@ PROCS=${GR8J_PROCS:-$(nproc)}
 ME=${SLURM_JOB_ID:-pid$$}
 echo "# gr8j | job $ME | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-sha256sum scientific_log/gpu_rewrite/GR8J_PREREG.md
 rm -rf $O; mkdir -p $O/L11
 : > $O/steps.jsonl
 st() { printf '{"step": "%s", "exit": %s, "log": "%s"}\n' "$1" $2 "$3" >> $O/steps.jsonl; echo "  [$1] exit $2 | $(date +%T)"; }

@@ -111,8 +111,7 @@ def main():
     summary["store"] = str(out_path)
 
     spath = Path(args.summary) if args.summary else (
-        REPO / "scientific_log" / "rung_equivalence" / "evidence"
-        / f"square_{L}_{L - 1}_run.json")
+        REPO / "work" / f"square_{L}_{L - 1}_run.json")
     spath.parent.mkdir(parents=True, exist_ok=True)
     spath.write_text(json.dumps(summary, indent=1))
 

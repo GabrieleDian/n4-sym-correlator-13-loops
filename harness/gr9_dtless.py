@@ -7,12 +7,22 @@ The stopped run (before the triangle closure) holds no DT-less graph: they are c
 nonzero, determined by 11 triangle equations at their images. Taken as zero, they should leave exactly those 11 sites
 violated, with pltri's known / rhs / A equal to GR-8j's known_lhs_sum / rhs_sum / known_lhs_sum - rhs_sum (two
 independent computations: GR-8j in production's Python over the adapted run, pltri natively over the export). With GR-8j's
-determined values inserted, A + sum coef * c must vanish at every one of them. Reported: the match, and every violation
-outside GR-8j's sites.
+determined values inserted, A + sum coef * c must vanish at every one of them, and at a site pltri finds balanced the
+values must leave it balanced. Reported: the match, and every violation outside GR-8j's sites; the output records the
+sha256 of both inputs, which gr11_check.py tri requires.
 """
+import hashlib
 import json
 import sys
 from fractions import Fraction
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
 
 
 def main(argv):
@@ -32,6 +42,8 @@ def main(argv):
         if v is None:
             r["pltri"] = "holds or absent"
             r["match"] = kn - rh == 0
+            r["closed_by_dtless"] = kn - rh + fill == 0          # (the DT-less values must not break a balanced site)
+            ok = ok and r["closed_by_dtless"]
         else:
             A, k, x0, rr, nL, nF, nLm1 = Fraction(v[1]), Fraction(v[2]), Fraction(v[3]), Fraction(v[4]), v[5], v[6], v[7]
             r.update(pltri_A=str(A), pltri_known=str(k), pltri_X0=str(x0), pltri_rhs=str(rr), pltri_nL=nL, pltri_nF=nF, pltri_nLm1=nLm1)
@@ -42,6 +54,7 @@ def main(argv):
         rows.append(r)
     outside = sorted(set(viol) - set(eqs))
     res = {"programme": "gpu_rewrite GR-9 post hoc: L = 13 violations vs GR-8j's DT-less equations",
+           "inputs": {"l13_sha256": sha256_file(o["l13"]), "gr8j_sha256": sha256_file(o["gr8j"])},
            "pltri_violations": p["violations"], "pltri_violation_list_len": len(p["violation_list"]), "gr8j_equations": len(eqs),
            "gr8j_determined": {d: str(v) for d, v in det.items()}, "violations_at_gr8j_sites": len(set(viol) & set(eqs)),
            "violations_outside": len(outside), "outside_list": [viol[d] for d in outside[:200]],

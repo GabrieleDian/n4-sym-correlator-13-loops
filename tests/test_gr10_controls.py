@@ -33,7 +33,16 @@ def _an_item_wrong(j):
     j["items"][0]["correct"] = False
 
 
-@pytest.mark.parametrize("mutate", [_truncated, _empty, _duplicated, _an_item_wrong], ids=lambda f: f.__name__.strip("_"))
+def _a_value_wrong(j):
+    j["items"][1]["s_S"]["value"] = "999"                 # the flags and the summary unchanged
+
+
+def _a_value_wrong_B(j):
+    j["items"][1]["s_S_B"]["value"] = "999"
+
+
+@pytest.mark.parametrize("mutate", [_truncated, _empty, _duplicated, _an_item_wrong, _a_value_wrong, _a_value_wrong_B],
+                         ids=lambda f: f.__name__.strip("_"))
 def test_a_summary_that_is_not_its_items_is_refused(mutate):
     j = copy.deepcopy(json.loads((ROOT / "reference" / "gr10" / "c9.json").read_text()))
     mutate(j)

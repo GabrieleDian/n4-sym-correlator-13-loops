@@ -162,7 +162,7 @@ if want trifinal; then        # GR-11: every triangle equation of the final vect
         $d/tri_final --budget-gib=${EG_TRI_BUDGET:-280} || fail trifinal "pltri exit"
     run eg.trifinal_dtless $d/tri_final_dtless.log $PY $H/gr9_dtless.py --l13=$d/tri_final.json --gr8j=$d/dtless_final.json \
         --out=$d/tri_final_dtless.json || fail trifinal "gr9_dtless exit"
-    $PY $H/gr11_check.py tri $d/tri_final.json $d/tri_final_dtless.json > $d/tri_final.check.json || fail trifinal "an open violation, or a site seeing a parameter"
+    $PY $H/gr11_check.py tri $d/tri_final.json $d/tri_final_dtless.json $d/dtless_final.json > $d/tri_final.check.json || fail trifinal "an open violation, or a site seeing a parameter"
     done_ trifinal
 fi
 if want famcheck; then        # GR-11: FV's place for the families -- every member's final value = x0 + s n

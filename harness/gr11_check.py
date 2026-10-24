@@ -2,9 +2,9 @@
 
     python gr11_check.py dtless <dtless_final.json>
           dtlessF's check: the system consistent and every DT-less unknown it reaches determined. Exit 0 iff so.
-    python gr11_check.py tri <pltri json> <gr9_dtless json>
+    python gr11_check.py tri <pltri json> <gr9_dtless json> [<dtless json>]
           trifinal's check: no site sees a parameter, and every violation is a DT-less equation closed by its values
-          (gr9_dtless.py's all_match_and_close). Exit 0 iff so.
+          (gr9_dtless.py's all_match_and_close), the reconciliation made from these inputs. Exit 0 iff so.
     python gr11_check.py judge --dir=<gate output dir> --out=<verdict json>
           the L = 11 gate: G11-a and G11-b, one try per check
     python gr11_check.py l13 --dir=<the end-game directory, $D> --out=<verdict json>
@@ -56,13 +56,27 @@ def cmd_dtless(argv):
     return 0 if ok else 1
 
 
-def tri_ok(p, q):
-    return p["seeing"] == 0 and q["all_match_and_close"] and q["violations_outside"] == 0
+def sha256_file(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def tri_ok(p, q, p_path, g_path=None):
+    """pltri's report sees no family parameter, and the DT-less reconciliation closes every violation and was made from
+    this very report (and, given, this DT-less file): a reconciliation of another report is refused."""
+    inp = q.get("inputs") or {}
+    return (p["seeing"] == 0 and q["all_match_and_close"] and q["violations_outside"] == 0
+            and inp.get("l13_sha256") == sha256_file(p_path)
+            and (g_path is None or inp.get("gr8j_sha256") == sha256_file(g_path)))
 
 
 def cmd_tri(argv):
     p, q = json.load(open(argv[0])), json.load(open(argv[1]))
-    ok = tri_ok(p, q)
+    ok = tri_ok(p, q, argv[0], argv[2] if len(argv) > 2 else None)
     print(json.dumps({"tri_check": argv[0], "sites": p["sites"], "violations": p["violations"], "seeing": p["seeing"],
                       "violations_at_dtless_sites": q["violations_at_gr8j_sites"], "violations_outside": q["violations_outside"],
                       "all_match_and_close": q["all_match_and_close"], "table_sha256": p["table_sha256"], "ok": ok}))
@@ -109,7 +123,8 @@ def cmd_judge(argv):
     check(a, "dtlessF", lambda: dtless_ok(dt()) and dt()["system"]["determined_dtless"] == {"034409bed769ecff9cf65670160296e2": "-2"})
     check(a, "dtlessF_eq_cloF", lambda: {h: u["value"] for h, u in json.load(open(f"{d}/clo_final.json"))["unknowns"].items()
                                          if u.get("kind") == "dtless"} == dt()["system"]["determined_dtless"])
-    check(a, "trifinal", lambda: tri_ok(json.load(open(f"{d}/tri_final.json")), json.load(open(f"{d}/tri_final_dtless.json")))
+    check(a, "trifinal", lambda: tri_ok(json.load(open(f"{d}/tri_final.json")), json.load(open(f"{d}/tri_final_dtless.json")),
+                                        f"{d}/tri_final.json", f"{d}/dtless_final.json")
           and json.load(open(f"{d}/tri_final_dtless.json"))["violations_at_gr8j_sites"] == json.load(open(f"{d}/tri_final.json"))["violations"] > 0)
     fc = lambda: json.load(open(f"{d}/famcheck.json"))  # noqa: E731
     check(a, "famcheck", lambda: fc()["verdict"] == "PASS" and fc()["equal"] == 64 and fc()["barrier_rows"] == 0)
@@ -161,7 +176,8 @@ def cmd_l13(argv):
     check(a, "late_run_end", lambda: "P(L) RUN END" in lr() and summary_ok(json.load(open(f"{D}/plrun/summary.json"))))
     check(a, "cert", lambda: json.load(open(f"{D}/cert.json"))["verdict"] == "PASS")
     check(a, "dtlessF", lambda: dtless_ok(json.load(open(f"{D}/dtless_final.json"))))
-    check(a, "trifinal", lambda: tri_ok(json.load(open(f"{D}/tri_final.json")), json.load(open(f"{D}/tri_final_dtless.json"))))
+    check(a, "trifinal", lambda: tri_ok(json.load(open(f"{D}/tri_final.json")), json.load(open(f"{D}/tri_final_dtless.json")),
+                                        f"{D}/tri_final.json", f"{D}/dtless_final.json"))
     fc = lambda: json.load(open(f"{D}/famcheck.json"))  # noqa: E731
     check(a, "famcheck", lambda: fc()["verdict"] == "PASS" and fc()["equal"] == 1238225 and fc()["barrier_rows"] == 1238225
           and fc()["barrier_values_multiset_equal"])

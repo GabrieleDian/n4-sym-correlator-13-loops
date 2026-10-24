@@ -8,6 +8,7 @@ G10-b: the L = 13 bindings (l13.json's bind_pass, family.bin = GR-9's). G10-c: t
 and the run's listing is unchanged; its outcome is reported, not judged. PASS iff G10-a, G10-a', G10-b pass and G10-c ran.
 """
 import json
+from fractions import Fraction
 import sys
 
 
@@ -27,6 +28,12 @@ def control_consistent(j, n=20):
     """A control report whose summary is its items': n items with n distinct seeds, and every counter recounted from
     them (a truncated, emptied or duplicated item list cannot pass on its summary alone)."""
     it = j.get("items") or []
+    # every correctness flag recomputed from the returned value and the item's truth
+    for x in it:
+        for mode, flag in (("s_S", "correct"), ("s_S_B", "correct_B")):
+            r = x[mode]
+            if bool(x[flag]) != bool(r["determined"] and Fraction(r["value"]) == Fraction(x["truth"])):
+                return False
     det = sum(bool(x["s_S"]["determined"]) for x in it)
     cor = sum(bool(x["correct"]) for x in it)
     det_b = sum(bool(x["s_S_B"]["determined"]) for x in it)

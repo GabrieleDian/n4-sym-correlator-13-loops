@@ -49,6 +49,21 @@ def test_plrun_reproduces_eight_loops(g3, tmp_path):
     for gate in ("G3a", "G3b", "G3c", "G3d"):
         assert "PASS" in res[gate], (gate, res[gate])
     assert res["verdict"] == "PASS"
+    # the same run with its last equation cut off records.bin: the certification counts fewer than the run wrote
+    import shutil
+    import struct
+    cut = tmp_path / "cut"
+    shutil.copytree(out, cut)
+    data = (cut / "records.bin").read_bytes()
+    o = last = 0
+    while o < len(data):
+        last = o
+        o += 16 + 12 * struct.unpack_from("<i", data, o)[0]
+    (cut / "records.bin").write_bytes(data[:last])
+    env = dict(os.environ, BOOTSTRAP_RULES_ENGINE="nauty", PYTHONHASHSEED="0")
+    p = subprocess.run([sys.executable, "harness/gr3_check.py", "8", f"--out={cut}"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert p.returncode == 1 and "FAIL" in json.loads(p.stdout)["G3c"], p.stdout[-2000:]
 
 
 # loop 8, row 6, numerator 0: coefficient 2, four triangle orbits with four different images

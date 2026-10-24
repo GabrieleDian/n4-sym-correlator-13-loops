@@ -87,7 +87,7 @@ section lists what the paper takes from elsewhere (the light-like limits of the 
 | the published coefficients satisfy the cusp, triangle and rung equations, 2 → 1 to 11 → 10 (§4) | `scripts/gen_{cusp,triangle,square}_equations.py`, `scripts/ooc_campaign.py`, `scripts/run_rederivation.py`, `scripts/rederive_ooc.py` | seconds to hours on one node |
 | the Python version of the method at 8–11 loops (§4) | `scripts/owner_pipeline.py` + `scripts/triangle_closure.py` + `scripts/emit_vs_published.py` | minutes; L = 11 on five nodes |
 | the native engine at 8–11 loops against the published data (§4) | `plrun` + `harness/gr3_check.py` (`jobs/gr3_cpu.sh`) | seconds to minutes on one node |
-| the twelve-loop correlator from eleven loops (§4, §7) | `jobs/gr7_cpu.sh` (its L = 12 leg) | 94 minutes on one node (128 cores, 768 GB) |
+| the twelve-loop correlator from eleven loops (§4, §7) | `jobs/l12_endgame.sh` | about 1.5 h on one node (128 cores, 768 GB) |
 | the thirteen-loop correlator (§4) | `jobs/gr8c_chain.sh` with `jobs/gr8b_endgame.sh` | about 72 h on one node with 768 GB |
 | the free families and the local 14 → 13 equations (§5) | `harness/family_structure.py`, `harness/gr8k_target.py`, `harness/gr8l_full.py`, `harness/gr10_cusp14.py` (`jobs/gr8k_target.sh`, `jobs/gr8l_full.sh`, `jobs/gr9_cpu.sh`, `jobs/gr10_cusp14.sh`, `jobs/gr10b*.sh`), between steps of the 13-loop run | hours on one node |
 | the statistics of the coefficients (§6) | `scripts/paper_tables.py`; the anti-prism, `harness/gr12_m42.py` | about 20 minutes |

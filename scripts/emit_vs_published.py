@@ -20,8 +20,9 @@ The published data is read HERE and nowhere upstream: this is the final
 comparison, not an input.
 
   BOOTSTRAP_RULES_ENGINE=nauty python scripts/emit_vs_published.py --loop=<L> \\
-      --emit=<emit.tsv> [--procs=<p>] [--out=<json>]
-Exit 0 iff differ, missing and extra_nonzero are all 0.
+      --emit=<emit.tsv> [--procs=<p>] [--out=<json>] [--expect-differ=<digest>:<value>,...]
+Exit 0 iff missing and extra_nonzero are 0 and the differences are exactly those of --expect-differ=<digest>:<value>
+(none by default), each with that emitted value.
 """
 import json
 import os
@@ -59,7 +60,7 @@ def _job(rows):
 
 def main(argv):
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
-    if set(opts) - {"loop", "emit", "procs", "out"} or not {"loop", "emit"} <= set(opts):
+    if set(opts) - {"loop", "emit", "procs", "out", "expect-differ"} or not {"loop", "emit"} <= set(opts):
         raise SystemExit(__doc__)
     from bootstrap_rules.datasets import iter_rows
     from nonzero_digest_census import PUBLISHED_NONZERO
@@ -113,7 +114,15 @@ def main(argv):
            "differ_list": differ[:200], "missing": missing, "missing_list": miss_list,
            "extra_nonzero": len(extra), "extra_list": extra[:200],
            "wall_s": round(time.time() - t0, 1)}
-    ok = res["reproduces_published"] and not (res["differ"] or missing or extra)
+    # --expect-differ=<digest>:<value>[,...]: the differences listed, each with the emitted value, and no other (the
+    # corrected twelve-loop coefficient, paper section 7: 1a4288ab...:25/8)
+    want = {}
+    for item in filter(None, opts.get("expect-differ", "").split(",")):
+        h, v = item.split(":", 1)
+        want[h] = Fraction(v)
+    got = {x[0]: Fraction(x[4]) for x in differ}
+    res["expected_differ"] = {h: str(v) for h, v in want.items()}
+    ok = res["reproduces_published"] and got == want and not (missing or extra)
     if "out" in opts:
         with open(opts["out"], "w") as fh:
             json.dump(res, fh, indent=1)

@@ -7,6 +7,8 @@
 # adapter's certified run, the final closure, FV's --recheck, the census and emit_vs_published, NF-1 and NF-2 (a copy
 # of the stopped run resumed with the swapped split). Every step's exit code goes to $O/steps.jsonl, every step is
 # timed (GNU time); harness/gr7_check.py judge reads $O. Submit FROM A FROZEN WORKTREE, from its root (data/ symlink).
+# A record of the gate as run: its adapter (harness/gr4_adapt.py) reads the export format of that build, which
+# today's plrun no longer writes. The current route is jobs/l12_endgame.sh (docs/REPRODUCE.md, section 2).
 #SBATCH --partition=maxcpu
 #SBATCH --nodes=1
 #SBATCH --time=12:00:00

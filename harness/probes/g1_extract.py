@@ -181,6 +181,13 @@ def main():
         with open(f"{out}/loop_{L}.meta.json", "w") as fh:
             json.dump(meta, fh, indent=1)
         print(json.dumps(meta), flush=True)
+        # the records must be the packed file's graphs, digest for digest: G-3 binds coefficients through the digests
+        if L in PACKED and not (rot_ok and dig_ok == len(idx)):
+            for f in (f"{out}/loop_{L}.rec", f"{out}/loop_{L}.dig"):
+                if os.path.exists(f):
+                    os.rename(f, f + ".unverified")
+            raise SystemExit(f"loop {L}: the records do not align with {PACKED[L]} (rotations identical {bool(rot_ok)}, "
+                             f"digests {dig_ok} of {len(idx)}); the outputs are kept as .unverified")
 
 
 if __name__ == "__main__":

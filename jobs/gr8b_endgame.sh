@@ -14,6 +14,7 @@
 #   EG_NF2_REAL     1: also the real NF-2 (a copy of the stopped run resumed with the wrong split; ~the stopped
 #                   checkpoint's size more disk), as at L = 12 in the gate
 #   EG_VALUES       1: emit_vs_published on the completed emit (a loop with a dataset)
+#   EG_VALUES_EXPECT  its --expect-differ (<digest>:<value>,...): at L = 12, 1a4288ab6ca6491056e7cfa7bee30870:25/8
 #   EG_STAGES       the stages to run (default: all of them, in order); a stage already in $EG_OUT/stages.done is skipped,
 #                   and a stage that did not finish re-enters from scratch (the adapters remove their partial run/)
 #   EG_STEPS        steps.jsonl to append to (default $EG_OUT/steps.jsonl); EG_PROCS (default nproc)
@@ -182,7 +183,7 @@ if want cloF; then
 fi
 if want values && [ "${EG_VALUES:-0}" = 1 ]; then
     prun eg.values $d/values.log $PYN scripts/emit_vs_published.py --loop=$L --procs=$PROCS --emit=$d/emit_completed.tsv \
-        --out=$d/values.json || fail values "exit"
+        ${EG_VALUES_EXPECT:+--expect-differ=$EG_VALUES_EXPECT} --out=$d/values.json || fail values "exit"
     done_ values
 fi
 if [ "$NFREE" -gt 0 ]; then

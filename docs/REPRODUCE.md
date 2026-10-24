@@ -110,22 +110,23 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
 
 ## 2. The twelve-loop correlator from eleven loops (paper §4 and §7)
 
-The paper's recomputation is the L = 12 leg of `jobs/gr7_cpu.sh` (sections `l12` and `cv`). Its loop-12 index is
-`$S/g3/L12` (steps 0.4 and 0.5): the nonzero twelve-loop graphs, as an index only.
+`jobs/l12_endgame.sh` runs `plrun` on `$S/g3/L12` (steps 0.4 and 0.5: the nonzero twelve-loop graphs, as an index
+only), then the end-game of sections 1 and 3, then the comparison with the published values:
 
-    sbatch --wait jobs/gr7_cpu.sh                               # from a frozen worktree's root; L = 12 leg: 94 minutes
-    python $H/gr7_check.py judge --dir=$S/gr7 --out=$S/gr7/verdict.json --cpu-only
+    sbatch --wait jobs/l12_endgame.sh                           # from a frozen worktree's root
 
-The leg's steps, in `$S/gr7/L12`:
-1. `plrun` stops at the end of Phase S (`--stop-after=S`);
+1. `plrun` stops at the end of Phase S;
 2. the adapter and the triangle closure (`scripts/triangle_closure.py --free-from`) value the graphs without a double
    triangle and the free pair;
 3. `plrun` resumes with these values (`--late-inject`) and exports;
-4. then come the exact certification (`$H/gr7_cert.py`), the certified run, the final closure and FV's re-check;
-5. last, the census and the comparison with the published values (`scripts/nonzero_digest_census.py`,
-   `scripts/emit_vs_published.py`).
+4. then come the exact certification (`$H/gr8b_cert.py`), the certified run, the final closure and FV's re-check with
+   its controls;
+5. last, `scripts/emit_vs_published.py --expect-differ=1a4288ab6ca6491056e7cfa7bee30870:25/8`. It passes only if the
+   one difference is the coefficient of row 6, 25/8 against the published 57/8.
 
-`values.json` reports exactly one difference: the coefficient of row 6, 25/8 against the published 57/8.
+The job exits 0 only if every stage passes. The paper's figure, 94 minutes on one node, is GR-7's run of the same
+computation (`jobs/gr7_cpu.sh`, a record of that gate: it reads the export format of its build, which `plrun` no
+longer writes).
 
 ## 3. The thirteen-loop correlator (paper §4)
 

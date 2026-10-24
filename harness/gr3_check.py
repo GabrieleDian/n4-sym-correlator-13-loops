@@ -143,8 +143,9 @@ def main():
             lhs += val.get(g, 0) * (M // at)
         bad += lhs != rv * (M // rd)
         nrec += 1
-    c = {"records": nrec, "unbalanced": bad, "unvalued_terms": unval}
-    res["G3c"] = {"PASS" if bad == 0 and unval == 0 and nrec > 0 else "FAIL": c}
+    c = {"records": nrec, "summary_records": s["records"], "unbalanced": bad, "unvalued_terms": unval}
+    # every record the run wrote: a records.bin cut at a record boundary would certify fewer equations
+    res["G3c"] = {"PASS" if bad == 0 and unval == 0 and nrec > 0 and nrec == s["records"] else "FAIL": c}
     # ---- G3-d
     d = {"errors": int(sum(s["errors"])), "hash_collisions": s["hash_collisions"], "audit_failed": s["audit_failed"],
          "graphs_not_in_dataset": s["graphs_not_in_dataset"]}

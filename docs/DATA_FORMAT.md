@@ -10,7 +10,7 @@ computationally against the data.
 | File | Loop L | Rows | Format |
 |---|---|---|---|
 | `f_graph_<L>.parquet`, L = 1..11 | L | 1, 1, 1, 3, 7, 31, 164, 1 430, 13 936, 152 009, 1 697 302 | parquet, columns `Dial` / `Coefficients` / `Numerators` |
-| `f_graph_12.parquet` | 12 | 19 212 867 | same columns (converted from the raw text by `scripts/convert_loop12.py`) |
+| `f_graph_12.parquet` | 12 | 19 212 867 | same columns |
 | `f_graph_13.parquet` | 13 | 48 973 562 (696 805 459 nonzero f-graphs) | same columns, **nonzero rows only**, written by this repo (below); sha256 `e102bbe5…` |
 
 The parquet columns are exactly the three `|`-separated parts of the raw

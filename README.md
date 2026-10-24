@@ -16,8 +16,8 @@ on Hugging Face.
 | `native/` | the C++ engine: `plrun` (the 13 → 12 computation: generation of the ansatz together with the cusp equations, exact solution, audit), `pltri` (every triangle equation of a vector), `plelim` (the exact elimination by connected components) |
 | `scripts/` | the Python reference implementation of the same method (`pipeline_prototype.py`, `owner_pipeline.py`), the triangle closure that generates and fixes the graphs without a double triangle (`triangle_closure.py`), the packed inputs, the census and the comparison with the published data, the fishnet scripts, the fetching of public data |
 | `harness/` | the stages around `plrun`: input preparation, the end-game (adapter, exact certification, family injection, DT-less closure, triangle check), the free families (the local 14 → 13 equations), the 13-loop export, and the judges of every check |
-| `jobs/` | the SLURM job scripts as run on DESY's Maxwell cluster (`jobs/maxwell/`: the Python pipeline's jobs). They document the runs; paths come from environment variables (below). `jobs/gr8i_cpu.sh`'s resume across builds needs a revision of the development repository and is a record only |
-| `reference/` | pinned inputs and expected values that the judges read, and summaries of the 13-loop run (e.g. the three DT-less values) |
+| `jobs/` | the SLURM job scripts as run on DESY's Maxwell cluster (`jobs/maxwell/`: the Python pipeline's jobs). They are the routes of `docs/REPRODUCE.md`; paths come from environment variables (below) |
+| `reference/` | pinned inputs and expected values that the documented routes read, and summaries of the 13-loop run (e.g. the three DT-less values) |
 | `release/` | the conversion to the released dataset and its card |
 | `paper/` | the paper's ancillary file and figure sources |
 | `tests/` | the test suite |
@@ -93,6 +93,7 @@ section lists what the paper takes from elsewhere (the light-like limits of the 
 | the statistics of the coefficients (§6) | `scripts/paper_tables.py`; the anti-prism, `harness/gr12_m42.py` | about 20 minutes |
 | the corrected twelve-loop coefficient (§7, table of appendix A) | `pltri pub … --terms` (`jobs/gr9_cpu.sh`, check G9-c) + `scripts/paper_row6.py` | minutes on one node |
 | the fishnets, the certificate and the ancillary file (§8, appendix B) | `scripts/fishnet_*.py` | minutes |
+| the fibre theorem against a direct enumeration (appendix D) | `scripts/probe_split_equals_unpinch.py`, `scripts/probe_k0_bound.py` | minutes |
 | the 13-loop file and the released dataset (appendix A) | `jobs/gr12_l13.sh`, `release/export_1_11.sh`, `jobs/gr12_l12.sh`, `release/build.sh` | hours |
 
 ## Licence

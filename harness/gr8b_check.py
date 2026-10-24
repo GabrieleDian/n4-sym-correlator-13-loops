@@ -1,4 +1,4 @@
-"""gpu_rewrite GR-8b (GR8B_PREREG.md): the end-game's stage checks and the gate's judge.
+"""gpu_rewrite GR-8b (GR8B_PREREG.md): the end-game's stage checks.
 
     python gr8b_check.py fv <closure log> --expect=PASS|REFUSED|MISMATCH
           FV's stage check: the closure's own line decides. PASS: "RECHECK L=..: k/k ... -> PASS"; MISMATCH:
@@ -9,7 +9,6 @@
           NF-1 / NF-2's files: clo_S_swapped.json (the wrong split, the same run path: NF-1), clo_S_swapped_nf2.json
           (the same, its run / free_from = <NF-2 run path>: the real NF-2), inj_S_swapped.tsv (the late file's lines
           with the wrong split, for the real NF-2's resume); the change by gr8b_adapt.nf_change
-    python gr8b_check.py judge --dir=<gate output dir> --out=<verdict json>
 """
 import json
 import os
@@ -71,9 +70,6 @@ def cmd_nffiles(argv):
 
 def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
-    if cmd == "judge":
-        from gr8b_judge import judge
-        return judge(sys.argv[2:])
     fn = {"fv": cmd_fv, "free": cmd_free, "nffiles": cmd_nffiles}.get(cmd)
     if fn is None:
         raise SystemExit(__doc__)

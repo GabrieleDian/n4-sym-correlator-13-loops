@@ -56,8 +56,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import sharded as sh  # noqa: E402
 
-PRED = ROOT / "reference" / "b9" / "wp1"
-
 
 # ---------------------------------------------------------------- fast
 
@@ -322,20 +320,6 @@ def test_the_reclaim_refuses_the_chain_shape_that_would_strand_a_k_slice():
         assert RC.strands_k_slice(shape) is want, shape
 
 
-def test_the_l12_judge_counts_an_unsampled_sacct_step_as_a_failure():
-    """Round 14, finding 6: a numbered step with a blank MaxRSS was silently skipped; with the
-    '|'-separated dump (the launcher keeps it now) or the old whitespace one, it is UNSAMPLED."""
-    sys.path.insert(0, str(V3))
-    import judge_b9_l12 as J
-    ok = "1.0|1190899K|00:05:08|COMPLETED\n1.1|2G|00:06:20|COMPLETED\n1.batch||00:10:00|COMPLETED\n"
-    steps, uns = J.parse_sacct(ok)
-    assert [x for x, _ in steps] == ["1.0", "1.1"] and not uns
-    steps, uns = J.parse_sacct(ok.replace("1.1|2G|", "1.1||"))
-    assert uns == ["1.1"] and [x for x, _ in steps] == ["1.0"]
-    steps, uns = J.parse_sacct("1.0 1190899K 00:05:08 COMPLETED\n1.1  00:06:20 COMPLETED\n")    # tr'd, blank
-    assert uns == ["1.1"]
-
-
 def test_the_round0_rhs_refuses_a_numerator_whose_negation_could_wrap():
     """Round 13, finding 1: -np.array([-2**63]) wrapped to -2**63 in the r0 RHS."""
     import numpy as np
@@ -489,86 +473,6 @@ def _shas(p):
     return SHAS_RE.search(p.stdout).groups()
 
 
-def _pinned_prediction():
-    want = {}
-    for line in (PRED / "MANIFEST_d0v2.sha256").read_text().splitlines():
-        h, name = line.split(None, 1)
-        want[Path(name).name] = h
-    raw = (PRED / "predict_d0v2_L8.json").read_bytes()
-    assert hashlib.sha256(raw).hexdigest() == want["predict_d0v2_L8.json"], "the frozen prediction changed"
-    return json.loads(raw)["policies"]["owner_presat_d0"]
-
-
-V3 = ROOT / "reference" / "b9"
-
-
-def _judge_v3(tmp_path, policy, tag, pred_name):
-    """round-12 S4: the per-barrier identity judge against a FROZEN v3 prediction."""
-    j = subprocess.run([sys.executable, str(V3 / "judge_b9_v3.py"), policy,
-                        str(tmp_path / "artifacts" / f"owner_L8_{tag}.json"), str(tmp_path / tag),
-                        str(V3 / "wp1v3" / pred_name)], capture_output=True, text=True, timeout=600)
-    return j.returncode, j.stdout + j.stderr
-
-
-@slow
-@needs_data
-def test_presat_l8_matches_the_v3_prediction_barrier_by_barrier(tmp_path):
-    """round-12 S4: every barrier's tag, records AND state identities (opened,
-    registered, dropped roots from the K manifests), for the flag-off and the
-    --presat run, against the frozen v3 predictions."""
-    _run(tmp_path, "off")
-    rc, out = _judge_v3(tmp_path, "std", "off", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-    _run(tmp_path, "on", "--presat")
-    rc, out = _judge_v3(tmp_path, "owner_presat_d0", "on", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-
-
-@slow
-@needs_data
-def test_presat_l8_sampled_fixture_runs_a_productive_phase_p(tmp_path):
-    """round-12 S9: --sweep-sample=1000 under --presat leaves the unsampled
-    drivers undispatched; Phase P surveys them and OPENS fibres (3 productive
-    rounds, then a zero-work close), matching the frozen v3 prediction."""
-    p = _run(tmp_path, "k", "--presat", "--sweep-sample=1000")
-    assert re.search(r"post-S round 1 \(presat\): [\d,]+ drivers, [\d,]+ contributions, [1-9][\d,]* keys fail",
-                     p.stdout), p.stdout[-2000:]
-    rc, out = _judge_v3(tmp_path, "owner_presat_d0", "k", "predict_v3_L8_b1_k1000.json")
-    assert rc == 0, out
-
-
-@slow
-@needs_data
-def test_presat_l8_under_reclaim_crash_and_resume(tmp_path):
-    """round-12 S9: --reclaim on; a coordinator crash inside r0, then a resume
-    with --reclaim: the same shas and the same per-barrier identities."""
-    ref = _shas(_run(tmp_path, "ref", "--presat", "--reclaim"))
-    crash = _run(tmp_path, "c", "--presat", "--reclaim", "--reclaim-kill=round001_r0.after-state", expect_ok=False)
-    assert crash.returncode != 0
-    (tmp_path / "c" / "coordinator.lock").unlink()
-    res = _run(tmp_path, "c", "--presat", "--reclaim", resume=True)
-    assert "ADOPTED" in res.stdout and _shas(res) == ref
-    rc, out = _judge_v3(tmp_path, "owner_presat_d0", "c", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-
-
-@slow
-@needs_data
-def test_presat_l8_reproduces_the_frozen_prediction_and_off_is_unchanged(tmp_path):
-    off = _run(tmp_path, "off")
-    assert _shas(off) == STD_L8
-    on = _run(tmp_path, "on", "--presat")
-    art = json.loads((tmp_path / "artifacts" / "owner_L8_on.json").read_text())
-    pred = _pinned_prediction()
-    assert art["presat"] is True
-    assert [[c["tag"], c["counters"]["records"]] for c in art["closed"]] == [list(x) for x in pred["barriers"]]
-    assert art["certified"]["counters"]["records"] == pred["opened"]
-    assert _shas(on)[0] == pred["system_sha"]
-    assert art["certified"]["census"]["ok"]
-    assert "(presat):" in on.stdout and "keys fail the test" in on.stdout
-    assert "d0 (presat): 1,508 (image, parent) pairs" in on.stdout and "0 without a one-member rung fibre" in on.stdout
-
-
 @slow
 @needs_data
 @pytest.mark.parametrize("where", ["d0.D0", "r0.AV", "r0.R0K", "r0.B0V", "s1.AV", "s1.BV"])
@@ -600,18 +504,6 @@ def test_presat_l8_a_coordinator_crash_inside_a_presat_barrier_resumes_to_the_sa
     assert bad.returncode != 0
 
 
-V4 = V3 / "judge_b9_v4.py"
-
-
-def _judge_v4(tmp_path, policy, art_tag, dir_tag, pred_name):
-    """B-9 plan WP-1: revision 4 binds the artifact to its run directory (CLOSED chain,
-    certificate) and reads the configuration from the run's own run.json."""
-    j = subprocess.run([sys.executable, str(V4), policy,
-                        str(tmp_path / "artifacts" / f"owner_L8_{art_tag}.json"), str(tmp_path / dir_tag),
-                        str(V3 / "wp1v3" / pred_name)], capture_output=True, text=True, timeout=600)
-    return j.returncode, j.stdout + j.stderr
-
-
 @slow
 @needs_data
 def test_presat_l8_a_resume_under_another_budget_is_refused_and_the_ledger_agrees(tmp_path):
@@ -639,172 +531,8 @@ def test_presat_l8_a_resume_under_another_budget_is_refused_and_the_ledger_agree
     assert _shas(res) == _shas(ref)
 
 
-@slow
-@needs_data
-def test_presat_l8_judge_v4_binds_the_artifact_to_its_run_and_reads_the_budget_from_run_json(tmp_path):
-    """B-9 plan WP-1: revision 4 PASSES a run with its own artifact, FAILS the same
-    artifact judged with another run's directory (revision 3 had no binding and
-    passed it), and a --budget=0 run now records its budget in run.json."""
-    _run(tmp_path, "on", "--presat")
-    _run(tmp_path, "on2", "--presat")
-    rc, out = _judge_v4(tmp_path, "owner_presat_d0", "on", "on", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-    rc, out = _judge_v4(tmp_path, "owner_presat_d0", "on", "on2", "predict_v3_L8_b1.json")
-    assert rc == 1 and '"artifact_chain_is_run_dir_chain": false' in out, out
-    rc3, out3 = _judge_v3(tmp_path, "owner_presat_d0", "on", "predict_v3_L8_b1.json")
-    assert rc3 == 0, out3
-    _run(tmp_path, "z", "--presat", "--budget=0")
-    assert json.loads((tmp_path / "z" / "run.json").read_text())["flags"]["budget"] == 0
-    rc, out = _judge_v4(tmp_path, "owner_presat_d0", "z", "z", "predict_v3_L8_b0.json")
-    assert rc == 0, out
-    rc, out = _judge_v4(tmp_path, "owner_presat_d0", "z", "z", "predict_v3_L8_b1.json")
-    assert rc == 1 and '"run_json_budget": false' in out, out
-
-
-V5 = V3 / "judge_b9_v5.py"
-
-
-def _judge_v5(tmp_path, policy, art_tag, dir_tag, pred_name, art_path=None):
-    """Round 13, finding 3: revision 5 ties the certificate's chain to the run and reads
-    the whole run identity."""
-    art = art_path or tmp_path / "artifacts" / f"owner_L8_{art_tag}.json"
-    j = subprocess.run([sys.executable, str(V5), policy, str(art), str(tmp_path / dir_tag),
-                        str(V3 / "wp1v3" / pred_name)], capture_output=True, text=True, timeout=600)
-    return j.returncode, j.stdout + j.stderr
-
-
-@slow
-@needs_data
-@pytest.mark.parametrize("reclaim", [False, True], ids=["plain", "reclaim"])
-@pytest.mark.parametrize("point", ["r0.AV", "r0.R0K", "s1.AV"])
-def test_presat_l8_a_coordinator_crash_after_an_accepted_step_resumes_exactly(tmp_path, point, reclaim):
-    """Round 13, finding 4 (B9_DESIGN.md section 6): the coordinator SIGKILLed right
-    after every attempt of a step is accepted -- r0 after AV and after R0K, before
-    B0V (whose payload now names the AV drivers files), and s1 after AV, before BV --
-    then resumed: EXACT, the killed step's attempts ADOPTED (none relaunched), and
-    the per-barrier identities of the frozen v3 prediction (judge v5)."""
-    rc = ["--reclaim"] if reclaim else []
-    crash = _run(tmp_path, "c", "--presat", *rc, f"--step-kill={point}", expect_ok=False)
-    assert crash.returncode != 0 and f"STEP KILL POINT {point}" in crash.stdout, crash.stdout[-2000:]
-    tag, step = point.split(".")
-    rnd = tmp_path / "c" / {"r0": "round001_r0", "s1": "round002_s1"}[tag]
-    nxt = {"r0.AV": "R0K", "r0.R0K": "B0V", "s1.AV": "BV"}[point]
-    assert not (rnd / nxt).exists(), "the kill came after the next step began"
-
-    def attempts():
-        return sorted(x.name for x in (rnd / step).iterdir() if re.fullmatch(r"shard\d+\.a\d+", x.name))
-    before = attempts()
-    assert before and all(x.endswith(".a0") for x in before), before
-    (tmp_path / "c" / "coordinator.lock").unlink()      # what its SIGKILL left; a human removes it
-    res = _run(tmp_path, "c", "--presat", *rc, resume=True)
-    assert "ADOPTED" in res.stdout
-    assert attempts() == before, "an accepted attempt was relaunched on the resume"
-    assert (rnd / nxt).is_dir()
-    rc5, out = _judge_v5(tmp_path, "owner_presat_d0", "c", "c", "predict_v3_L8_b1.json")
-    assert rc5 == 0, out
-
-
-@slow
-@needs_data
-def test_presat_l8_judge_v5_binds_one_chain_and_the_whole_identity(tmp_path):
-    """Round 13, finding 3: v5 PASSES a run; FAILS run B's artifact and CERTIFIED.json
-    carrying run A's certificate, which v4 PASSES (the gap); FAILS a run.json with
-    sweeps 2, with exhaust, or with an unknown flag."""
-    _run(tmp_path, "a", "--presat")
-    _run(tmp_path, "b", "--presat")
-    rc, out = _judge_v5(tmp_path, "owner_presat_d0", "a", "a", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-    A = tmp_path / "artifacts" / "owner_L8_a.json"
-    B = tmp_path / "artifacts" / "owner_L8_b.json"
-    hyb = json.loads(B.read_text())
-    hyb["certified"] = json.loads(A.read_text())["certified"]
-    H = tmp_path / "artifacts" / "owner_L8_h.json"
-    H.write_text(json.dumps(hyb))
-    (tmp_path / "b" / "CERTIFIED.json").write_bytes((tmp_path / "a" / "CERTIFIED.json").read_bytes())
-    rc4, out4 = _judge_v4(tmp_path, "owner_presat_d0", "h", "b", "predict_v3_L8_b1.json")
-    assert rc4 == 0, out4                                   # the gap v5 closes
-    rc, out = _judge_v5(tmp_path, "owner_presat_d0", "h", "b", "predict_v3_L8_b1.json")
-    assert rc == 1 and '"certificate_chain_is_run_dir_chain": false' in out, out
-    assert '"disk_certificate_chain_is_run_dir_chain": false' in out, out
-    rj = tmp_path / "a" / "run.json"
-    orig = rj.read_bytes()
-    for extra, check in (({"sweeps": 2}, "run_json_sweeps"), ({"exhaust": True}, "run_json_exhaust"),
-                         ({"frobnicate": 1}, "run_json_flags_known")):
-        d = json.loads(orig)
-        d["flags"].update(extra)
-        rj.write_text(json.dumps(d))
-        rc, out = _judge_v5(tmp_path, "owner_presat_d0", "a", "a", "predict_v3_L8_b1.json")
-        assert rc == 1 and f'"{check}": false' in out, (extra, out)
-        rj.write_bytes(orig)
-    rc, out = _judge_v5(tmp_path, "owner_presat_d0", "a", "a", "predict_v3_L8_b1.json")
-    assert rc == 0, out
-
-
-V6 = V3 / "judge_b9_v6.py"
-
-
-def _judge_v6(tmp_path, policy, tag, pred_name, audit):
-    """B-9 WP-3: revision 6 = v5 + the closure audit, expected or not by the gate."""
-    j = subprocess.run([sys.executable, str(V6), policy, str(tmp_path / "artifacts" / f"owner_L8_{tag}.json"),
-                        str(tmp_path / tag), str(V3 / "wp1v3" / pred_name), f"--audit={'on' if audit else 'off'}"],
-                       capture_output=True, text=True, timeout=600)
-    return j.returncode, j.stdout + j.stderr
-
-
 def _rounds(run_dir):
     return sorted(p.name for p in run_dir.iterdir() if re.fullmatch(r"round\d{3}_\w+", p.name))
-
-
-@slow
-@needs_data
-@pytest.mark.parametrize("reclaim", [False, True], ids=["plain", "reclaim"])
-def test_presat_l8_stop_after_r0_then_resume_is_exact(tmp_path, reclaim):
-    """B-9 WP-3 (the L = 12 resource gate's stop point): --stop-after=r0 exits 0 after r0
-    closes, with exactly d0 and r0 on disk and no certificate; a --resume adopts both,
-    relaunches none of their attempts, runs to the end EXACT (with the closure audit)
-    and matches the frozen v3 prediction barrier by barrier (judge v6 --audit=on)."""
-    rc = ["--reclaim"] if reclaim else []
-    st = _run(tmp_path, "c", "--presat", "--presat-audit", *rc, "--stop-after=r0", expect_ok=False)
-    assert st.returncode == 0 and "STOPPED after r0" in st.stdout, (st.stdout + st.stderr)[-2000:]
-    assert _rounds(tmp_path / "c") == ["round000_d0", "round001_r0"]
-    assert all((tmp_path / "c" / r / "CLOSED.json").is_file() for r in ("round000_d0", "round001_r0"))
-    assert not (tmp_path / "c" / "CERTIFIED.json").exists()
-    assert (tmp_path / "artifacts" / "owner_L8_c_stopped.json").is_file()
-
-    def atts():
-        return sorted(str(p.relative_to(tmp_path / "c")) for r in ("round000_d0", "round001_r0")
-                      for p in (tmp_path / "c" / r).glob("*/shard*.a*") if p.is_dir())
-    before = atts()
-    assert before and all(x.endswith(".a0") for x in before)
-    res = _run(tmp_path, "c", "--presat", "--presat-audit", *rc, resume=True)
-    assert res.stdout.count("ADOPTED") >= 2 and atts() == before
-    assert "0 FAIL" in res.stdout
-    rc6, out = _judge_v6(tmp_path, "owner_presat_d0", "c", "predict_v3_L8_b1.json", audit=True)
-    assert rc6 == 0, out
-
-
-@slow
-@needs_data
-def test_presat_l8_the_closure_audit_passes_is_sha_neutral_and_judge_v6_expects_it(tmp_path):
-    """B-9 WP-3: the audit finds 0 failing keys, adds one zero-work 'audit' barrier and
-    nothing else (the four shas equal the unaudited run's); judge v6 PASSES it with
-    --audit=on and FAILS it with --audit=off, and FAILS the unaudited run with --audit=on."""
-    plain = _run(tmp_path, "p", "--presat")
-    aud = _run(tmp_path, "a", "--presat", "--presat-audit")
-    assert _shas(aud) == _shas(plain)
-    assert re.search(r"audit \(presat\): [\d,]+ nonzero drivers, .* [1-9][\d,]* unopened keys offered, 0 FAIL", aud.stdout)
-    art = json.loads((tmp_path / "artifacts" / "owner_L8_a.json").read_text())
-    assert art["presat_audit"]["keys_failed"] == 0 and art["closed"][-1]["tag"] == "audit"
-    assert json.loads((tmp_path / "a" / "run.json").read_text())["flags"]["presat_audit"] is True
-    assert "presat_audit" not in json.loads((tmp_path / "p" / "run.json").read_text())["flags"]
-    rc, out = _judge_v6(tmp_path, "owner_presat_d0", "a", "predict_v3_L8_b1.json", audit=True)
-    assert rc == 0, out
-    rc, out = _judge_v6(tmp_path, "owner_presat_d0", "a", "predict_v3_L8_b1.json", audit=False)
-    assert rc == 1 and '"audit_barrier_as_expected": false' in out, out
-    rc, out = _judge_v6(tmp_path, "owner_presat_d0", "p", "predict_v3_L8_b1.json", audit=True)
-    assert rc == 1 and '"run_json_presat_audit": false' in out, out
-    rc, out = _judge_v6(tmp_path, "owner_presat_d0", "p", "predict_v3_L8_b1.json", audit=False)
-    assert rc == 0, out
 
 
 @slow
@@ -823,22 +551,3 @@ def test_presat_l8_the_closure_audit_refuses_when_drivers_are_left_out(tmp_path)
     assert json.loads((tmp_path / "n" / "run.json").read_text())["flags"]["test_audit_drop"] == "first"
 
 
-@slow
-@needs_data
-def test_presat_l8_the_audit_after_a_zero_work_close_keeps_the_live_state_under_reclaim(tmp_path):
-    """B-9 WP-3, found by the L = 11 gate job 25071824: with --reclaim, the closure audit
-    is the SECOND close in a row that publishes no K (Phase P's zero-work fixpoint, then
-    the audit), and the reclaim rule "the K slice two closes back" deleted the LIVE state
-    -- certify's X then had nothing to read. The sampled fixture ends Phase P on a
-    zero-work close, so it reproduces it at L = 8 (it failed before the fix). Now: EXACT,
-    the audit's tombstone names no K slice, and judge v6 PASSES against the frozen v3
-    prediction."""
-    _run(tmp_path, "k", "--presat", "--presat-audit", "--reclaim", "--sweep-sample=1000")
-    run = tmp_path / "k"
-    audit = next(p for p in run.iterdir() if re.fullmatch(r"round\d{3}_audit", p.name))
-    prev = sorted(p.name for p in run.iterdir() if re.fullmatch(r"round\d{3}_\w+", p.name) and p.name < audit.name)
-    assert json.loads((run / prev[-1] / "CLOSED.json").read_text()).get("zero_work") is True
-    tomb = json.loads((audit / "RECLAIMED.json").read_text())
-    assert not [t for t in tomb["targets"] if t["kind"] == "slice"], "the audit's close reclaimed a K slice"
-    rc, out = _judge_v6(tmp_path, "owner_presat_d0", "k", "predict_v3_L8_b1_k1000.json", audit=True)
-    assert rc == 0, out

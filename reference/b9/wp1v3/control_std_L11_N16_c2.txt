@@ -1,1 +1,0 @@
-EQUAL {"N": 16, "n_pred": 18, "n_real": 18, "first_diffs": []}

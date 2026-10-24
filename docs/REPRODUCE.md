@@ -26,7 +26,8 @@ resource requests, the checkpoints and the judges' arguments. Submit them from t
        bash scripts/fetch_published.sh
 
    This writes `data/f_graphs/f_graph_<L>.parquet`. It needs Mathematica; loop 12 takes about 11 minutes and 25 GB of
-   memory to decode. Decoded this way, every loop, 1 to 12, is row for row identical to the input of the computation.
+   memory to decode. Decoded this way, every loop, 1 to 12, is row for row identical to the input of the computation
+   (`jobs/fetch_published_check.sh` compares loops 11 and 12 with a reference copy).
 2. **The packed loops** that the Python pipeline reads:
 
        python scripts/packed_input.py build <L>; python scripts/packed_input.py build-index <L>       # L = 6..11
@@ -86,8 +87,7 @@ of the DT-less graphs, the census, the comparison with the published values):
 
 At L = 8 this takes half a minute on 8 cores, and the closure finds the one DT-less graph, `8161b284…` = −1; L = 10
 takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one and 16 shards on four
-(`--shards=16 --shard-launcher=srun --shard-nodes=4 --shard-cpus=8 --shard-threads-per-core=1 --reclaim`, 37 minutes). `jobs/maxwell/c4_triangle_closure.sh` and
-`c4_values.sh` run the last three steps against `reference/c4/`.
+(`--shards=16 --shard-launcher=srun --shard-nodes=4 --shard-cpus=8 --shard-threads-per-core=1 --reclaim`, 37 minutes).
 
 **The native engine agrees graph by graph:**
 
@@ -104,9 +104,6 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
 
       EG_L=<L> EG_G3=$S/g3/L<L> EG_OUT=$S/eg/L<L> EG_B=$B EG_INPUT=auto EG_STOP_CONTROLS=50 EG_VALUES=1 \
           bash jobs/gr8b_endgame.sh
-
-  `jobs/gr4_cpu.sh` is the record of the first such gate (GR-4). It reads the export format of that build, which
-  `plrun` no longer writes.
 
 ## 2. The twelve-loop correlator from eleven loops (paper §4 and §7)
 
@@ -128,8 +125,7 @@ The job exits 0 only if every stage passes. It took 1 h 15 min on one node (two 
 - 35,503,734 values equal and the one expected difference, with none missing and none extra;
 - FV's re-check PASS, NF-1 refused, NF-2 a mismatch.
 
-The paper's figure, 94 minutes on one node, is GR-7's run of the same computation (`jobs/gr7_cpu.sh`, a record of that gate: it reads the export format of its build, which `plrun` no
-longer writes).
+The paper's figure, 94 minutes on one node, was measured with an earlier build of the same computation.
 
 ## 3. The thirteen-loop correlator (paper §4)
 
@@ -210,7 +206,7 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
 - **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
   equations and their bipartite graph). This runs at the stop of step 2, from its checkpoint:
 
-      E=$S/l13_elim_probe; mkdir -p $E                                # (the directory harness/gr8i_check.py reads)
+      E=$S/l13_elim_probe; mkdir -p $E
       python reference/gr8i/ref/exact_solve2.py $D/plrun $E           # rows.npz, and the exact solution
       python reference/gr8i/ref/exact_solve3.py $D/plrun $E           # the system by component, the determined values
       python $H/family_structure.py $E/rows.npz                         # about 1 minute, 7 GB
@@ -221,8 +217,9 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
       mkdir -p $S/gr8k
       python $H/gr8k_target.py family --plrun=$D/plrun --run=$D/run --out=$S/gr8k/family
 
-- **The elimination by components:** inside `plrun`. It can be checked off line with `$B/plelim` and
-  `$H/gr8i_check.py`.
+- **The elimination by components:** inside `plrun`. `$B/plelim` runs it off line on a checkpoint. The exact
+  solution of the first item is its reference: `exact_solve3.py` gives the system by component, and
+  `reference/gr8i/ref/exact_solve3.json` and `values.sha256` record the paper's run.
 - **The triangle rule on every site of the families** runs after step 4, in two jobs:
   - `jobs/gr8l_full.sh`:
 
@@ -296,6 +293,7 @@ file and 4 on the authors' columns (one dial per row). `F` collects the outputs.
         --digests=39a1b1e1bde70b4376d8a10f5c0b91f4,5e54a0b3e2c0ec2180ba2ceddf7dab6a,6437892c96a433c96306d2fbb62bb955
     python scripts/fishnet_paper_files.py ancillary --report=$F/local_system_GAB.json --check=$F/certificate_check.json \
         --published=$F/published_values_check.json --out=$F/fishnet_certificate.json   # = paper/anc/fishnet_certificate.json
+    python scripts/fishnet_figures.py --evidence=$F --out=$F/figures   # = paper/figures/fig_exception.tex, fig_equation.tex
     pytest tests/test_fishnet_threading.py
 
 The three digests are the planar images of the certificate, whose right-hand sides are published twelve-loop values;
@@ -348,6 +346,19 @@ It exits 0 if and only if three things hold:
 
 It prints tables tab:counts and tab:values and the numbers in the text of section 6, from the released files. The
 column of all f-graphs, zeros included, comes from the published data (step 0.1).
+
+## 9. The fibre theorem against a direct enumeration (appendix D)
+
+    python scripts/probe_split_equals_unpinch.py 8    # the fibre member by member
+    python scripts/probe_k0_bound.py 8                # |fibre| <= C(N,k) and the singleton case
+
+The argument is the loop of the pre-images; the images are one loop lower. Each script enumerates every cusp orbit
+with a planar 3-connected host, and compares the theorem's split candidates with the fibre that `unpinch` generates
+directly. It writes its report to `$N4_WORK` and exits nonzero on any mismatch or violation.
+- **The paper's population:** every cusp of every seven-loop image, 14,460 of them, in about 4 minutes for each
+  script. Every member is exact, no bound is violated, and every k = 0 cusp is a singleton whose member has the
+  closed form.
+- **As a test:** `tests/test_appendix_d_probes.py` runs both scripts on the six-loop images (1,108 cusps).
 
 ## Not reproduced here
 

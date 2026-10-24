@@ -58,3 +58,7 @@ def test_a_digest_emitted_twice_is_refused(tmp_path):
     d = lines[0].split("\t")[0]
     assert compare(tmp_path, [f"{d}\tk\t998"] + lines) != 0
     assert compare(tmp_path, [f"{d}\tk\t998", f"{d}\tk\t999"] + lines[1:], f"--expect-differ={d}:999") != 0
+    # a zero row beside the nonzero one, in either order, with and without the expected difference
+    assert compare(tmp_path, [f"{d}\tk\t0"] + lines) != 0
+    assert compare(tmp_path, lines + [f"{d}\tk\t0"]) != 0
+    assert compare(tmp_path, [f"{d}\tk\t999", f"{d}\tk\t0"] + lines[1:], f"--expect-differ={d}:999") != 0

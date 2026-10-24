@@ -90,7 +90,16 @@ if want injectS; then
     run eg.injectS $d/inject_S.log $PYN $H/gr8b_adapt.py inject $d/clo_S.json $d/inj_S.tsv $d/run $d/late.bin || fail injectS "exit"
     done_ injectS
 fi
-NFREE=$($PY $H/gr8b_check.py free $d/clo_S.json 2>/dev/null || echo 0)
+# the free unknowns of the stopped closure: FV and NF re-check them. A report that cannot be read is a failure, never
+# "no free unknown"; without one (the families' route at L = 13, no cloS), FV and NF must not have been asked for.
+NFREE=0
+if [ -e $d/clo_S.json ]; then
+    NFREE=$($PY $H/gr8b_check.py free $d/clo_S.json) || fail nffiles "$d/clo_S.json cannot be read"
+else
+    for st_ in nffiles fv nf1 nf2e nf2; do
+        [[ " $STAGES " == *" $st_ "* ]] && ! grep -qx "$st_" $d/stages.done && fail $st_ "$st_ asked for without $d/clo_S.json"
+    done
+fi
 if want nffiles; then
     if [ "$NFREE" -gt 0 ]; then
         $PY $H/gr8b_check.py nffiles $d/clo_S.json $d/inj_S.tsv $d $d/run_swap > $d/nffiles.json || fail nffiles "exit"

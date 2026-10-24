@@ -66,16 +66,17 @@ def main(argv):
     from nonzero_digest_census import PUBLISHED_NONZERO
     loop, procs = int(opts["loop"]), int(opts.get("procs", os.cpu_count() or 1))
     t0 = time.time()
-    emit = {}
+    emit, seen_rows = {}, set()
     n_rows = 0
     with open(opts["emit"]) as fh:
         for ln in fh:
             h, _st, v = ln.rstrip("\n").split("\t")
             n_rows += 1
+            d = bytes.fromhex(h)
+            if d in seen_rows:                          # every row, zero ones too: one digest, one value
+                raise SystemExit(f"{opts['emit']}: digest {h} emitted twice; refuse")
+            seen_rows.add(d)
             if v != "0":
-                d = bytes.fromhex(h)
-                if d in emit:
-                    raise SystemExit(f"{opts['emit']}: digest {h} emitted twice ({emit[d]}, {v}); refuse")
                 emit[d] = v
     print(f"emit {opts['emit']}: {n_rows:,} rows, {len(emit):,} not zero ({time.time() - t0:.0f}s)", flush=True)
 

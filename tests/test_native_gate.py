@@ -64,15 +64,24 @@ def test_plrun_reproduces_eight_loops(g3, tmp_path):
     p = subprocess.run([sys.executable, "harness/gr3_check.py", "8", f"--out={cut}"], cwd=ROOT, env=env,
                        capture_output=True, text=True)
     assert p.returncode == 1 and "FAIL" in json.loads(p.stdout)["G3c"], p.stdout[-2000:]
-    # and with one equation's right-hand side changed in place (the same length): the output no longer the run's
+    # and with one equation replaced by another balanced one of the same length (the count unchanged): every
+    # equation holds, and only the binding to the run's recorded checksum refuses it
     changed = tmp_path / "changed"
     shutil.copytree(out, changed)
-    data = bytearray((changed / "records.bin").read_bytes())
-    data[4] ^= 1
+    data = (changed / "records.bin").read_bytes()
+    spans, o = [], 0
+    while o < len(data):
+        n = 16 + 12 * struct.unpack_from("<i", data, o)[0]
+        spans.append((o, n))
+        o += n
+    a, b = next((x, y) for x in spans for y in spans if x[0] < y[0] and x[1] == y[1] and
+                data[x[0]:x[0] + x[1]] != data[y[0]:y[0] + y[1]])
+    data = data[:b[0]] + data[a[0]:a[0] + a[1]] + data[b[0] + b[1]:]
     (changed / "records.bin").write_bytes(data)
     p = subprocess.run([sys.executable, "harness/gr3_check.py", "8", f"--out={changed}"], cwd=ROOT, env=env,
                        capture_output=True, text=True)
-    assert p.returncode == 1 and "FAIL" in json.loads(p.stdout)["G3c"], p.stdout[-2000:]
+    g3c = json.loads(p.stdout)["G3c"]["FAIL"]
+    assert p.returncode == 1 and g3c["unbalanced"] == 0 and not g3c["outputs_bound"]["records.bin"], p.stdout[-2000:]
 
 
 # loop 8, row 6, numerator 0: coefficient 2, four triangle orbits with four different images

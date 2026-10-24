@@ -47,3 +47,29 @@ def test_a_summary_that_is_not_its_items_is_refused(mutate):
     j = copy.deepcopy(json.loads((ROOT / "reference" / "gr10" / "c9.json").read_text()))
     mutate(j)
     assert not control_consistent(j)
+
+
+def _mut_judge(tmp_path, change):
+    """GR-10's mutation gate on the shipped nine-loop control and its mutant, with the mutant's target item changed."""
+    import gr10_check as G
+    c = json.loads((ROOT / "reference" / "gr10" / "c9.json").read_text())
+    mm = json.loads((ROOT / "reference" / "gr10" / "c9m.json").read_text())
+    first = next(x for x in c["items"] if x["s_S"]["determined"])
+    change(next(x for x in mm["items"] if x["seed"] == first["seed"]), first)
+    (tmp_path / "c9.json").write_text(json.dumps(c))
+    (tmp_path / "c9m.json").write_text(json.dumps(mm))
+    return G.mutation_caught(str(tmp_path))
+
+
+def test_the_shipped_mutant_is_caught(tmp_path):
+    assert _mut_judge(tmp_path, lambda t, f: None)
+
+
+def test_a_mutant_that_changes_nothing_is_not_caught(tmp_path):
+    def unchanged(t, f):                          # the truth again, labelled O2 with no contradiction
+        t.update(outcome="O2", contradictions=[], s_S={"determined": True, "value": f["truth"]})
+    assert not _mut_judge(tmp_path, unchanged)
+
+    def respelled(t, f):                          # the same value, written 1/1
+        t.update(outcome="O1", contradictions=[], s_S={"determined": True, "value": f"{f['truth']}/1"})
+    assert not _mut_judge(tmp_path, respelled)

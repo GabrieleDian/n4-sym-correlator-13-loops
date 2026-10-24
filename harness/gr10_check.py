@@ -44,6 +44,22 @@ def control_consistent(j, n=20):
             == (det, cor, det - cor, det_b, det_b - cor_b, con))
 
 
+def mutation_caught(O, report=None):
+    """G10-a': the nine-loop control's first determined seed, rerun with its target mutated (c9m.json), is caught: by a
+    contradiction its run recorded (O2 with the contradiction results), or by a determined value that differs from the
+    truth as a rational -- not by a label, nor by another spelling of the same value."""
+    c = json.load(open(f"{O}/c9.json"))
+    mm = json.load(open(f"{O}/c9m.json"))
+    first = next(x for x in c["items"] if x["s_S"]["determined"])
+    tgt = next(x for x in mm["items"] if x["seed"] == first["seed"])
+    if report is not None:
+        report["mutant9"] = {"seed": first["seed"], "target": mm["mutate"], "truth": first["truth"],
+                             "before": first["s_S"], "after": tgt["s_S"], "after_outcome": tgt["outcome"]}
+    contradicted = tgt["outcome"] == "O2" and bool(tgt.get("contradictions"))
+    moved = bool(tgt["s_S"]["determined"]) and Fraction(tgt["s_S"]["value"]) != Fraction(first["truth"])
+    return mm["mutate"] == first["mutant_target"] and (contradicted or moved)
+
+
 def judge(argv):
     o = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     O = o["dir"]
@@ -68,16 +84,7 @@ def judge(argv):
     m = {}
 
     def mut():
-        if not ran("mutant9"):
-            return False
-        c = json.load(open(f"{O}/c9.json"))
-        mm = json.load(open(f"{O}/c9m.json"))
-        first = next(x for x in c["items"] if x["s_S"]["determined"])
-        tgt = next(x for x in mm["items"] if x["seed"] == first["seed"])
-        v["report"]["mutant9"] = {"seed": first["seed"], "target": mm["mutate"], "truth": first["truth"],
-                                  "before": first["s_S"], "after": tgt["s_S"], "after_outcome": tgt["outcome"]}
-        return mm["mutate"] == first["mutant_target"] and (tgt["outcome"] == "O2" or (tgt["s_S"]["determined"] and
-                                                                                      tgt["s_S"]["value"] != first["truth"]))
+        return ran("mutant9") and mutation_caught(O, v["report"])
     check(m, "caught", mut)
     v["gates"]["G10-a'"] = {"pass": ok(m), "checks": m}
     b, c = {}, {}

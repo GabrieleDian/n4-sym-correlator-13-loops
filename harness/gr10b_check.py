@@ -12,6 +12,10 @@ import gzip
 import json
 import sys
 from fractions import Fraction
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gr10_check import control_consistent  # noqa: E402
 
 S_S, S_L = Fraction(-7, 4), Fraction(-1, 2)
 
@@ -69,6 +73,8 @@ def judge(argv):
                 return False
             j = json.load(open(f"{O}/c{L}.json"))
             g = json.load(open(f"{G}/c{L}.json"))
+            if not (control_consistent(j) and control_consistent(g)):
+                return False
             same = all(x["seed"] == y["seed"] and x["s_S"] == y["s_S"] and x["s_S_B"] == y["s_S_B"]
                        for x, y in zip(j["items"], g["items"]))
             return (j["seeds"] == 20 and j["determined"] == 20 and j["correct"] == 20 and j["wrong"] == 0

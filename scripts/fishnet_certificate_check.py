@@ -4,7 +4,8 @@ REFERENCE generator `unpinch` (PROBE-ONLY), and re-verify the certificate on the
 
 The local system builds its fibres with the fast generators (the embedding split, the class walk). This script
 regrows the same layers, and for every equation that appears in a certificate it recomputes the fibre by `unpinch`
-(exhaustive inverse surgery on the built image) and compares members and weights. It then re-sums the certificate on
+(exhaustive inverse surgery on the built image) and compares members and weights, the image's kind and, for a
+planar image, the published graph of its right-hand side. It then re-sums the certificate on
 the `unpinch` equations, sum_i y_i row_i == e_target, and reports the value. It also writes, for each certificate,
 the members' graphs, so the derivation can be read graph by graph.
 
@@ -66,11 +67,17 @@ def main(argv):
                     for cand, _, _, c in unpinch(img.fg, img.apex, img.wings):
                         dd = digest(cand)
                         ref[dd] = ref.get(dd, Fraction(0)) + c
-                    if img.double_pole or not img.connected or not img.planar:
-                        rhs = Fraction(0)
+                    # the image, classified as fishnet_local_system.equations_of does: its kind, and for a planar
+                    # image the published graph that is its right-hand side
+                    rhs_d = None
+                    if img.double_pole or not img.connected:
+                        kind, rhs = "zero-image", Fraction(0)
+                    elif not img.planar:
+                        kind, rhs = "non-planar", Fraction(0)
                     else:
-                        rhs = pub.coeff(img.fg)[1]
-                    found[k] = (ref, rhs)
+                        kind = "planar"
+                        rhs_d, rhs = pub.coeff(img.fg)
+                    found[k] = (ref, rhs, kind, rhs_d)
                     print(f"  equation {len(found)}/{len(want)}: unpinch {'==' if key_of(ref) == k else '!='} "
                           f"fast generator, {time.time() - t0:.0f} s", flush=True)
             expanded.add(d)
@@ -84,8 +91,9 @@ def main(argv):
             if k not in found:
                 missing += 1
                 continue
-            ref, rhs = found[k]
-            same += key_of(ref) == k and str(rhs) == e["rhs"]
+            ref, rhs, kind, rhs_d = found[k]
+            same += (key_of(ref) == k and str(rhs) == e["rhs"] and kind == e["kind"]
+                     and (kind != "planar" or rhs_d == e.get("rhs_digest")))
             y = Fraction(e["y"])
             for m, w in ref.items():
                 acc[m] = acc.get(m, 0) + y * w

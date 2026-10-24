@@ -23,6 +23,20 @@ def ok(c):
     return bool(c) and all(v for k, v in c.items() if not k.endswith("_text"))
 
 
+def control_consistent(j, n=20):
+    """A control report whose summary is its items': n items with n distinct seeds, and every counter recounted from
+    them (a truncated, emptied or duplicated item list cannot pass on its summary alone)."""
+    it = j.get("items") or []
+    det = sum(bool(x["s_S"]["determined"]) for x in it)
+    cor = sum(bool(x["correct"]) for x in it)
+    det_b = sum(bool(x["s_S_B"]["determined"]) for x in it)
+    cor_b = sum(bool(x["correct_B"]) for x in it)
+    con = sum(len(x["contradictions"]) for x in it)
+    return (len(it) == n == j["seeds"] and len({x["seed"] for x in it}) == n
+            and (j["determined"], j["correct"], j["wrong"], j["determined_B"], j["wrong_B"], j["contradictions"])
+            == (det, cor, det - cor, det_b, det_b - cor_b, con))
+
+
 def judge(argv):
     o = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     O = o["dir"]
@@ -40,7 +54,8 @@ def judge(argv):
             j = json.load(open(f"{O}/c{L}.json"))
             v["report"][f"control{L}"] = {k: j[k] for k in ("seeds", "determined", "correct", "wrong", "contradictions",
                                                              "determined_B", "wrong_B", "wall_s")}
-            return j["contradictions"] == 0 and j["wrong"] == 0 and j["determined"] >= 1 and j["seeds"] == 20
+            return (control_consistent(j) and j["contradictions"] == 0 and j["wrong"] == 0 and j["determined"] >= 1
+                    and j["seeds"] == 20)
         check(a, f"L{L}", ctl)
     v["gates"]["G10-a"] = {"pass": ok(a), "checks": a}
     m = {}

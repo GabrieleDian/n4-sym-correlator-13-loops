@@ -5,6 +5,8 @@
 # G4-b the stop after S, the stopped closure, the late injection; G4-c the early injection of 64 values at L = 11;
 # G4-e the negative controls. Every step's exit code goes to $O/steps.jsonl for harness/gr4_check.py judge.
 # Submit FROM A FROZEN WORKTREE, from its root (with its data/ symlink).
+# A record of the gate as run: harness/gr4_adapt.py reads GR-4's export format (embedded records), which today's
+# plrun (PLEXP02) no longer writes. The current route is jobs/gr8b_endgame.sh (docs/REPRODUCE.md, section 1).
 #SBATCH --partition=maxcpu
 #SBATCH --nodes=1
 #SBATCH --time=03:00:00

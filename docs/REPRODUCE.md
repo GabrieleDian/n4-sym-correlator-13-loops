@@ -97,8 +97,15 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
 - **As a test:** `pytest -m slow tests/test_native_gate.py` runs the whole chain at L = 8, from the graph records to the
   checks, in a temporary directory; and checks `pltri`'s terms of the violated triangle equations against the
   pre-images generated from each image (step 5).
-- **The adapter, the closure, the census and the comparison with the published data at L = 8–11:**
-  `jobs/gr4_cpu.sh`.
+- **The adapter, the closure and the comparison with the published values at L = 8–11.** This is the end-game of
+  sections 2 and 3, run on the dataset's input (the native environment active, `N4_CONDA_ENVS` set). L = 8 takes
+  74 s on 8 cores: the closure finds `8161b284…` = −1, and 1,060 values are equal, none different:
+
+      EG_L=<L> EG_G3=$S/g3/L<L> EG_OUT=$S/eg/L<L> EG_B=$B EG_INPUT=auto EG_STOP_CONTROLS=50 EG_VALUES=1 \
+          bash jobs/gr8b_endgame.sh
+
+  `jobs/gr4_cpu.sh` is the record of the first such gate (GR-4). It reads the export format of that build, which
+  `plrun` no longer writes.
 
 ## 2. The twelve-loop correlator from eleven loops (paper §4 and §7)
 

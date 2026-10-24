@@ -5,6 +5,7 @@ G-1's records (`g1_extract.py`: 192-byte rotation systems, bound graph by graph 
 packed coefficient bytes:
     prev.rec / prev.val / prev.idx   the NONZERO loop-(L-1) graphs (all 3-connected, G-0), V = 2^16 c (int32), index
     cur.rec / cur.idx / cur.val      the 3-connected loop-L graphs (validation only: member -> dataset index, value)
+    nzprev.bin                       the nonzero loop-(L-1) table of the native residue pass (gr3b_prep.py nzprev)
 
     python g3_prep.py <L> --out=DIR [--g1=$N4_WORK/g1]
 """
@@ -86,6 +87,10 @@ def main():
     crec.tofile(f"{out}/cur.rec")
     cidx_.tofile(f"{out}/cur.idx")
     cval.tofile(f"{out}/cur.val")
+    # the native residue pass's nonzero loop-(L-1) table, where plrun looks for it without PL_NZPREV (GR-3b)
+    sys.path.insert(0, f"{ROOT}/harness")
+    from gr3b_prep import nzprev
+    nzprev(L, f"{out}/nzprev.bin")
     meta = {"L": L, "prev_nonzero": int(nz.sum()), "prev_records": len(prec), "cur_records": len(crec),
             "scale": SCALE}
     with open(f"{out}/prep.json", "w") as fh:

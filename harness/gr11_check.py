@@ -5,8 +5,6 @@
     python gr11_check.py tri <pltri json> <gr9_dtless json> [<dtless json>]
           trifinal's check: no site sees a parameter, and every violation is a DT-less equation closed by its values
           (gr9_dtless.py's all_match_and_close), the reconciliation made from these inputs. Exit 0 iff so.
-    python gr11_check.py judge --dir=<gate output dir> --out=<verdict json>
-          the L = 11 gate: G11-a and G11-b, one try per check
     python gr11_check.py l13 --dir=<the end-game directory, $D> --out=<verdict json>
           the L = 13 verdict: PASS / PARTIAL / FAIL by the pre-registered rule, and the reported items
 """
@@ -99,60 +97,6 @@ def summary_ok(s):
 
 
 # ------------------------------------------------------------------ the L = 11 gate
-
-def cmd_judge(argv):
-    o = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
-    O = o["dir"]; d = f"{O}/eg"
-    st = steps(d); dn = done(d)
-    g = {}
-    a = {}
-    check(a, "stages_done", lambda: {"stopS", "adaptS", "famS", "nfmut", "cleanS", "late", "cert", "cleanck", "adaptF",
-                                     "dtlessF", "trifinal", "famcheck", "cleanrecs", "cloF", "values"} <= dn)
-    fs = lambda: json.load(open(f"{d}/famS.json"))  # noqa: E731
-    check(a, "famS", lambda: fs()["entries"] == 64 and fs()["digests_recomputed_equal"] == 64 and fs()["V_equal"] == 64
-          and fs()["kinds"] == {"0": 64} and fs()["known_ok"])
-    check(a, "nfmut_refused", lambda: st["eg.nfmut"][-1]["exit"] == 3 and "nfmut" in dn
-          and re.search(r"is valued .* by the run, the file says", text(f"{d}/plrun.nfmut.log")))
-    check(a, "nfmut_ckpt_unchanged", lambda: text(f"{d}/nfmut_ckpt_before.txt") == text(f"{d}/nfmut_ckpt_after.txt"))
-    check(a, "late_dry_run", lambda: "late inject: dry run: 64 pairs, 0 to publish, 64 equal repeats, 0 undiscovered"
-          in text(f"{d}/plrun.resume.log"))
-    check(a, "late_run_end", lambda: "P(L) RUN END" in text(f"{d}/plrun.resume.log")
-          and summary_ok(json.load(open(f"{d}/plrun/summary.json"))))
-    check(a, "cert", lambda: json.load(open(f"{d}/cert.json"))["verdict"] == "PASS")
-    dt = lambda: json.load(open(f"{d}/dtless_final.json"))  # noqa: E731
-    check(a, "dtlessF", lambda: dtless_ok(dt()) and dt()["system"]["determined_dtless"] == {"034409bed769ecff9cf65670160296e2": "-2"})
-    check(a, "dtlessF_eq_cloF", lambda: {h: u["value"] for h, u in json.load(open(f"{d}/clo_final.json"))["unknowns"].items()
-                                         if u.get("kind") == "dtless"} == dt()["system"]["determined_dtless"])
-    check(a, "trifinal", lambda: tri_ok(json.load(open(f"{d}/tri_final.json")), json.load(open(f"{d}/tri_final_dtless.json")),
-                                        f"{d}/tri_final.json", f"{d}/dtless_final.json")
-          and json.load(open(f"{d}/tri_final_dtless.json"))["violations_at_gr8j_sites"] == json.load(open(f"{d}/tri_final.json"))["violations"] > 0)
-    fc = lambda: json.load(open(f"{d}/famcheck.json"))  # noqa: E731
-    check(a, "famcheck", lambda: fc()["verdict"] == "PASS" and fc()["equal"] == 64 and fc()["barrier_rows"] == 0)
-
-    def values():
-        v = json.load(open(f"{d}/values.json"))
-        return v["compared"] == v["equal"] and v["differ"] == 0 and v["missing"] == 0 and v["extra_nonzero"] == 0
-    check(a, "values", values)
-    check(a, "no_plrun_lock", lambda: not os.path.exists(f"{d}/plrun/ckpt/plrun.lock"))
-    g["G11-a"] = {"checks": a, "ok": ok_of(a)}
-
-    b = {}
-    check(b, "famS_without_known_ok_refused", lambda: st["mut_known"][-1]["exit"] == 2
-          and "not an undetermined graph (kind 1)" in text(f"{O}/mut_known.log"))
-    check(b, "famS_wrong_sign_written", lambda: st["mut_s"][-1]["exit"] == 0)
-    check(b, "famS_wrong_sign_refused_by_dry_run", lambda: st["nfmut_s"][-1]["exit"] == 3
-          and re.search(r"is valued .* by the run, the file says", text(f"{O}/plrun.nfmut_s.log"))
-          and text(f"{O}/nfmut_s_ckpt_before.txt") == text(f"{O}/nfmut_s_ckpt_after.txt"))
-    fm = lambda: json.load(open(f"{O}/famcheck_mut.json"))  # noqa: E731
-    check(b, "famcheck_mutant_fails", lambda: st["famcheck_mut"][-1]["exit"] == 1 and fm()["verdict"] == "FAIL"
-          and fm()["mismatches"] == 1)
-    g["G11-b"] = {"checks": b, "ok": ok_of(b)}
-
-    verdict = "PASS" if all(x["ok"] for x in g.values()) else "FAIL"
-    json.dump({"programme": "gpu_rewrite GR-11 gate (L = 11)", "dir": O, "gates": g, "verdict": verdict},
-              open(o["out"], "w"), indent=1)
-    print(json.dumps({k: v["ok"] for k, v in g.items()}), "->", verdict)
-    return 0 if verdict == "PASS" else 1
 
 
 # ------------------------------------------------------------------ the L = 13 verdict
@@ -251,7 +195,7 @@ def cmd_l13(argv):
 
 
 if __name__ == "__main__":
-    cmds = {"dtless": cmd_dtless, "tri": cmd_tri, "judge": cmd_judge, "l13": cmd_l13}
+    cmds = {"dtless": cmd_dtless, "tri": cmd_tri, "l13": cmd_l13}
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         raise SystemExit(__doc__)
     sys.exit(cmds[sys.argv[1]](sys.argv[2:]))

@@ -16,7 +16,9 @@ mkdir -p $W/src $W/dec $W/out
 URL=https://huggingface.co/datasets/shicanxin/correlator_12loops/resolve/main/local_data
 for L in 11 12; do curl -sSfL -o $W/src/planar_graph_data_$L.txt $URL/planar_graph_data_$L.txt || exit 2; done
 sha256sum $W/src/*
-/usr/bin/time -v math -noprompt -script scripts/decode_published.wl $W/src $W/dec 11 12 2> $W/decode.time
+/usr/bin/time -v math -noprompt -script scripts/decode_published.wl $W/src $W/dec 11 12 2> $W/decode.time \
+    || { echo "decode FAILED"; exit 1; }
 grep -E 'Elapsed|Maximum resident' $W/decode.time
-python scripts/published_to_parquet.py $W/dec 11 12 --out=$W/out --compare=$REF
-echo "rc=$?"
+python scripts/published_to_parquet.py $W/dec 11 12 --out=$W/out --compare=$REF; rc=$?
+echo "compare rc=$rc"
+exit $rc

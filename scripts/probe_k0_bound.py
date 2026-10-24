@@ -45,6 +45,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__import__("os").environ.get("N4_WORK", ROOT / "work"))      # (docs/REPRODUCE.md, appendix D)
 
 
+# the populations of eligible cusps (scripts/probe_split_equals_unpinch.py): the paper's, at seven-loop images, and the
+# test's, at six-loop ones
+EXPECTED = {7: 1108, 8: 14460}
+
+
 def host_bigfaces(g, apex, w, faces_g):
     """(tag, ubig, lbig, host) per T1's host selection, or (reason, None...)."""
     from bootstrap_rules.embedding_cusp import (_bigfaces,
@@ -222,7 +227,11 @@ def main(L):
     print(json.dumps({k: v for k, v in out.items()
                       if k != "fibre_size_histogram_by_minK_N"}, indent=1))
     print(f"wrote {path}")
-    return 0 if out["BOUND_VIOLATED"] == 0 and out["IDENTITY_VIOLATED"] == 0 and out["K0_NOT_SINGLETON"] == 0 and out["K0_MEMBER_MISMATCH"] == 0 and out["cusp_orbits_covered"] > 0 else 1
+    want = EXPECTED.get(L)
+    if want is not None and covered != want:
+        print(f"FAIL: {covered} cusps covered, the population is {want}")
+    return 0 if (out["BOUND_VIOLATED"] == 0 and out["IDENTITY_VIOLATED"] == 0 and out["K0_NOT_SINGLETON"] == 0
+                 and out["K0_MEMBER_MISMATCH"] == 0 and covered > 0 and (want is None or covered == want)) else 1
 
 
 if __name__ == "__main__":

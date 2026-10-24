@@ -6449,7 +6449,7 @@ def main(L, sweeps, budget, procs, exhaust,
         print(f"  COVERAGE (W-8, required): python scripts/"
               f"nonzero_digest_census.py --loop={L} --emit={emit} "
               f"--positive-control [--artifact=<this run's json>]  "
-              f"(jobs/maxwell/coverage_census.sh for L >= 11)")
+              f"(on a node for L >= 11)")
     h = hashlib.sha256()
     for d in sorted(graphs):
         h.update(d)

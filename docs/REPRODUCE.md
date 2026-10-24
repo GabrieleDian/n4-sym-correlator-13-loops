@@ -6,6 +6,7 @@ with the Python environment active and these variables set:
     export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0      # production's canonical digests; reproducible order
     export N4_WORK=<scratch directory>                         # inputs and outputs (default: work/)
     export N4_L13_RUN=<directory of the 13-loop run>           # ~0.7 TB at its peak (default: $N4_WORK/l13)
+    export N4_CONDA_ENVS=<the conda envs directory>            # the jobs' environments by name (README "Data")
     export PL_DEPS=<dependency directory>                      # nauty, planarity, Boost (README); the jobs' builds read it
     B=build/cpu                                                # the native build (README)
     H=harness; S=$N4_WORK; D=$N4_L13_RUN
@@ -48,7 +49,8 @@ resource requests, the checkpoints and the judges' arguments. Submit them from t
    one, and re-reads the result against the published file and the released values. It writes
    `data/packed_loops_nz/loop_12.{pkl0,idx}`, byte for byte the input of the 13-loop run
    (`reference/nz/loop_12.sha256`). It takes 3 h 51 min on one node, with 22 GB of memory.
-   `jobs/maxwell/l13_nz_build12.sh` runs it with these checks (job 25402001: PASS).
+   `jobs/maxwell/l13_nz_build12.sh` runs it with these checks (job 25402001: PASS). The job is Maxwell's: it takes a
+   worktree checked out at a commit, with that commit in `<worktree>/.frozen_commit`, and reads the DUST quota.
 
 5. **`plrun`'s input directories:**
 
@@ -211,7 +213,7 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
       python reference/gr8i/ref/exact_solve3.py $D/plrun $E           # the system by component, the determined values
       python $H/family_structure.py $E/rows.npz                         # about 1 minute, 7 GB
 
-- **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh` with `GR8K_BUILD=$D/build`,
+- **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh` (its `plrun` is `$D/build`'s),
   whose L = 11 control comes first:
 
       mkdir -p $S/gr8k
@@ -329,7 +331,7 @@ It exits nonzero if any of the three fails.
 `verdict.json`). It keeps loop 1's published row (K₅ has no planar embedding) and applies the one correction at loop 12
 (57/8 → 25/8). The rebuilt files hold the downloaded ones'
 rows, which `flatten.py same` compares. Their sha256 differs from `SHA256SUMS` only through the footer, which records
-where the sources were (`docs/DATA_FORMAT.md`).
+where the sources were (`docs/DATA_FORMAT.md`; the released format itself is described in `release/dataset_card.md`).
 
 **The anti-prism** (§6) has one checker:
 

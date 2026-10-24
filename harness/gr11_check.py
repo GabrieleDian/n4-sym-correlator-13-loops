@@ -5,7 +5,7 @@
     python gr11_check.py tri <pltri json> <gr9_dtless json> [<dtless json>]
           trifinal's check: no site sees a parameter, and every violation is a DT-less equation closed by its values
           (gr9_dtless.py's all_match_and_close), the reconciliation made from these inputs. Exit 0 iff so.
-    python gr11_check.py l13 --dir=<the end-game directory, $D> --out=<verdict json>
+    python gr11_check.py l13 --dir=<the end-game directory, $D> --out=<verdict json> [--since=<ISO time>]
           the L = 13 verdict: PASS / PARTIAL / FAIL by the pre-registered rule, and the reported items
 """
 import json
@@ -176,7 +176,8 @@ def cmd_l13(argv):
         rep["run_dir_apparent_peak_tb"] = None
     try:   # (Amendment 1, item 2) the judged figure: real blocks, monitor.jsonl's run_kb (du -sk every 15 minutes)
         mon = jl(f"{D}/monitor.jsonl")
-        t0 = min(x["t"] for x in jl(f"{D}/monitor.jsonl") if x["t"] >= "2026-10-19T09:02")   # (this link's samples)
+        # the samples from --since on (the paper's run: --since=2026-10-19T09:02, the end-game link's start); all by default
+        t0 = min(x["t"] for x in mon if x["t"] >= o.get("since", ""))
         rep["run_dir_peak_tb"] = round(max(x["run_kb"] for x in mon if x["t"] >= t0) * 1024 / 1e12, 3)
     except Exception:  # noqa: BLE001
         rep["run_dir_peak_tb"] = None

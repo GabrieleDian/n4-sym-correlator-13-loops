@@ -35,8 +35,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import sharded as sh  # noqa: E402
 
 GUARD = ROOT / "scripts" / "memguard.py"
-NEED = ROOT / "jobs" / "maxwell" / "mem_need_guard.sh"
-needs_guard = pytest.mark.skipif(not NEED.exists(), reason="the Maxwell-only mem_need_guard.sh is not shipped")
 GiB = 1 << 30
 MiB = 1 << 20
 
@@ -389,47 +387,6 @@ def test_mem_guard_trip_malformed(tmp_path, bad):
 
 
 # ------------------------------------------------------------------ MG-5: the job script's check
-
-def _need(tmp_path, args, realmem, nodelist="h[0-2]", mem_per_node=None):
-    env = {k: v for k, v in os.environ.items() if not k.startswith("SLURM_")}
-    env["PATH"] = f"{_fake_scontrol(tmp_path, realmem)}:{env['PATH']}"
-    if nodelist is not None:
-        env["SLURM_JOB_NODELIST"] = nodelist
-    if mem_per_node is not None:
-        env["SLURM_MEM_PER_NODE"] = str(mem_per_node)
-    p = subprocess.run(["bash", "-c", f"source {NEED}; mem_need_guard {args}"], env=env,
-                       capture_output=True, text=True, timeout=60)
-    return p.returncode, p.stdout + p.stderr
-
-
-@needs_guard
-def test_mem_need_guard_admits_and_refuses(tmp_path):
-    rm = {"h0": 1000, "h1": 462000, "h2": 718000}            # the coordinator's node is not a shard node
-    rc, out = _need(tmp_path, "4 4 2", rm)
-    assert rc == 0 and "memory:" in out and "451" in out, out    # 462000 MiB = 451 GiB, the smaller shard node
-    rc, out = _need(tmp_path, "200 4 2", rm)
-    assert rc == 5 and "memory:" in out, out
-    rc, out = _need(tmp_path, "112.5 4 2", rm)                    # 450 <= 451
-    assert rc == 0, out
-    rc, out = _need(tmp_path, "113 4 2", rm)                      # 452 > 451
-    assert rc == 5, out
-
-
-@needs_guard
-def test_mem_need_guard_takes_the_smaller_of_realmemory_and_mem_per_node(tmp_path):
-    rc, out = _need(tmp_path, "4 4 2", {"h0": 1000, "h1": 462000, "h2": 718000}, mem_per_node=10240)
-    assert rc == 5, out                                           # 16 GiB > 10 GiB
-
-
-@needs_guard
-def test_mem_need_guard_unreadable_or_malformed(tmp_path):
-    rm = {"h0": 1000, "h1": 462000, "h2": 718000}
-    assert _need(tmp_path, "4 4 2", {"h0": 1000, "h1": 462000})[0] == 4      # h2 has no RealMemory
-    assert _need(tmp_path, "abc 4 2", rm)[0] == 4
-    assert _need(tmp_path, "4 x 2", rm)[0] == 4
-    assert _need(tmp_path, "4 4", rm)[0] == 4
-    assert _need(tmp_path, "4 4 3", rm)[0] == 4                   # K = 3 needs 4 nodes, the list has 3
-    assert _need(tmp_path, "4 4 2", rm, nodelist=None)[0] == 4
 
 
 # ------------------------------------------------------------------ slow: L = 8, trip and resume

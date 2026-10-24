@@ -106,7 +106,7 @@ the local 14 → 13 equations), written by `harness/gr12_export.py`:
   numerators within a row by their string. Any labelling of the same plane graph is equally valid; this one makes the
   rows reproducible exactly, given the same inputs and versions: pynauty 2.8.8.1's canonical labelling (engine
   `nauty`, the project's degree colouring), pyarrow 25.0.0 at the frozen writer settings (zstd 1, dictionary, 500k
-  rows per row group, format 2.6). The file's footer (key `n4ds`) also records where its sources were and their
+  rows per row group, format 2.6). The file's footer (key `gr12`; in a released file, key `n4ds`) also records where its sources were and their
   hashes, so a file written elsewhere differs from the released one in the footer, and its sha256 with it: compare
   files with `harness/gr12_export.py verify` or `release/flatten.py check`, which read the rows. Measured on two samples (the GR-12 review: 1,200 rows, 27,603 f-graphs;
   `harness/gr12_conv.py`: 2,450 rows from all 98 row groups, 33,197 f-graphs, with negative controls): the labelling

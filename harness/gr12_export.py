@@ -1029,7 +1029,7 @@ def cmd_verify(o):
             fails.append("B")
     if "family" in o:
         rep["famcheck"] = dict(fagg)
-        rep["famcheck_nul"] = dict(nagg)       # reported here; judged by gr12_check.py l13v
+        rep["famcheck_nul"] = dict(nagg)       # reported here, not judged
         okF = (fagg["equal"] == rep["family"]["members"] - rep["family"]["zero_valued"]
                and fagg["zero_absent"] == rep["family"]["zero_valued"])
         rep["checks"]["famcheck"] = okF

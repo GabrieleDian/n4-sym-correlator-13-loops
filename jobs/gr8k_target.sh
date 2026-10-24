@@ -23,7 +23,7 @@ H=$R/harness
 S=${N4_WORK:-$PWD/work}
 O=${GR8K_OUT:-$S/gr8k}
 D=${GR8K_D:-${N4_L13_RUN:-${N4_WORK:-$PWD/work}/l13}}
-B=${GR8K_BUILD:-$D/build_gr8i}
+B=${GR8K_BUILD:-$D/build}
 PROCS=${GR8K_PROCS:-$(nproc)}
 ME=${SLURM_JOB_ID:-pid$$}
 echo "# gr8k | job $ME | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | commit $(git rev-parse HEAD) | $(date -Is)"

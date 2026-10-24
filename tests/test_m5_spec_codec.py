@@ -25,8 +25,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import spec_codec as C                                                    # noqa: E402
 
-LEGACY_DIR = ROOT / "data" / "packed_loops"
-
 
 # ------------------------------------------------------------------ the old codec, verbatim
 
@@ -49,24 +47,6 @@ def _old_unpack_spec(sp):
         a, b, m = struct.unpack_from("bbb", sp, off)
         adj[(a, b)] = m
     return n, adj
-
-
-def _legacy_specs(loop):
-    """Every spec of a legacy packed loop file (PKLOOP01), as its stored bytes."""
-    p = LEGACY_DIR / f"loop_{loop}.pkl0"
-    raw = p.read_bytes()
-    if raw[:8] != b"PKLOOP01":
-        pytest.skip(f"{p} is not a legacy packed file")
-    _loop, n = struct.unpack_from("<QQ", raw, 8)
-    sizes = struct.unpack_from("<6Q", raw, 24)
-    off = 72
-    cuts = []
-    for s in sizes:
-        cuts.append((off, off + s))
-        off += s
-    specs = raw[cuts[0][0]:cuts[0][1]]
-    so = struct.unpack_from(f"<{n + 1}Q", raw, cuts[4][0])
-    return [specs[so[i]:so[i + 1]] for i in range(n)]
 
 
 def _graph(rng, n, n_num=3, solid_p=0.3):
@@ -95,19 +75,6 @@ def test_the_legacy_functions_are_the_old_codec():
         assert C.legacy_pack(n, items) == old
         assert C.legacy_unpack(old) == _old_unpack_spec(old)
         assert list(C.legacy_unpack(old)[1].items()) == list(_old_unpack_spec(old)[1].items())
-
-
-@pytest.mark.parametrize("loop", [6, 7, 8, 9, 10])
-def test_every_spec_of_a_packed_loop_round_trips(loop):
-    if not (LEGACY_DIR / f"loop_{loop}.pkl0").exists():
-        pytest.skip("no legacy packed file")
-    for sp in _legacy_specs(loop):
-        n, adj = _old_unpack_spec(sp)
-        c = C.pack(n, list(adj.items()))
-        assert c[0] != 0, "a dataset spec fell back to the tagged legacy form"
-        n2, adj2 = C.unpack(c)
-        assert n2 == n and list(adj2.items()) == list(adj.items())        # same items, same ORDER
-        assert _old_pack_spec(n2, list(adj2.items())) == bytes(sp)        # the legacy bytes back exactly
 
 
 def test_random_graphs_round_trip_and_pack_sorts_its_input():
@@ -141,9 +108,6 @@ def test_out_of_range_specs_take_the_tagged_legacy_form_and_round_trip(why, n, i
 
 
 # ------------------------------------------------------------------ refusals: the compact branch
-
-def _good():
-    return C.pack(*_graph(random.Random(3), 12, n_num=4))
 
 
 @pytest.mark.parametrize("mutate", [
@@ -231,37 +195,3 @@ def test_the_pipeline_and_the_packed_input_use_the_codec():
         assert pp.unpack_spec(c) == PI._unpack_spec(c) == C.unpack(c)
 
 
-def test_the_packed_file_is_the_new_format_and_refuses_the_old_one(tmp_path):
-    import packed_input as PI
-    assert PI.MAGIC == b"PKLOOP02"
-    old = LEGACY_DIR / "loop_7.pkl0"
-    if not old.exists():
-        pytest.skip("no legacy loop 7")
-    with pytest.raises(ValueError):
-        PI.PackedLoop(old)
-
-
-def test_the_converter_preserves_every_graph_and_the_index_binds(tmp_path):
-    import packed_input as PI
-    for loop in (6, 7, 8):
-        src = LEGACY_DIR / f"loop_{loop}.pkl0"
-        if not src.exists():
-            pytest.skip("no legacy packed file")
-        dst = tmp_path / f"loop_{loop}.pkl0"
-        PI.convert(src, dst)
-        new = PI.PackedLoop(dst)
-        legacy = _legacy_specs(loop)
-        assert new.n == len(legacy)
-        for i in range(new.n):
-            n, adj = _old_unpack_spec(legacy[i])
-            g = new.fgraphs[i]
-            assert g.n == n and list(g.adj.items()) == list(adj.items())
-        raw_old, raw_new = src.read_bytes(), dst.read_bytes()
-        so = struct.unpack_from("<6Q", raw_old, 24)
-        sn = struct.unpack_from("<6Q", raw_new, 24)
-        assert so[1:4] == sn[1:4] and so[5] == sn[5]          # rots, cidx, digests, rot offsets: same sizes
-        o_old, o_new = 72 + so[0], 72 + sn[0]
-        assert raw_old[o_old:o_old + so[1] + so[2] + so[3]] == raw_new[o_new:o_new + sn[1] + sn[2] + sn[3]]
-        idx = LEGACY_DIR / f"loop_{loop}.idx"
-        if idx.exists():
-            PI.PackedIndex(idx, new)                          # the old index binds the new file

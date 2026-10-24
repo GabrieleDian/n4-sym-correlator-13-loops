@@ -63,14 +63,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # PINNED_ENV): the shards must read the same directory the coordinator
 # bound by content.
 # l13_memory M-5: the packed files of the COMPACT spec codec live in their own
-# directory (magic PKLOOP02); the PKLOOP01 files stay in `LEGACY_DIR`, which the
-# worktrees frozen before M-5 still read (`convert` makes one from the other).
+# directory (magic PKLOOP02).
 PACKED_DIR = Path(os.environ.get("BOOTSTRAP_RULES_PACKED_DIR")
                   or (ROOT / "data" / "packed_loops_c1"))
-LEGACY_DIR = ROOT / "data" / "packed_loops"
 
 MAGIC = b"PKLOOP02"            # 01: the triplet spec form, before l13_memory M-5
-LEGACY_MAGIC = b"PKLOOP01"
 # l13_memory NZ (evidence/nz/PREREG_NZ.md): the same layout holding only the NONZERO
 # rows of a loop, in their dataset order -- the input P(L) needs, since a zero
 # coefficient enters no equation. Its own directory, so `PACKED_DIR` (and the loop-L
@@ -179,107 +176,6 @@ def build(loop, data_dir=None, with_digests=True, procs=1):
         for a in arrs:
             fh.write(a)
     return path, n
-
-
-def convert(src, dst):
-    """l13_memory M-5: a PKLOOP01 file -> the same loop as a PKLOOP02 file. The
-    spec region is re-encoded spec by spec (`spec_codec.legacy_unpack` ->
-    `spec_codec.pack`) and its offsets recomputed; the rotations, the
-    coefficient indices, the digests and the rotation offsets are copied byte
-    for byte. Then VERIFIED through the reader: every graph (n, the adjacency
-    in order, the rotation) and every coefficient equal to the source's, the
-    digest region byte-identical (so the loop's `.idx`, which binds only that
-    region, binds the new file). -> (n, {"src_bytes", "dst_bytes", "spec_src",
-    "spec_dst", "fallback"}). Refuses an existing destination."""
-    src, dst = Path(src), Path(dst)
-    if dst.exists():
-        raise SystemExit(f"{dst} exists: a packed file is never overwritten")
-    with open(src, "rb") as fh:
-        mm = mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ)
-    try:
-        if mm[:8] != LEGACY_MAGIC:
-            raise SystemExit(f"{src}: not a {LEGACY_MAGIC.decode()} file")
-        loop, n = struct.unpack_from("<QQ", mm, 8)
-        sizes = struct.unpack_from("<6Q", mm, 24)
-        off, cuts = 24 + 48, []
-        for s in sizes:
-            cuts.append((off, off + s))
-            off += s
-        if off != len(mm):
-            raise SystemExit(f"{src}: regions end at {off}, the file at {len(mm)}")
-        so = memoryview(mm)[cuts[4][0]:cuts[4][1]].cast("Q")
-        specs, new_off, fallback = bytearray(), [0], 0
-        base = cuts[0][0]
-        for i in range(n):
-            nn, adj = spec_codec.legacy_unpack(mm[base + so[i]:base + so[i + 1]])
-            c = spec_codec.pack(nn, list(adj.items()))
-            fallback += c[0] == 0
-            specs += c
-            new_off.append(len(specs))
-        so.release()
-        tmp = dst.with_name(dst.name + f".tmp-{os.getpid()}")
-        with open(tmp, "xb") as out:
-            out.write(MAGIC)
-            out.write(struct.pack("<QQ", loop, n))
-            new_sizes = (len(specs), sizes[1], sizes[2], sizes[3], 8 * (n + 1), sizes[5])
-            out.write(struct.pack("<6Q", *new_sizes))
-            out.write(bytes(specs))
-            for k in (1, 2, 3):
-                out.write(mm[cuts[k][0]:cuts[k][1]])
-            out.write(struct.pack(f"<{n + 1}Q", *new_off))
-            out.write(mm[cuts[5][0]:cuts[5][1]])
-            out.flush()
-            os.fsync(out.fileno())
-        # ---- verify through the reader before the name is published
-        new = PackedLoop(tmp)
-        old_rows = _LegacyRows(mm, cuts, n)
-        try:
-            if new.n != n or new.loop != loop:
-                raise SystemExit(f"{tmp}: {new.n} graphs of loop {new.loop}, the source {n} of loop {loop}")
-            if bytes(new._digs) != mm[cuts[3][0]:cuts[3][1]] or bytes(new._rots) != mm[cuts[1][0]:cuts[1][1]] \
-                    or bytes(new._cidx) != mm[cuts[2][0]:cuts[2][1]]:
-                raise SystemExit(f"{tmp}: a copied region differs from the source")
-            for i in range(n):
-                g = new.fgraphs[i]
-                nn, adj, rot = old_rows.graph(i)
-                if g.n != nn or list(g.adj.items()) != list(adj.items()) or g.rot != rot:
-                    raise SystemExit(f"{tmp}: graph {i} differs from the source")
-                if new.coeffs[i] != old_rows.coeff(new, i):
-                    raise SystemExit(f"{tmp}: coefficient {i} differs from the source")
-        except BaseException:
-            os.unlink(tmp)
-            raise
-        finally:
-            old_rows.release()
-            new = None
-        os.link(tmp, dst)
-        os.unlink(tmp)
-        return n, {"src_bytes": len(mm), "dst_bytes": dst.stat().st_size, "spec_src": sizes[0],
-                   "spec_dst": len(specs), "fallback": fallback}
-    finally:
-        mm.close()
-
-
-class _LegacyRows:
-    """The source side of `convert`'s verification: a PKLOOP01 file's graphs
-    decoded with the legacy codec, its coefficients by the same table."""
-
-    def __init__(self, mm, cuts, n):
-        self.mm, self.cuts, self.n = mm, cuts, n
-        self.so = memoryview(mm)[cuts[4][0]:cuts[4][1]].cast("Q")
-        self.ro = memoryview(mm)[cuts[5][0]:cuts[5][1]].cast("Q")
-
-    def graph(self, i):
-        b, r = self.cuts[0][0], self.cuts[1][0]
-        nn, adj = spec_codec.legacy_unpack(self.mm[b + self.so[i]:b + self.so[i + 1]])
-        return nn, adj, _unpack_rot(self.mm[r + self.ro[i]:r + self.ro[i + 1]])
-
-    def coeff(self, new, i):
-        return new._ctab[self.mm[self.cuts[2][0] + i]]
-
-    def release(self):
-        self.so.release()
-        self.ro.release()
 
 
 class _Specs:
@@ -1105,20 +1001,5 @@ if __name__ == "__main__":
         print(f"index {index_path(loop, NZ_DIR)}")
     elif cmd == "verify":
         sys.exit(verify(loop))
-    elif cmd == "convert":
-        # l13_memory M-5: LEGACY_DIR/loop_<L>.pkl0 (PKLOOP01) -> PACKED_DIR/loop_<L>.pkl0
-        # (PKLOOP02), verified graph by graph; the loop's .idx copied, and bound
-        import shutil
-        PACKED_DIR.mkdir(parents=True, exist_ok=True)
-        n, st = convert(LEGACY_DIR / f"loop_{loop}.pkl0", PACKED_DIR / f"loop_{loop}.pkl0")
-        idx_src, idx_dst = LEGACY_DIR / f"loop_{loop}.idx", PACKED_DIR / f"loop_{loop}.idx"
-        if idx_src.exists():
-            if idx_dst.exists():
-                raise SystemExit(f"{idx_dst} exists")
-            shutil.copyfile(idx_src, idx_dst)
-            PackedIndex(idx_dst, PackedLoop(PACKED_DIR / f"loop_{loop}.pkl0")).close()
-        print(f"loop {loop}: {n:,} graphs converted and verified -> {PACKED_DIR / f'loop_{loop}.pkl0'} "
-              f"({st['src_bytes']:,} -> {st['dst_bytes']:,} B; specs {st['spec_src']:,} -> "
-              f"{st['spec_dst']:,} B; tagged fallbacks {st['fallback']}){'; index bound' if idx_src.exists() else ''}")
     else:
         raise SystemExit(__doc__)

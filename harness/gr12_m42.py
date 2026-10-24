@@ -9,6 +9,7 @@ Exit 0 iff the file carries -42 on exactly one f-graph, that f-graph's rung imag
 exactly one rung pre-image up to isomorphism, that f-graph.
 
     BOOTSTRAP_RULES_ENGINE=nauty PYTHONPATH=src:scripts python gr12_m42.py --file=<f_graph_13.parquet> --out=<json>
+(the file in either format: gr12_export.py's three columns, or the released one)
 """
 import json
 import sys
@@ -29,8 +30,19 @@ M = 8  # C_16(1,2): L = 2M - 4 = 12
 
 
 def carriers(path, ch):
+    """Every f-graph of the file whose coefficient is -42: the authors' three columns (one character per numerator), or
+    the released format (one f-graph per row, coeff_num / coeff_den)."""
     f = pq.ParquetFile(path)
     off, out = 0, []
+    if "coeff_num" in f.schema_arrow.names:
+        for g in range(f.metadata.num_row_groups):
+            t = f.read_row_group(g, columns=["Dial", "Numerator", "coeff_num", "coeff_den"])
+            hit = pc.and_(pc.equal(t.column("coeff_num"), -42), pc.equal(t.column("coeff_den"), 1))
+            for i in pc.indices_nonzero(hit).to_pylist():
+                out.append({"row": off + i, "numerator_index": None, "dial": t.column("Dial")[i].as_py(),
+                            "numerator": t.column("Numerator")[i].as_py()})
+            off += t.num_rows
+        return out
     for g in range(f.metadata.num_row_groups):
         col = f.read_row_group(g, columns=["Coefficients"]).column(0)
         idx = pc.indices_nonzero(pc.match_substring(col, ch)).to_pylist()

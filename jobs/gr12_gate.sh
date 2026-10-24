@@ -59,6 +59,7 @@ echo "## F: the paper's package on the L = 11 file (reported) $(date -Is)"
 mma $O/L11a/f_graph_11.parquet
 
 echo "## judge $(date -Is)"
-$PY $H/gr12_check.py gate --dir=$O --out=$O/verdict.json
+$PY $H/gr12_check.py gate --dir=$O --out=$O/verdict.json; J=$?
 rm -rf $O/work
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

@@ -344,6 +344,9 @@ def bind_work(work, ident):
         if json.load(open(p)) != json.loads(json.dumps(ident)):
             raise Refusal(f"{work} was made for other inputs ({p}); use a new work directory")
     else:
+        stale = [d for d in ("map", "reduce") if os.path.isdir(os.path.join(work, d)) and os.listdir(os.path.join(work, d))]
+        if stale:
+            raise Refusal(f"{work} holds units ({', '.join(stale)}/) bound to no inputs; use a new work directory")
         publish_json(p, ident)
 
 

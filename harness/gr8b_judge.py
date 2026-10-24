@@ -1,6 +1,6 @@
 """gpu_rewrite GR-8b (GR8B_PREREG.md): the gate's judge, `python gr8b_check.py judge --dir=<O> --out=<json>`.
 
-Reads the gate's output directory (jobs/gr8b_cpu.sh) and the frozen expectation evidence/gr8b/expected_gr8b.json,
+Reads the gate's output directory (jobs/gr8b_cpu.sh) and the frozen expectation reference/gr8b/expected_gr8b.json,
 decides G8b-a .. G8b-g, computes G8b-h's memory and disk projections and bounds, and applies the verdict rule.
 """
 import hashlib
@@ -119,7 +119,7 @@ def pss(log):
 def judge(argv):
     opts = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     o = opts["dir"]
-    epath = os.path.join(GR, "evidence", "gr8b", "expected_gr8b.json")
+    epath = os.path.join(GR, "reference", "gr8b", "expected_gr8b.json")
     exp = json.load(open(epath))
     e12, e11 = exp["L12_gr7"], exp["L11_gr4"]
     st = steps(o)
@@ -197,7 +197,7 @@ def judge(argv):
         e["L12.closure_S"] = closure_fields(f"{o}/eg12/clo_S.json") == e12["closure_S"]
         e["L12.closure_final"] = closure_fields(f"{o}/eg12/clo_final.json") == e12["closure_final"]
         e["L12.inj_S.tsv"] = sha_file(f"{o}/eg12/inj_S.tsv") == e12["inj_S.tsv"]
-        e["L12.late.bin_entries"] = inj_entries(f"{o}/eg12/late.bin") == inj_entries(os.path.join(GR, "evidence", "gr7", "L12", "late_L12.bin"))
+        e["L12.late.bin_entries"] = inj_entries(f"{o}/eg12/late.bin") == inj_entries(os.path.join(GR, "reference", "gr7", "L12", "late_L12.bin"))
         e["L12.inj_final.tsv"] = sha_file(f"{o}/eg12/inj_final.tsv") == e12["inj_final.tsv"]
         e["L12.emit_completed"] = sha_file(f"{o}/eg12/emit_completed.tsv") == e12["emit_completed_sha256"]
         e["L12.fv_line"] = any(ln.strip() == e12["fv_line"] for ln in open(f"{o}/eg12/recheck.log"))

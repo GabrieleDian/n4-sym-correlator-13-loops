@@ -69,7 +69,7 @@ def judge(argv):
     want = {"A'": (1238225, 29993577), "A": (695597375, 16767350087), "B": (35503735, 1388488664)}
     check(b, "pass_counts_equal_GR-8j", lambda: all((J["passes"][k]["graphs"], J["passes"][k]["orbits"]) == v for k, v in want.items()))
     check(b, "gr8k_sites_reproduced", lambda: J["gr8k_sites"] == {"n": 4839, "missing": 0, "differ": 0})
-    rec = text(os.path.join(GR, "evidence", "gr8k", "family.npz.sha256")).split()[0]
+    rec = text(os.path.join(GR, "reference", "gr8k", "family.npz.sha256")).split()[0]
     check(b, "family_file_is_gr8k", lambda: J["family_sha256"] == rec == hashlib.sha256(open(o["family"], "rb").read()).hexdigest())
     check(b, "plrun_unchanged", lambda: text(f"{O}/plrun_listing_before.txt") == text(f"{O}/plrun_listing_after.txt"))
     check(b, "run_unchanged", lambda: text(f"{O}/run_listing_before.txt") == text(f"{O}/run_listing_after.txt"))

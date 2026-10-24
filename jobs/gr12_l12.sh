@@ -16,7 +16,7 @@ header "gr12 l12"
 mkdir -p $O/L12          # not removed: the map and reduce units resume
 touch $O/steps.jsonl
 F=$O/L12/f_graph_12.parquet
-rm -f $F
+rm -f $F $F.unverified $O/L12.vB.json $O/verdict.json      # (a rerun never inherits the previous verdict)
 echo "## export $(date -Is)"
 run L12.export $O/L12.export.log $X export --L=12 --source=pub:12 --work=$O/work/L12 --out=$F --procs=$PROCS \
     --report=$O/L12.export.json --label="L = 12 scale test: the published nonzero vector, re-encoded" \

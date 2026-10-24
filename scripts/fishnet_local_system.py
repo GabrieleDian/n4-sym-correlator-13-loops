@@ -72,11 +72,14 @@ class Published12:
 
 
 class Computed13:
-    """Batched lookups in f_graph_13.parquet by the writer's canonical dial + numerator string (absent = 0)."""
+    """Batched lookups in the 13-loop file by the writer's canonical dial + numerator string (absent = 0). Either
+    format: the authors' three columns (harness/gr12_export.py), one row per dial; or the released one
+    (release/flatten.py), one nonzero f-graph per row, whose rows of one dial may span two row groups."""
 
     def __init__(self, path):
         import pyarrow.parquet as pq
         self.f = pq.ParquetFile(path)
+        self.release = "coeff_num" in self.f.schema_arrow.names
         md = self.f.metadata
         ci = self.f.schema_arrow.get_field_index("Dial")
         self.ranges = [(md.row_group(g).column(ci).statistics.min, md.row_group(g).column(ci).statistics.max)
@@ -104,23 +107,29 @@ class Computed13:
                 out[d] = self.cache[d]
                 continue
             dial, num = self.key(fg)
-            g = next((g for g, (lo, hi) in enumerate(self.ranges) if lo <= dial <= hi), None)
-            if g is None:
-                out[d] = self.cache[d] = Fraction(0)
-            else:
+            gs = [g for g, (lo, hi) in enumerate(self.ranges) if lo <= dial <= hi]
+            out[d] = Fraction(0)
+            for g in (gs if self.release else gs[:1]):
                 by_group.setdefault(g, []).append((d, dial, num))
         for g, want in sorted(by_group.items()):
-            t = self.f.read_row_group(g, columns=["Dial", "Numerators", "Coefficients"])
+            cols = ["Dial", "Numerator", "coeff_num", "coeff_den"] if self.release else ["Dial", "Numerators", "Coefficients"]
+            t = self.f.read_row_group(g, columns=cols)
             dials = t.column("Dial").to_pylist()
             for d, dial, num in want:
                 k = bisect_left(dials, dial)
-                v = Fraction(0)
-                if k < len(dials) and dials[k] == dial:
+                if self.release:
+                    while k < len(dials) and dials[k] == dial:
+                        if t.column("Numerator")[k].as_py() == num:
+                            out[d] = Fraction(t.column("coeff_num")[k].as_py(), t.column("coeff_den")[k].as_py())
+                            break
+                        k += 1
+                elif k < len(dials) and dials[k] == dial:
                     ns = t.column("Numerators")[k].as_py().split(";")
                     if num in ns:
-                        v = COEFF_DECODE_ALL[t.column("Coefficients")[k].as_py()[ns.index(num)]]
-                out[d] = self.cache[d] = v
+                        out[d] = COEFF_DECODE_ALL[t.column("Coefficients")[k].as_py()[ns.index(num)]]
             del t
+        for d in items:
+            self.cache[d] = out[d]
         return out
 
 

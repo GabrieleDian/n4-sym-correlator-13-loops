@@ -6,6 +6,7 @@ with the Python environment active and these variables set:
     export BOOTSTRAP_RULES_ENGINE=nauty PYTHONHASHSEED=0      # production's canonical digests; reproducible order
     export N4_WORK=<scratch directory>                         # inputs and outputs (default: work/)
     export N4_L13_RUN=<directory of the 13-loop run>           # ~0.7 TB at its peak (default: $N4_WORK/l13)
+    export PL_DEPS=<dependency directory>                      # nauty, planarity, Boost (README); the jobs' builds read it
     B=build/cpu                                                # the native build (README)
     H=harness; S=$N4_WORK; D=$N4_L13_RUN
 
@@ -130,12 +131,13 @@ another build. So build it once, on a node of the run's type, in `$D/build`, the
 
     source jobs/l13_build_env.sh; l13_build $D/build
 
-**The order.** The steps must run in this order:
+**The order.** The steps must run in this order (the jobs of section 4 take the same lock, so none of them overlaps a link):
 - Step 2 stops where section 4 reads the undetermined system.
 - Section 4's families need the state that steps 3 and 4 leave: the export after S, its checkpoint, and the adapted run
   `$D/run` with `adaptS` in `$D/stages.done`. The end-game of step 5 replaces that state.
 
-**The jobs.** Steps 3–5 are links B of `jobs/gr8c_chain.sh`, one job each, under the run's chain lock. Each runs the
+**The jobs.** Steps 3–5 are links B of `jobs/gr8c_chain.sh`, one job each, under the run's chain lock. The script
+sets no wall time, so each submission gives one (the cluster's default is an hour). Each runs the
 stages of `jobs/gr8b_endgame.sh` that `GR8C_STAGES` names. `--wait` returns when the job ends, with its exit status.
 `GR8C_B_WITHOUT_GO=1` is needed because steps 1 and 2 run `plrun` directly: link A would instead decide from a memory
 projection. The settings common to the links:
@@ -153,12 +155,12 @@ projection. The settings common to the links:
 3. **The exact solution by components, to the end of Phase S** (9.7 h with step 2; it stops with 1,238,225
    undetermined). This is the stage `resumeS`, `plrun --resume --stop-after=S`:
 
-       sbatch --wait "--export=ALL,$LB,GR8C_STAGES=resumeS" jobs/gr8c_chain.sh
+       sbatch --wait --time=1-00:00:00 "--export=ALL,$LB,GR8C_STAGES=resumeS" jobs/gr8c_chain.sh
 
 4. **The adapted run after S** (39 min). This is the stage `adaptS`,
    `gr8b_adapt.py run $D/plrun/export/S $D/run --input=nonzero`:
 
-       sbatch --wait "--export=ALL,$LB,GR8C_STAGES=adaptS" jobs/gr8c_chain.sh
+       sbatch --wait --time=04:00:00 "--export=ALL,$LB,GR8C_STAGES=adaptS" jobs/gr8c_chain.sh
 
    Then section 4 runs, before step 5: the families, and their values s = −1/2 and −7/4. They are given in the gauge
    of `family.npz`, where x₀ has its first free parameter at 0 and the kernel vector is 1 there.
@@ -196,13 +198,15 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
 - **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
   equations and their bipartite graph). This runs at the stop of step 2, from its checkpoint:
 
-      mkdir -p $S/elim
-      python reference/gr8i/ref/exact_solve2.py $D/plrun $S/elim      # rows.npz, and the exact solution
-      python $H/family_structure.py $S/elim/rows.npz                    # about 1 minute, 7 GB
+      E=$S/l13_elim_probe; mkdir -p $E                                # (the directory harness/gr8i_check.py reads)
+      python reference/gr8i/ref/exact_solve2.py $D/plrun $E           # rows.npz, and the exact solution
+      python reference/gr8i/ref/exact_solve3.py $D/plrun $E           # the system by component, the determined values
+      python $H/family_structure.py $E/rows.npz                         # about 1 minute, 7 GB
 
 - **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh` with `GR8K_BUILD=$D/build`,
   whose L = 11 control comes first:
 
+      mkdir -p $S/gr8k
       python $H/gr8k_target.py family --plrun=$D/plrun --run=$D/run --out=$S/gr8k/family
 
 - **The elimination by components:** inside `plrun`. It can be checked off line with `$B/plelim` and
@@ -210,11 +214,13 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
 - **The triangle rule on every site of the families** runs after step 4, in two jobs:
   - `jobs/gr8l_full.sh`:
 
+        mkdir -p $S/gr8l
         python $H/gr8l_full.py run 13 --run=$D/run --family=$S/gr8k/family.npz --gr8k=reference/gr8k/L13.json.gz \
             --table=$S/gr8l/L13_sites.tsv.gz --procs=128 --out=$S/gr8l/L13.json
 
   - natively, `jobs/gr9_cpu.sh` (checks G9-d and G9-e):
 
+        mkdir -p $S/gr9/e
         python $H/gr9_prep.py family $S/gr8k/family.npz $D/plrun --out=$S/gr9/e/family.bin
         $B/pltri l13 $D/plrun/export/S $D/plrun/ckpt/recs.seg $S/gr9/e/family.bin $G $S/gr9/e/L13
 
@@ -222,6 +228,7 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
   2.5 h on one node; `harness/gr10_check.py judge` decides.
   - The control at 9 and 10 loops, with a mutant at 9:
 
+        mkdir -p $S/gr10
         python $H/gr10_cusp14.py control 9 --seeds=20 --rounds=2 --procs=128 --out=$S/gr10/c9
         python $H/gr10_cusp14.py control 10 --seeds=20 --rounds=2 --procs=128 --out=$S/gr10/c10
 
@@ -258,12 +265,14 @@ restored, exactly one is, the equation of row 6. `--terms` lists its terms:
 ## 6. The fishnets (paper §8, appendix B)
 
 `F13` is the 13-loop file: the released one (step 0.3), or the authors' three columns as written by step 7's
-`gr12_export.py export`; both give the same output. `F` collects the outputs.
+`gr12_export.py export`. Both give the same output, but `fishnet_local_system.py` takes 40 minutes on the released
+file and 4 on the authors' columns (one dial per row). `F` collects the outputs.
 
     F13=data/release/f_graphs/f_graph_13.parquet; F=$S/fishnets; mkdir -p $F
     bash scripts/fetch_external.sh                               # the authors' figures
     python scripts/fishnet_threading.py enumerate --max-loop=13 --out=$F/fishnets13.json      # 124 multisets, 30 f-graphs
-    python scripts/fishnet_threading.py check --in=$F/fishnets13.json --out=$F/fishnets13_check.json --l13=$F13
+    python scripts/fishnet_threading.py check --in=$F/fishnets13.json --out=$F/fishnets13_check.json --l13=$F13 \
+        --expect-disagree=60e77fd94508                           # exits 0 iff G is the one disagreement
     python scripts/fishnet_threading.py local --in=$F/fishnets13.json --digest=60e77fd94508 --l13=$F13 --out=$F/local_G.json
     python scripts/fishnet_paper_files.py seeds --fishnets=$F/fishnets13.json --local=$F/local_G.json \
         --out=$F/seeds_GAB.json                                  # = reference/fishnets/seeds_GAB.json

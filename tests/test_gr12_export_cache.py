@@ -32,3 +32,10 @@ def test_a_work_directory_serves_one_set_of_inputs(tmp_path):
         X.bind_work(str(tmp_path), other)
     with pytest.raises(X.Refusal):
         X.bind_work(str(tmp_path), dict(ident, L=12))
+
+
+def test_a_work_directory_with_units_but_no_binding_is_refused(tmp_path):
+    (tmp_path / "map").mkdir()
+    (tmp_path / "map" / "slice00.json").write_text("{}")
+    with pytest.raises(X.Refusal):
+        X.bind_work(str(tmp_path), {"L": 13})

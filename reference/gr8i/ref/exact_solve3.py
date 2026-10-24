@@ -12,6 +12,7 @@ smallest unknown id of each pair component): every unknown becomes alpha + beta 
 are linear equations over the forest's parameters t_c, solved exactly; then EVERY row is checked exactly with the
 solved values. Writes the values (dyadic V = 2^16 c) of the unknowns and a summary json.
 """
+import hashlib
 import json
 import os
 import struct
@@ -29,7 +30,17 @@ def say(s): print(f"{s} [{time.time() - t0:.0f} s]", flush=True)
 ck = np.memmap(f"{D}/ckpt/ckpt.bin", dtype=np.uint8, mode="r")
 n, nkeys, rec_bytes, nrecords, logb, nact, tn, nrecs = struct.unpack_from("<8q", bytes(ck[:H]), 424)
 cache = f"{OUT}/rows.npz"
+# the cache is a function of the checkpoint: bound to ckpt.bin's sha256 and records.seg's size and mtime (a change
+# detector for the segment, which is too large to hash here); a cache of another checkpoint, or of none, is refused
+_h = hashlib.sha256()
+with open(f"{D}/ckpt/ckpt.bin", "rb") as _f:
+    for _b in iter(lambda: _f.read(1 << 24), b""):
+        _h.update(_b)
+_st = os.stat(f"{D}/ckpt/records.seg")
+INPUTS = {"ckpt.bin_sha256": _h.hexdigest(), "records.seg": [_st.st_size, _st.st_mtime_ns]}
 if os.path.exists(cache):
+    if not os.path.exists(cache + ".inputs.json") or json.load(open(cache + ".inputs.json")) != INPUTS:
+        sys.exit(f"{cache} was not made from this checkpoint ({cache}.inputs.json); remove it or use another <out dir>")
     z = np.load(cache)
     NT, RHSV, RDEN, G, A, KN, VK = (z[k] for k in ("NT", "RHSV", "RDEN", "G", "A", "KN", "VK"))
     say(f"rows from the cache {cache}")
@@ -57,6 +68,7 @@ else:
     VK = np.where(KN, np.asarray(val[ug_all]).astype(np.int64)[inv], 0)
     say("known flags and values gathered")
     np.savez(cache, NT=NT, RHSV=RHSV, RDEN=RDEN, G=G, A=A, KN=KN, VK=VK)
+    json.dump(INPUTS, open(cache + ".inputs.json", "w"))
 TOT = int(NT.sum())
 tstart = np.cumsum(NT) - NT
 RID = np.repeat(np.arange(nact), NT)

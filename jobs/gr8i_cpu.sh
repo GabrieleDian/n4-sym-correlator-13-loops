@@ -108,7 +108,8 @@ git diff --name-only $OLDSHA HEAD -- native/ > $O/diffnames.txt
 cat $O/diffstat.txt
 
 echo "## judge $(date -Is)"
-$PY $H/gr8i_check.py judge --dir=$O --out=$O/verdict.json
+$PY $H/gr8i_check.py judge --dir=$O --out=$O/verdict.json; J=$?
 rm -rf $O/xb/forged/ckpt/*.seg $D/plrun/ckpt/*.seg $O/L*/ckpt/*.seg $O/xb/run/ckpt/*.seg
 du -sh $O
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

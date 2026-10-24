@@ -19,6 +19,7 @@ run L9.export $O/L9.export.log $X export --L=9 --source=run:$R9 --work=$O/work/L
 run L9g.export $O/L9g.export.log $X export --L=9 --source=run:$R9 --work=$O/work/L9g --out=$O/L9g/f_graph_9.parquet \
     --procs=63 --report=$O/L9g.export.json --label="gate leg L9"
 echo "## judge $(date -Is)"
-$PY $H/gr12_check.py g --dir=$O --out=$O/verdict.json
+$PY $H/gr12_check.py g --dir=$O --out=$O/verdict.json; J=$?
 rm -rf $O/work
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

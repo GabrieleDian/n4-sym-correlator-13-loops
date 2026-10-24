@@ -2,9 +2,9 @@
 
     python gr8i_check.py judge --dir=<gate output dir> --out=<verdict json>
 
-Reads jobs/gr8i_cpu.sh's output directory and the frozen expectations -- GR-3's shas (evidence/gr7/expected_gr7.json),
-the dry run's L = 11 chain (evidence/gr8c/expected_gr8c.json), the offline Fraction reference of the L = 13 system
-(evidence/gr8i/ref/: exact_solve3.json and the values' sha256; the values in gpu_scratch/l13_elim_probe/) -- and
+Reads jobs/gr8i_cpu.sh's output directory and the frozen expectations -- GR-3's shas (reference/gr7/expected_gr7.json),
+the dry run's L = 11 chain (reference/gr8c/expected_gr8c.json), the offline Fraction reference of the L = 13 system
+(reference/gr8i/ref/: exact_solve3.json and the values' sha256; the values in gpu_scratch/l13_elim_probe/) -- and
 decides G8i-a..f, one try per check; PASS iff all pass.
 """
 import json
@@ -43,8 +43,8 @@ def ok(c):
 def judge(argv):
     o = dict(a[2:].split("=", 1) for a in argv if a.startswith("--") and "=" in a)
     O = o["dir"]
-    e7 = os.path.join(GR, "evidence", "gr7", "expected_gr7.json")
-    ec = os.path.join(GR, "evidence", "gr8c", "expected_gr8c.json")
+    e7 = os.path.join(GR, "reference", "gr7", "expected_gr7.json")
+    ec = os.path.join(GR, "reference", "gr8c", "expected_gr8c.json")
     gr3 = json.load(open(e7))["gr3_shas"]
     dr = json.load(open(ec))["dry_run"]
     st = {x["step"]: x for x in jsonl(f"{O}/steps.jsonl")}
@@ -101,7 +101,7 @@ def judge(argv):
     check(d, "exit", lambda: st["l13"]["exit"] == 0 and n13["refusal"] == "")
     for k, v in L13.items():
         check(d, k, lambda k=k, v=v: n13[k] == v)
-    sums = dict(line.split()[::-1] for line in text(os.path.join(GR, "evidence", "gr8i", "ref", "values.sha256")).splitlines())
+    sums = dict(line.split()[::-1] for line in text(os.path.join(GR, "reference", "gr8i", "ref", "values.sha256")).splitlines())
 
     def values():
         if sha_file(f"{REFV}/det_unknown_gids.npy") != sums["det_unknown_gids.npy"] or \
@@ -164,7 +164,7 @@ def judge(argv):
 
     verdict = "PASS" if all(x["ok"] for x in g.values()) else "FAIL"
     json.dump({"programme": "gpu_rewrite GR-8i gate judge", "dir": O,
-               "expected": {p: sha_file(p) for p in (e7, ec, os.path.join(GR, "evidence", "gr8i", "ref", "values.sha256"))},
+               "expected": {p: sha_file(p) for p in (e7, ec, os.path.join(GR, "reference", "gr8i", "ref", "values.sha256"))},
                "gates": g, "verdict": verdict}, open(o["out"], "w"), indent=1)
     for k in g:
         print(f"{k}: {'PASS' if g[k]['ok'] else 'FAIL'}" + ("" if g[k]["ok"] else "  " + ", ".join(

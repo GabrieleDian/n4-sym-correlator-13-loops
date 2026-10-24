@@ -86,6 +86,12 @@ def cmd_ancillary(o):
             if m not in names:
                 k += 1
                 name(m, f"X{k}")
+    # each graph is the one its digest names: recomputed from its edges (the generator's digest, engine nauty)
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
+    from fishnet_local_system import FGraph, digest
+    for d, edges in mg.items():
+        if digest(FGraph(max(max(e) for e, _ in edges), {tuple(e): m for e, m in edges})) != d:
+            raise SystemExit(f"refusal: the member graph given for {d} is not the graph of that digest")
     graphs = {}
     for d, edges in mg.items():
         den = [e for e, m in edges if m > 0 for _ in range(m)]

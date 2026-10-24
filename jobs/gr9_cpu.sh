@@ -101,6 +101,7 @@ st e_pltri $? $O/e/L13.log
 listing $D/plrun > $O/e/plrun_listing_after.txt
 
 echo "## judge $(date -Is)"
-$PY $H/gr9_check.py judge --dir=$O --gr8l=$G8L --out=$O/verdict.json
+$PY $H/gr9_check.py judge --dir=$O --gr8l=$G8L --out=$O/verdict.json; J=$?
 rm -f $O/b/L*.ref.tsv
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

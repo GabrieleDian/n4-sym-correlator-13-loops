@@ -60,5 +60,6 @@ st l13b $? $O/l13b.log
 listing $D/plrun > $O/plrun_listing_after.txt
 
 echo "## judge $(date -Is)"
-$PY $H/gr10b_check.py judge --dir=$O --gr10=$G10 --out=$O/verdict.json
-echo "## done $(date -Is)"
+$PY $H/gr10b_check.py judge --dir=$O --gr10=$G10 --out=$O/verdict.json; J=$?
+echo "## done $(date -Is) | judge exit $J"
+exit $J

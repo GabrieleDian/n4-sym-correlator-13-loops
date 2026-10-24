@@ -64,6 +64,7 @@ st L13 $? $O/L13.log
 listing $D/plrun > $O/plrun_listing_after.txt; listing $D/run > $O/run_listing_after.txt
 
 echo "## judge $(date -Is)"
-$PY $H/gr8j_check.py judge --dir=$O --out=$O/verdict.json
+$PY $H/gr8j_check.py judge --dir=$O --out=$O/verdict.json; J=$?
 rm -rf $O/L11/plrun/ckpt/*.seg
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

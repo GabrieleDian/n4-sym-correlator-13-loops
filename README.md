@@ -45,9 +45,11 @@ nauty 2.8.8 (`nauty-2.8.8/`, the version bundled by pynauty 2.8.8.1, so that the
 (CCCL, e.g. from a CUDA toolkit, or `$CONDA_PREFIX/targets/x86_64-linux/include` in `environment-native.yml`; CUDA
 itself is not needed for the CPU build):
 
-    cmake -S native -B build/cpu -DPL_GPU=OFF -DPL_DEPS=$DEPS -DPL_CUDA_INCLUDE=<dir containing thrust/> \
+    export PL_DEPS=$DEPS                       # the job scripts' own builds read it from the environment
+    cmake -S native -B build/cpu -DPL_GPU=OFF -DPL_CUDA_INCLUDE=<dir containing thrust/> \
           -DCMAKE_BUILD_TYPE=Release "-DPL_MARCH=-march=native"
     cmake --build build/cpu -j
+    (cd build/cpu && ctest)                    # needs the graph records of loops 9-11 in $N4_WORK/g1 (REPRODUCE.md 0.5)
 
 Mathematica (any recent version) is needed only to decode the published data (below).
 

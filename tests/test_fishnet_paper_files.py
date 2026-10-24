@@ -3,6 +3,7 @@ paper/anc/fishnet_certificate.json give that file back, and the writer refuses a
 right-hand side that is not the published coefficient. No data needed."""
 import copy
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -51,7 +52,8 @@ def write(tmp_path, report, check, pub):
     p = subprocess.run([sys.executable, str(ROOT / "scripts" / "fishnet_paper_files.py"), "ancillary",
                         f"--report={tmp_path / 'report.json'}", f"--check={tmp_path / 'check.json'}",
                         f"--published={tmp_path / 'published.json'}", f"--out={out}"],
-                       capture_output=True, text=True, timeout=120)
+                       capture_output=True, text=True, timeout=300,
+                       env=dict(os.environ, BOOTSTRAP_RULES_ENGINE="nauty", PYTHONHASHSEED="0"))
     return p, out
 
 
@@ -85,8 +87,19 @@ def _published_999(r, c, p):
 
 
 def _nonplanar_rhs(r, c, p):
+    # the check re-bound to the changed combination, so that the right-hand side's own check is what refuses
     e = next(e for e in r["certificates"]["G"]["combination"] if e["kind"] != "planar")
     e["rhs"] = "1"
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from fishnet_paper_files import combination_sha256
+    c["G"]["combination_sha256"] = combination_sha256(r["certificates"]["G"]["combination"])
+
+
+def _graphs_swapped(r, c, p):
+    # G's and A's edges exchanged in the check's member graphs: the combination and the check's status unchanged
+    mg = c["G"]["member_graphs"]
+    g, a = (next(d for d, nm in r["seeds"].items() if nm == x) for x in ("G", "A"))
+    mg[g], mg[a] = mg[a], mg[g]
 
 
 def _stale_check(r, c, p):
@@ -101,7 +114,7 @@ def _stale_check(r, c, p):
 
 
 @pytest.mark.parametrize("mutate", [_found_14, _not_identical, _not_a_unit_vector, _another_value, _published_999,
-                                    _nonplanar_rhs, _stale_check], ids=lambda f: f.__name__.strip("_"))
+                                    _nonplanar_rhs, _stale_check, _graphs_swapped], ids=lambda f: f.__name__.strip("_"))
 def test_the_ancillary_writer_refuses_a_failed_check(tmp_path, mutate):
     _, report, check, pub = inputs()
     report, check, pub = copy.deepcopy(report), copy.deepcopy(check), copy.deepcopy(pub)

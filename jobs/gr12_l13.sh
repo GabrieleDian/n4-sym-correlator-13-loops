@@ -28,7 +28,7 @@ release() {
 }
 trap release EXIT
 sha256sum $D/run/CORE_CERTIFIED.json $D/dtless_final.json $S/gr8k/family.npz | tee $O/inputs.sha256
-rm -f $F
+rm -f $F $F.unverified $O/L13.vA.json $O/verdict.json      # (a rerun never inherits the previous verdict)
 echo "## export $(date -Is)"
 run L13.export $O/L13.export.log $X export --L=13 --source=run:$D/run,dtless:$D/dtless_final.json \
     --work=$O/work/L13 --out=$F --procs=$PROCS --report=$O/L13.export.json \

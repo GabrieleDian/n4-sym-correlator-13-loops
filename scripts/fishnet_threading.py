@@ -413,6 +413,17 @@ def cmd_check(o):
     rep = {"by_loop": by, "disagreements": [r for r in rows if r["agree"] is False], "rows": rows}
     json.dump(rep, open(o["out"], "w"), indent=1)
     print(json.dumps({"by_loop": by, "n_disagree": len(rep["disagreements"])}, indent=1))
+    # the exit status: 0 iff the disagreements are exactly the expected ones (--expect-disagree=<digest prefixes>) and
+    # every f-graph has a coefficient (unless --allow-no-data)
+    want = [h for h in o.get("expect-disagree", "").split(",") if h]
+    got = [r["digest"] for r in rep["disagreements"]]
+    ok = len(got) == len(want) and all(sum(g.startswith(h) for g in got) == 1 for h in want)
+    nodata = sum(k["no_data"] for k in by.values())
+    if not ok:
+        print(f"FAIL: disagreements {[g[:12] for g in got]}, expected {want}")
+    if nodata and "allow-no-data" not in o:
+        print(f"FAIL: {nodata} f-graph(s) without a coefficient")
+    return 0 if ok and (not nodata or "allow-no-data" in o) else 1
 
 
 def cmd_local(o):
@@ -454,6 +465,10 @@ def cmd_local(o):
         print(f"{kind:>28}: rhs {rhs}, {len(terms)} members ({sum(v != 0 for v in vals.values())} nonzero in the "
               f"file), self weight {terms.get(me)}, LHS {lhs} -> {'holds' if lhs == rhs else 'FAILS'}", flush=True)
     json.dump({"fgraph": me.hex(), "value": str(truth._l13(fg)), "equations": eqs}, open(o["out"], "w"), indent=1)
+    if not all(e["holds"] for e in eqs):
+        print("FAIL: an equation does not hold")
+        return 1
+    return 0
 
 
 # ------------------------------------------------------------------ the paper's own figures, read back
@@ -634,8 +649,8 @@ def cmd_tikz(o):
 def main(argv):
     cmd = argv[0]
     o = dict(a[2:].split("=", 1) if "=" in a else (a[2:], "") for a in argv[1:] if a.startswith("--"))
-    {"enumerate": cmd_enumerate, "check": cmd_check, "local": cmd_local, "tikz": cmd_tikz}[cmd](o)
+    return {"enumerate": cmd_enumerate, "check": cmd_check, "local": cmd_local, "tikz": cmd_tikz}[cmd](o) or 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

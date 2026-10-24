@@ -66,6 +66,7 @@ $PYN $H/gr11_fam.py check --family=$FAM --run=$d/run --s=-1/2,-7/4 --plrun=$d/pl
 step famcheck_mut $? $O/famcheck_mut.log
 
 echo "## judge $(date -Is)"
-$PY $H/gr11_check.py judge --dir=$O --out=$O/verdict.json
+$PY $H/gr11_check.py judge --dir=$O --out=$O/verdict.json; J=$?
 rm -rf $d/plrun/ckpt/*.seg $O/build/CMakeFiles $d/build_pltri/CMakeFiles
-echo "## done $(date -Is)"
+echo "## done $(date -Is) | judge exit $J"
+exit $J

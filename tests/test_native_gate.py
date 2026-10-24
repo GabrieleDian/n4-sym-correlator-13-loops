@@ -64,6 +64,15 @@ def test_plrun_reproduces_eight_loops(g3, tmp_path):
     p = subprocess.run([sys.executable, "harness/gr3_check.py", "8", f"--out={cut}"], cwd=ROOT, env=env,
                        capture_output=True, text=True)
     assert p.returncode == 1 and "FAIL" in json.loads(p.stdout)["G3c"], p.stdout[-2000:]
+    # and with one equation's right-hand side changed in place (the same length): the output no longer the run's
+    changed = tmp_path / "changed"
+    shutil.copytree(out, changed)
+    data = bytearray((changed / "records.bin").read_bytes())
+    data[4] ^= 1
+    (changed / "records.bin").write_bytes(data)
+    p = subprocess.run([sys.executable, "harness/gr3_check.py", "8", f"--out={changed}"], cwd=ROOT, env=env,
+                       capture_output=True, text=True)
+    assert p.returncode == 1 and "FAIL" in json.loads(p.stdout)["G3c"], p.stdout[-2000:]
 
 
 # loop 8, row 6, numerator 0: coefficient 2, four triangle orbits with four different images

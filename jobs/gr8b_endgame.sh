@@ -188,7 +188,8 @@ if want values && [ "${EG_VALUES:-0}" = 1 ]; then
 fi
 if [ "$NFREE" -gt 0 ]; then
     if want fv; then
-        closure eg.fv $d/recheck.log --run=$d/run --as-unknown=50 --recheck=$d/clo_S.json --out=$d/recheck.json
+        closure eg.fv $d/recheck.log --run=$d/run --as-unknown=50 --recheck=$d/clo_S.json --out=$d/recheck.json \
+            || fail fv "the FV closure exited nonzero (a control or the system failed)"
         $PY $H/gr8b_check.py fv $d/recheck.log --expect=PASS > $d/fv.check.json || fail fv "FV is not PASS"
         done_ fv
     fi

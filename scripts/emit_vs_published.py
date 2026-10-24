@@ -73,7 +73,10 @@ def main(argv):
             h, _st, v = ln.rstrip("\n").split("\t")
             n_rows += 1
             if v != "0":
-                emit[bytes.fromhex(h)] = v
+                d = bytes.fromhex(h)
+                if d in emit:
+                    raise SystemExit(f"{opts['emit']}: digest {h} emitted twice ({emit[d]}, {v}); refuse")
+                emit[d] = v
     print(f"emit {opts['emit']}: {n_rows:,} rows, {len(emit):,} not zero ({time.time() - t0:.0f}s)", flush=True)
 
     def gen(size=64):

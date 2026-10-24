@@ -127,6 +127,12 @@ def main():
     val = {int(i): int(v) for i, v in zip(inds.tolist(), em["val"].tolist())}
     known = {int(i): int(k) for i, k in zip(inds.tolist(), em["known"].tolist())}
     data = open(f"{out}/records.bin", "rb").read()
+    # the files are the ones the run wrote: their sizes and BLAKE2b-256 against summary.json's outputs
+    bound = {}
+    for f in ("emit.bin", "records.bin"):
+        rec = (s.get("outputs") or {}).get(f) or {}
+        raw = data if f == "records.bin" else open(f"{out}/{f}", "rb").read()
+        bound[f] = rec.get("bytes") == len(raw) and rec.get("blake2b256") == hashlib.blake2b(raw, digest_size=32).hexdigest()
     o, nrec, bad, unval = 0, 0, 0, 0
     while o < len(data):
         nt, rv, rd = struct.unpack_from("<iqi", data, o)
@@ -143,9 +149,12 @@ def main():
             lhs += val.get(g, 0) * (M // at)
         bad += lhs != rv * (M // rd)
         nrec += 1
-    c = {"records": nrec, "summary_records": s["records"], "unbalanced": bad, "unvalued_terms": unval}
-    # every record the run wrote: a records.bin cut at a record boundary would certify fewer equations
-    res["G3c"] = {"PASS" if bad == 0 and unval == 0 and nrec > 0 and nrec == s["records"] else "FAIL": c}
+    c = {"records": nrec, "summary_records": s["records"], "unbalanced": bad, "unvalued_terms": unval,
+         "outputs_bound": bound}
+    # every record the run wrote: a records.bin cut at a record boundary, or with another equation in place of one,
+    # would certify other equations
+    res["G3c"] = {"PASS" if bad == 0 and unval == 0 and nrec > 0 and nrec == s["records"] and all(bound.values())
+                  else "FAIL": c}
     # ---- G3-d
     d = {"errors": int(sum(s["errors"])), "hash_collisions": s["hash_collisions"], "audit_failed": s["audit_failed"],
          "graphs_not_in_dataset": s["graphs_not_in_dataset"]}

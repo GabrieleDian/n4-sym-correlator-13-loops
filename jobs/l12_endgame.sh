@@ -23,7 +23,7 @@ O=${L12_OUT:-$S/eg/L12}
 B=${L12_BUILD:-$O/build}
 echo "# l12 end-game | job ${SLURM_JOB_ID:-} | host $(hostname) | $(lscpu | grep 'Model name' | sed 's/  */ /g') | commit $(git rev-parse HEAD) | $(date -Is)"
 git status --porcelain --untracked-files=no | head -5
-[ -e $O/plrun ] && { echo "REFUSED: $O/plrun exists (a new output directory, or EG_STAGES to continue one)"; exit 3; }
+[ -e $O/plrun ] && [ -z "$EG_STAGES" ] && { echo "REFUSED: $O/plrun exists (a new output directory, or EG_STAGES to continue one)"; exit 3; }
 mkdir -p $O
 if [ ! -x $B/plrun ]; then l13_build $B > $O/build.log 2>&1 || { tail -20 $O/build.log; exit 1; }; fi
 EG_L=12 EG_G3=$G3 EG_OUT=$O EG_B=$B EG_INPUT=nonzero EG_STOP_CONTROLS=0 EG_PACKED=$R/data/packed_loops_nz \

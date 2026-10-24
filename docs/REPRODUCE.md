@@ -44,9 +44,10 @@ resource requests, the checkpoints and the judges' arguments. Submit them from t
            --expect-differ=1a4288ab6ca6491056e7cfa7bee30870
 
    The builder digests each released row, refuses any difference from the published values other than the listed
-   one, and re-reads the result against the published file and the released values. It writes `data/packed_loops_nz/loop_12.{pkl0,idx}`, byte for
-   byte the input of the 13-loop run (`reference/nz/loop_12.sha256`). One node, about 10 GB
-   (`jobs/maxwell/l13_nz_build12.sh`, which runs these checks).
+   one, and re-reads the result against the published file and the released values. It writes
+   `data/packed_loops_nz/loop_12.{pkl0,idx}`, byte for byte the input of the 13-loop run
+   (`reference/nz/loop_12.sha256`). It takes 3 h 51 min on one node, with 22 GB of memory.
+   `jobs/maxwell/l13_nz_build12.sh` runs it with these checks (job 25402001: PASS).
 
 5. **`plrun`'s input directories:**
 

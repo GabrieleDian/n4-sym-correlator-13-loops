@@ -31,7 +31,9 @@ def c4_compare(cj, L, exp=None):
     """G4-a.3: a closure json against C-4's at the same L -> {"ok": bool, "diffs": [...]}"""
     exp = exp or json.load(open(EXPECTED))
     ref_ent = exp["c4_reference"][str(L)]
-    ref_path = f"{ROOT}/{ref_ent['json']}"
+    # the expectation names C-4's closure by its path in the development log; the same file (by its sha256) is in
+    # reference/c4/
+    ref_path = f"{ROOT}/reference/c4/{os.path.basename(ref_ent['json'])}"
     if sha_file(ref_path) != ref_ent["json_sha256"]:
         return {"ok": False, "diffs": [f"{ref_path} does not hash to the frozen reference"]}
     ref = json.load(open(ref_path))

@@ -41,7 +41,7 @@ def main():
     ap.add_argument("--md", default=None, help="append markdown report to this file")
     args = ap.parse_args()
 
-    report = []
+    report, bad = [], []
     for L in args.loops:
         data = {L: load_loop(L), L - 1: load_loop(L - 1)}
         for label, fn, kw in (
@@ -55,6 +55,8 @@ def main():
             block = f"### L = {L} -> {L - 1}: {label} ({dt:.1f}s)\n\n```\n{fmt(rep)}\n```\n"
             print(block, flush=True)
             report.append(block)
+            if rep["mismatches"] or rep["inconsistent"] or (rep["mode"] == "joint" and not rep["rank_deficit_is_one"]):
+                bad.append(f"L = {L}, {label}")
 
     if args.md:
         out = Path(args.md)
@@ -62,7 +64,11 @@ def main():
         with open(out, "a") as fh:
             fh.write("\n".join(report))
         print(f"appended report to {out}")
+    if bad:
+        print(f"FAIL: a mismatch with the published coefficients, an inconsistency or a rank deficit other than 1: "
+              f"{'; '.join(bad)}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

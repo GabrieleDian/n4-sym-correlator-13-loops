@@ -37,6 +37,8 @@ def main(argv):
     want = {}
     for h in o["digests"].split(","):
         r = idx.find(bytes.fromhex(h))
+        if r < 0:                                   # (find returns -1, which would index the last graph)
+            raise SystemExit(f"FAIL: {h} is not a nonzero loop-12 graph of {d / 'loop_12.pkl0'}")
         fg = pk.fgraphs[r]
         dial = ",".join("".join(LET[w - 1] for w in nb) for nb in fg.rot)
         want[dial] = (h, numerator_string(fg.adj), pk.coeffs[r])

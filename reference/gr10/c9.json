@@ -1,0 +1,2774 @@
+{
+ "L": 9,
+ "seeds": 20,
+ "determined": 20,
+ "determined_B": 20,
+ "wrong_B": 0,
+ "correct": 20,
+ "wrong": 0,
+ "contradictions": 0,
+ "mutate": null,
+ "wall_s": 45.7,
+ "items": [
+  {
+   "seed": "008efbad4d3f1b93b7c06eb70da6475b",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 96,
+     "registered": {
+      "valued": 33,
+      "unknown": 6,
+      "dropped": 12
+     },
+     "total_records": 96,
+     "total_graphs": 51,
+     "wall_s": 0.8,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.1,
+     "d0_parents": 17,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 96,
+      "oracle_relations": 13,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 5,
+      "residual_unknowns_rows": 5,
+      "param_equations": 26,
+      "identities": 78,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 13,
+      "param_equations_using_oracle": 13
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 96,
+      "oracle_relations": 0,
+      "substituted": 20,
+      "provenance": true,
+      "eliminated_pivots": 19,
+      "residual_unknowns_rows": 19,
+      "param_equations": 0,
+      "identities": 77,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 710,
+     "registered": {
+      "valued": 493,
+      "unknown": 142,
+      "dropped": 402
+     },
+     "total_records": 806,
+     "total_graphs": 1088,
+     "wall_s": 4.0,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.1,
+     "frontier": 39,
+     "solve": {
+      "mode": "A",
+      "rows": 806,
+      "oracle_relations": 13,
+      "substituted": 100,
+      "provenance": true,
+      "eliminated_pivots": 26,
+      "residual_unknowns_rows": 26,
+      "param_equations": 278,
+      "identities": 515,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 265,
+      "param_equations_using_oracle": 13
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 806,
+      "oracle_relations": 0,
+      "substituted": 209,
+      "provenance": true,
+      "eliminated_pivots": 363,
+      "residual_unknowns_rows": 363,
+      "param_equations": 90,
+      "identities": 353,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 90,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "2f2a94cd897179ba3ac394316b79af1f"
+  },
+  {
+   "seed": "00bba57e4cdaf04dfe3707d177a87399",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 88,
+     "registered": {
+      "valued": 24,
+      "unknown": 26,
+      "dropped": 24
+     },
+     "total_records": 88,
+     "total_graphs": 74,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.1,
+     "d0_parents": 14,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 10,
+      "provenance": true,
+      "eliminated_pivots": 13,
+      "residual_unknowns_rows": 13,
+      "param_equations": 8,
+      "identities": 67,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 8,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 15,
+      "provenance": true,
+      "eliminated_pivots": 31,
+      "residual_unknowns_rows": 31,
+      "param_equations": 0,
+      "identities": 57,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 663,
+     "registered": {
+      "valued": 385,
+      "unknown": 260,
+      "dropped": 382
+     },
+     "total_records": 751,
+     "total_graphs": 1101,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.1,
+     "frontier": 50,
+     "solve": {
+      "mode": "A",
+      "rows": 751,
+      "oracle_relations": 0,
+      "substituted": 167,
+      "provenance": true,
+      "eliminated_pivots": 88,
+      "residual_unknowns_rows": 96,
+      "param_equations": 167,
+      "identities": 496,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 167,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 751,
+      "oracle_relations": 0,
+      "substituted": 229,
+      "provenance": true,
+      "eliminated_pivots": 415,
+      "residual_unknowns_rows": 416,
+      "param_equations": 10,
+      "identities": 326,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 10,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "8d35577b5985262ca335dde54e69503a"
+  },
+  {
+   "seed": "00eac14fb3a3ff3197d62fc240464d2d",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 96,
+     "registered": {
+      "valued": 40,
+      "unknown": 4,
+      "dropped": 15
+     },
+     "total_records": 96,
+     "total_graphs": 59,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.1,
+     "d0_parents": 16,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 96,
+      "oracle_relations": 10,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 3,
+      "residual_unknowns_rows": 3,
+      "param_equations": 27,
+      "identities": 76,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 17,
+      "param_equations_using_oracle": 10
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 96,
+      "oracle_relations": 0,
+      "substituted": 16,
+      "provenance": true,
+      "eliminated_pivots": 26,
+      "residual_unknowns_rows": 26,
+      "param_equations": 0,
+      "identities": 70,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 763,
+     "registered": {
+      "valued": 405,
+      "unknown": 140,
+      "dropped": 408
+     },
+     "total_records": 859,
+     "total_graphs": 1012,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 44,
+     "solve": {
+      "mode": "A",
+      "rows": 859,
+      "oracle_relations": 10,
+      "substituted": 69,
+      "provenance": true,
+      "eliminated_pivots": 46,
+      "residual_unknowns_rows": 46,
+      "param_equations": 217,
+      "identities": 606,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 207,
+      "param_equations_using_oracle": 10
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 859,
+      "oracle_relations": 0,
+      "substituted": 216,
+      "provenance": true,
+      "eliminated_pivots": 365,
+      "residual_unknowns_rows": 373,
+      "param_equations": 118,
+      "identities": 376,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 118,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "48d0b09eb6ed8ed185c4fe737f8ef1ca"
+  },
+  {
+   "seed": "01052d583dae2bfac5a46675fd2341f7",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 63,
+     "registered": {
+      "valued": 19,
+      "unknown": 0,
+      "dropped": 14
+     },
+     "total_records": 63,
+     "total_graphs": 33,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 12,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 63,
+      "oracle_relations": 11,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 18,
+      "identities": 56,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 7,
+      "param_equations_using_oracle": 11
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 63,
+      "oracle_relations": 0,
+      "substituted": 12,
+      "provenance": true,
+      "eliminated_pivots": 7,
+      "residual_unknowns_rows": 7,
+      "param_equations": 0,
+      "identities": 56,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 517,
+     "registered": {
+      "valued": 256,
+      "unknown": 16,
+      "dropped": 257
+     },
+     "total_records": 580,
+     "total_graphs": 562,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 19,
+     "solve": {
+      "mode": "A",
+      "rows": 580,
+      "oracle_relations": 11,
+      "substituted": 2,
+      "provenance": true,
+      "eliminated_pivots": 8,
+      "residual_unknowns_rows": 8,
+      "param_equations": 304,
+      "identities": 279,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 293,
+      "param_equations_using_oracle": 11
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 580,
+      "oracle_relations": 0,
+      "substituted": 150,
+      "provenance": true,
+      "eliminated_pivots": 134,
+      "residual_unknowns_rows": 136,
+      "param_equations": 57,
+      "identities": 389,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 57,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "c6f81c959fd45c2ec283268cbffd3735"
+  },
+  {
+   "seed": "010a34097190938ba095843ed9e2b69f",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 123,
+     "registered": {
+      "valued": 34,
+      "unknown": 0,
+      "dropped": 8
+     },
+     "total_records": 123,
+     "total_graphs": 42,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 24,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 123,
+      "oracle_relations": 24,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 33,
+      "identities": 114,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 9,
+      "param_equations_using_oracle": 24
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 123,
+      "oracle_relations": 0,
+      "substituted": 24,
+      "provenance": true,
+      "eliminated_pivots": 9,
+      "residual_unknowns_rows": 9,
+      "param_equations": 0,
+      "identities": 114,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 935,
+     "registered": {
+      "valued": 417,
+      "unknown": 19,
+      "dropped": 380
+     },
+     "total_records": 1058,
+     "total_graphs": 858,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 34,
+     "solve": {
+      "mode": "A",
+      "rows": 1058,
+      "oracle_relations": 24,
+      "substituted": 17,
+      "provenance": true,
+      "eliminated_pivots": 1,
+      "residual_unknowns_rows": 1,
+      "param_equations": 673,
+      "identities": 408,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 649,
+      "param_equations_using_oracle": 24
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 1058,
+      "oracle_relations": 0,
+      "substituted": 350,
+      "provenance": true,
+      "eliminated_pivots": 265,
+      "residual_unknowns_rows": 267,
+      "param_equations": 120,
+      "identities": 673,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 120,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "7458b97029357801ab206f3bc3ac49d3"
+  },
+  {
+   "seed": "01355203a45119f8f3efccf26a5e635f",
+   "truth": "-1/2",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1/2"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1/2"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 88,
+     "registered": {
+      "valued": 27,
+      "unknown": 22,
+      "dropped": 8
+     },
+     "total_records": 88,
+     "total_graphs": 57,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 16,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 8,
+      "provenance": true,
+      "eliminated_pivots": 10,
+      "residual_unknowns_rows": 10,
+      "param_equations": 6,
+      "identities": 72,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 6,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 18,
+      "provenance": true,
+      "eliminated_pivots": 22,
+      "residual_unknowns_rows": 22,
+      "param_equations": 0,
+      "identities": 66,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 727,
+     "registered": {
+      "valued": 458,
+      "unknown": 308,
+      "dropped": 328
+     },
+     "total_records": 815,
+     "total_graphs": 1151,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 49,
+     "solve": {
+      "mode": "A",
+      "rows": 815,
+      "oracle_relations": 0,
+      "substituted": 287,
+      "provenance": true,
+      "eliminated_pivots": 21,
+      "residual_unknowns_rows": 21,
+      "param_equations": 182,
+      "identities": 612,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 182,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 815,
+      "oracle_relations": 0,
+      "substituted": 298,
+      "provenance": true,
+      "eliminated_pivots": 410,
+      "residual_unknowns_rows": 411,
+      "param_equations": 11,
+      "identities": 394,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 11,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "331ea7ec162b874388d0080f5a0ce9ff"
+  },
+  {
+   "seed": "01c559000c4727b5980961afeea896ab",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 106,
+     "registered": {
+      "valued": 36,
+      "unknown": 4,
+      "dropped": 10
+     },
+     "total_records": 106,
+     "total_graphs": 50,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 21,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 106,
+      "oracle_relations": 15,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 2,
+      "residual_unknowns_rows": 2,
+      "param_equations": 29,
+      "identities": 90,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 14,
+      "param_equations_using_oracle": 15
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 106,
+      "oracle_relations": 0,
+      "substituted": 21,
+      "provenance": true,
+      "eliminated_pivots": 16,
+      "residual_unknowns_rows": 16,
+      "param_equations": 0,
+      "identities": 90,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 826,
+     "registered": {
+      "valued": 455,
+      "unknown": 217,
+      "dropped": 316
+     },
+     "total_records": 932,
+     "total_graphs": 1038,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 40,
+     "solve": {
+      "mode": "A",
+      "rows": 932,
+      "oracle_relations": 15,
+      "substituted": 121,
+      "provenance": true,
+      "eliminated_pivots": 54,
+      "residual_unknowns_rows": 54,
+      "param_equations": 365,
+      "identities": 528,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 350,
+      "param_equations_using_oracle": 15
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 932,
+      "oracle_relations": 0,
+      "substituted": 280,
+      "provenance": true,
+      "eliminated_pivots": 409,
+      "residual_unknowns_rows": 411,
+      "param_equations": 102,
+      "identities": 421,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 102,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "6ff6992912c4fc1b9799c81e063cb9c2"
+  },
+  {
+   "seed": "0252befa1ab3b3e7a943271fb1d371d1",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 114,
+     "registered": {
+      "valued": 36,
+      "unknown": 0,
+      "dropped": 13
+     },
+     "total_records": 114,
+     "total_graphs": 49,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 22,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 114,
+      "oracle_relations": 21,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 31,
+      "identities": 104,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 10,
+      "param_equations_using_oracle": 21
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 114,
+      "oracle_relations": 0,
+      "substituted": 25,
+      "provenance": true,
+      "eliminated_pivots": 11,
+      "residual_unknowns_rows": 11,
+      "param_equations": 0,
+      "identities": 103,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 906,
+     "registered": {
+      "valued": 462,
+      "unknown": 65,
+      "dropped": 311
+     },
+     "total_records": 1020,
+     "total_graphs": 887,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 36,
+     "solve": {
+      "mode": "A",
+      "rows": 1020,
+      "oracle_relations": 21,
+      "substituted": 45,
+      "provenance": true,
+      "eliminated_pivots": 10,
+      "residual_unknowns_rows": 11,
+      "param_equations": 531,
+      "identities": 500,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 510,
+      "param_equations_using_oracle": 21
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 1020,
+      "oracle_relations": 0,
+      "substituted": 447,
+      "provenance": true,
+      "eliminated_pivots": 219,
+      "residual_unknowns_rows": 224,
+      "param_equations": 120,
+      "identities": 681,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 120,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "96a0ee6bf9503e3ecc87f90488342f60"
+  },
+  {
+   "seed": "02ad7d857910db13a3197459224384a0",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 104,
+     "registered": {
+      "valued": 35,
+      "unknown": 0,
+      "dropped": 14
+     },
+     "total_records": 104,
+     "total_graphs": 49,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 20,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 104,
+      "oracle_relations": 14,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 28,
+      "identities": 90,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 14,
+      "param_equations_using_oracle": 14
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 104,
+      "oracle_relations": 0,
+      "substituted": 21,
+      "provenance": true,
+      "eliminated_pivots": 17,
+      "residual_unknowns_rows": 17,
+      "param_equations": 0,
+      "identities": 87,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 760,
+     "registered": {
+      "valued": 411,
+      "unknown": 89,
+      "dropped": 381
+     },
+     "total_records": 864,
+     "total_graphs": 930,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 35,
+     "solve": {
+      "mode": "A",
+      "rows": 864,
+      "oracle_relations": 14,
+      "substituted": 63,
+      "provenance": true,
+      "eliminated_pivots": 14,
+      "residual_unknowns_rows": 14,
+      "param_equations": 360,
+      "identities": 504,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 346,
+      "param_equations_using_oracle": 14
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 864,
+      "oracle_relations": 0,
+      "substituted": 318,
+      "provenance": true,
+      "eliminated_pivots": 304,
+      "residual_unknowns_rows": 307,
+      "param_equations": 102,
+      "identities": 458,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 102,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "1d0a972314e82c8b30ad30b60ffb5e31"
+  },
+  {
+   "seed": "02b92a4eeff5b8e186fc720051dd1db1",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 63,
+     "registered": {
+      "valued": 22,
+      "unknown": 0,
+      "dropped": 9
+     },
+     "total_records": 63,
+     "total_graphs": 31,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 11,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 63,
+      "oracle_relations": 11,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 22,
+      "identities": 52,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 11,
+      "param_equations_using_oracle": 11
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 63,
+      "oracle_relations": 0,
+      "substituted": 17,
+      "provenance": true,
+      "eliminated_pivots": 6,
+      "residual_unknowns_rows": 6,
+      "param_equations": 0,
+      "identities": 57,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 477,
+     "registered": {
+      "valued": 221,
+      "unknown": 24,
+      "dropped": 195
+     },
+     "total_records": 540,
+     "total_graphs": 471,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 22,
+     "solve": {
+      "mode": "A",
+      "rows": 540,
+      "oracle_relations": 11,
+      "substituted": 5,
+      "provenance": true,
+      "eliminated_pivots": 9,
+      "residual_unknowns_rows": 9,
+      "param_equations": 224,
+      "identities": 318,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 213,
+      "param_equations_using_oracle": 11
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 540,
+      "oracle_relations": 0,
+      "substituted": 136,
+      "provenance": true,
+      "eliminated_pivots": 117,
+      "residual_unknowns_rows": 117,
+      "param_equations": 72,
+      "identities": 351,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 72,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "4a9bc157972a28c104aa1eb15c4e5efe"
+  },
+  {
+   "seed": "02d8a86ac0c75bc052d9ccc79760ff01",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 114,
+     "registered": {
+      "valued": 37,
+      "unknown": 0,
+      "dropped": 9
+     },
+     "total_records": 114,
+     "total_graphs": 46,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 22,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 114,
+      "oracle_relations": 22,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 37,
+      "identities": 99,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 15,
+      "param_equations_using_oracle": 22
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 114,
+      "oracle_relations": 0,
+      "substituted": 24,
+      "provenance": true,
+      "eliminated_pivots": 12,
+      "residual_unknowns_rows": 12,
+      "param_equations": 0,
+      "identities": 102,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 931,
+     "registered": {
+      "valued": 444,
+      "unknown": 36,
+      "dropped": 417
+     },
+     "total_records": 1045,
+     "total_graphs": 943,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 37,
+     "solve": {
+      "mode": "A",
+      "rows": 1045,
+      "oracle_relations": 22,
+      "substituted": 34,
+      "provenance": true,
+      "eliminated_pivots": 1,
+      "residual_unknowns_rows": 1,
+      "param_equations": 520,
+      "identities": 546,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 498,
+      "param_equations_using_oracle": 22
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 1045,
+      "oracle_relations": 0,
+      "substituted": 361,
+      "provenance": true,
+      "eliminated_pivots": 330,
+      "residual_unknowns_rows": 330,
+      "param_equations": 104,
+      "identities": 611,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 104,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "95975c5af10a5803a322f0d12170ad6e"
+  },
+  {
+   "seed": "02e3316e0c4b6a0911fcdab2ad95ab49",
+   "truth": "-1/2",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1/2"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1/2"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 88,
+     "registered": {
+      "valued": 34,
+      "unknown": 22,
+      "dropped": 10
+     },
+     "total_records": 88,
+     "total_graphs": 66,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 14,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 22,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 10,
+      "identities": 78,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 10,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 16,
+      "provenance": true,
+      "eliminated_pivots": 30,
+      "residual_unknowns_rows": 30,
+      "param_equations": 0,
+      "identities": 58,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 818,
+     "registered": {
+      "valued": 468,
+      "unknown": 298,
+      "dropped": 326
+     },
+     "total_records": 906,
+     "total_graphs": 1158,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 56,
+     "solve": {
+      "mode": "A",
+      "rows": 906,
+      "oracle_relations": 0,
+      "substituted": 281,
+      "provenance": true,
+      "eliminated_pivots": 17,
+      "residual_unknowns_rows": 17,
+      "param_equations": 138,
+      "identities": 751,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 138,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 906,
+      "oracle_relations": 0,
+      "substituted": 435,
+      "provenance": true,
+      "eliminated_pivots": 323,
+      "residual_unknowns_rows": 323,
+      "param_equations": 7,
+      "identities": 576,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1/2"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 7,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "584c0c14f0e2a61e006d9aa84a84e4db"
+  },
+  {
+   "seed": "038516f94d9e7bfecde70845609b9d1d",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 88,
+     "registered": {
+      "valued": 41,
+      "unknown": 8,
+      "dropped": 21
+     },
+     "total_records": 88,
+     "total_graphs": 70,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 12,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 88,
+      "oracle_relations": 8,
+      "substituted": 4,
+      "provenance": true,
+      "eliminated_pivots": 3,
+      "residual_unknowns_rows": 3,
+      "param_equations": 28,
+      "identities": 65,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 20,
+      "param_equations_using_oracle": 8
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 14,
+      "provenance": true,
+      "eliminated_pivots": 32,
+      "residual_unknowns_rows": 32,
+      "param_equations": 0,
+      "identities": 56,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 646,
+     "registered": {
+      "valued": 349,
+      "unknown": 110,
+      "dropped": 254
+     },
+     "total_records": 734,
+     "total_graphs": 783,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 49,
+     "solve": {
+      "mode": "A",
+      "rows": 734,
+      "oracle_relations": 8,
+      "substituted": 84,
+      "provenance": true,
+      "eliminated_pivots": 16,
+      "residual_unknowns_rows": 16,
+      "param_equations": 138,
+      "identities": 588,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 130,
+      "param_equations_using_oracle": 8
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 734,
+      "oracle_relations": 0,
+      "substituted": 313,
+      "provenance": true,
+      "eliminated_pivots": 185,
+      "residual_unknowns_rows": 185,
+      "param_equations": 60,
+      "identities": 489,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 60,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "6d704ea8fce78791de19752a2b93ca6f"
+  },
+  {
+   "seed": "03d7ddb9cf3bd68ce6ecae05b6233e39",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 115,
+     "registered": {
+      "valued": 36,
+      "unknown": 0,
+      "dropped": 6
+     },
+     "total_records": 115,
+     "total_graphs": 42,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 22,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 115,
+      "oracle_relations": 20,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 32,
+      "identities": 103,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 12,
+      "param_equations_using_oracle": 20
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 115,
+      "oracle_relations": 0,
+      "substituted": 29,
+      "provenance": true,
+      "eliminated_pivots": 7,
+      "residual_unknowns_rows": 7,
+      "param_equations": 0,
+      "identities": 108,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 873,
+     "registered": {
+      "valued": 422,
+      "unknown": 57,
+      "dropped": 224
+     },
+     "total_records": 988,
+     "total_graphs": 745,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 36,
+     "solve": {
+      "mode": "A",
+      "rows": 988,
+      "oracle_relations": 20,
+      "substituted": 35,
+      "provenance": true,
+      "eliminated_pivots": 11,
+      "residual_unknowns_rows": 11,
+      "param_equations": 506,
+      "identities": 491,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 486,
+      "param_equations_using_oracle": 20
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 988,
+      "oracle_relations": 0,
+      "substituted": 389,
+      "provenance": true,
+      "eliminated_pivots": 185,
+      "residual_unknowns_rows": 186,
+      "param_equations": 130,
+      "identities": 673,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 130,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "4e222fa2d1b2c14e7459c8e335659135"
+  },
+  {
+   "seed": "03dba96fc4b68e30e1fe389ff03a0f16",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 96,
+     "registered": {
+      "valued": 36,
+      "unknown": 4,
+      "dropped": 13
+     },
+     "total_records": 96,
+     "total_graphs": 53,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 17,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 96,
+      "oracle_relations": 12,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 3,
+      "residual_unknowns_rows": 3,
+      "param_equations": 33,
+      "identities": 72,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 21,
+      "param_equations_using_oracle": 12
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 96,
+      "oracle_relations": 0,
+      "substituted": 17,
+      "provenance": true,
+      "eliminated_pivots": 22,
+      "residual_unknowns_rows": 22,
+      "param_equations": 0,
+      "identities": 74,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 716,
+     "registered": {
+      "valued": 416,
+      "unknown": 141,
+      "dropped": 385
+     },
+     "total_records": 812,
+     "total_graphs": 995,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 40,
+     "solve": {
+      "mode": "A",
+      "rows": 812,
+      "oracle_relations": 12,
+      "substituted": 117,
+      "provenance": true,
+      "eliminated_pivots": 18,
+      "residual_unknowns_rows": 18,
+      "param_equations": 240,
+      "identities": 566,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 228,
+      "param_equations_using_oracle": 12
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 812,
+      "oracle_relations": 0,
+      "substituted": 232,
+      "provenance": true,
+      "eliminated_pivots": 351,
+      "residual_unknowns_rows": 351,
+      "param_equations": 109,
+      "identities": 352,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 109,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "2f2a94cd897179ba3ac394316b79af1f"
+  },
+  {
+   "seed": "0414afb866cf2682dfe448077b055d04",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 88,
+     "registered": {
+      "valued": 27,
+      "unknown": 22,
+      "dropped": 20
+     },
+     "total_records": 88,
+     "total_graphs": 69,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 15,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 11,
+      "provenance": true,
+      "eliminated_pivots": 6,
+      "residual_unknowns_rows": 6,
+      "param_equations": 10,
+      "identities": 72,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 10,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 88,
+      "oracle_relations": 0,
+      "substituted": 16,
+      "provenance": true,
+      "eliminated_pivots": 27,
+      "residual_unknowns_rows": 27,
+      "param_equations": 0,
+      "identities": 61,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 698,
+     "registered": {
+      "valued": 424,
+      "unknown": 210,
+      "dropped": 417
+     },
+     "total_records": 786,
+     "total_graphs": 1120,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 49,
+     "solve": {
+      "mode": "A",
+      "rows": 786,
+      "oracle_relations": 0,
+      "substituted": 209,
+      "provenance": true,
+      "eliminated_pivots": 13,
+      "residual_unknowns_rows": 14,
+      "param_equations": 177,
+      "identities": 596,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 177,
+      "param_equations_using_oracle": 0
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 786,
+      "oracle_relations": 0,
+      "substituted": 278,
+      "provenance": true,
+      "eliminated_pivots": 356,
+      "residual_unknowns_rows": 359,
+      "param_equations": 33,
+      "identities": 397,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 33,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "44371b9ff25b24bfa5fb1017a7bbefb7"
+  },
+  {
+   "seed": "04176257a399220a1411b7491e2f6f17",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 104,
+     "registered": {
+      "valued": 34,
+      "unknown": 4,
+      "dropped": 9
+     },
+     "total_records": 104,
+     "total_graphs": 47,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 20,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 104,
+      "oracle_relations": 15,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 3,
+      "residual_unknowns_rows": 3,
+      "param_equations": 38,
+      "identities": 78,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 23,
+      "param_equations_using_oracle": 15
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 104,
+      "oracle_relations": 0,
+      "substituted": 23,
+      "provenance": true,
+      "eliminated_pivots": 15,
+      "residual_unknowns_rows": 15,
+      "param_equations": 0,
+      "identities": 89,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 818,
+     "registered": {
+      "valued": 452,
+      "unknown": 124,
+      "dropped": 332
+     },
+     "total_records": 922,
+     "total_graphs": 955,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 38,
+     "solve": {
+      "mode": "A",
+      "rows": 922,
+      "oracle_relations": 15,
+      "substituted": 105,
+      "provenance": true,
+      "eliminated_pivots": 12,
+      "residual_unknowns_rows": 12,
+      "param_equations": 324,
+      "identities": 601,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 309,
+      "param_equations_using_oracle": 15
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 922,
+      "oracle_relations": 0,
+      "substituted": 338,
+      "provenance": true,
+      "eliminated_pivots": 322,
+      "residual_unknowns_rows": 322,
+      "param_equations": 115,
+      "identities": 485,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 115,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "1f706294ebdf5365a09fdd84d7c0de2c"
+  },
+  {
+   "seed": "0427e4ab479b79056d35377d87b66aa4",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 105,
+     "registered": {
+      "valued": 33,
+      "unknown": 2,
+      "dropped": 18
+     },
+     "total_records": 105,
+     "total_graphs": 53,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 18,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 105,
+      "oracle_relations": 18,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 1,
+      "residual_unknowns_rows": 1,
+      "param_equations": 34,
+      "identities": 88,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 16,
+      "param_equations_using_oracle": 18
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 105,
+      "oracle_relations": 0,
+      "substituted": 21,
+      "provenance": true,
+      "eliminated_pivots": 18,
+      "residual_unknowns_rows": 18,
+      "param_equations": 0,
+      "identities": 87,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 735,
+     "registered": {
+      "valued": 432,
+      "unknown": 72,
+      "dropped": 372
+     },
+     "total_records": 840,
+     "total_graphs": 929,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 35,
+     "solve": {
+      "mode": "A",
+      "rows": 840,
+      "oracle_relations": 18,
+      "substituted": 42,
+      "provenance": true,
+      "eliminated_pivots": 17,
+      "residual_unknowns_rows": 17,
+      "param_equations": 344,
+      "identities": 497,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 326,
+      "param_equations_using_oracle": 18
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 840,
+      "oracle_relations": 0,
+      "substituted": 158,
+      "provenance": true,
+      "eliminated_pivots": 372,
+      "residual_unknowns_rows": 381,
+      "param_equations": 96,
+      "identities": 372,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 96,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "fbe8e3c44d1b31635992c4b41958dedb"
+  },
+  {
+   "seed": "04b8e7478c5b4d67a284dfa0dca20ee7",
+   "truth": "-1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "-1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "-1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 107,
+     "registered": {
+      "valued": 36,
+      "unknown": 0,
+      "dropped": 42
+     },
+     "total_records": 107,
+     "total_graphs": 78,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 16,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 107,
+      "oracle_relations": 16,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 39,
+      "identities": 84,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 23,
+      "param_equations_using_oracle": 16
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 107,
+      "oracle_relations": 0,
+      "substituted": 19,
+      "provenance": true,
+      "eliminated_pivots": 22,
+      "residual_unknowns_rows": 22,
+      "param_equations": 0,
+      "identities": 85,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 772,
+     "registered": {
+      "valued": 372,
+      "unknown": 35,
+      "dropped": 324
+     },
+     "total_records": 879,
+     "total_graphs": 809,
+     "wall_s": 1.3,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 36,
+     "solve": {
+      "mode": "A",
+      "rows": 879,
+      "oracle_relations": 16,
+      "substituted": 20,
+      "provenance": true,
+      "eliminated_pivots": 8,
+      "residual_unknowns_rows": 8,
+      "param_equations": 316,
+      "identities": 571,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 300,
+      "param_equations_using_oracle": 16
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 879,
+      "oracle_relations": 0,
+      "substituted": 221,
+      "provenance": true,
+      "eliminated_pivots": 224,
+      "residual_unknowns_rows": 224,
+      "param_equations": 124,
+      "identities": 531,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "-1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 124,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "42645cc34663ce9b4ff950c384d6aab3"
+  },
+  {
+   "seed": "04bea09c2707e7111ba616ea9a29560c",
+   "truth": "1",
+   "outcome": "O1",
+   "s_S": {
+    "determined": true,
+    "value": "1"
+   },
+   "s_S_B": {
+    "determined": true,
+    "value": "1"
+   },
+   "correct_B": true,
+   "correct": true,
+   "rounds": [
+    {
+     "round": 0,
+     "records": 124,
+     "registered": {
+      "valued": 34,
+      "unknown": 0,
+      "dropped": 12
+     },
+     "total_records": 124,
+     "total_graphs": 46,
+     "wall_s": 0.6,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "d0_parents": 22,
+     "d0_new": 0,
+     "solve": {
+      "mode": "A",
+      "rows": 124,
+      "oracle_relations": 22,
+      "substituted": 0,
+      "provenance": true,
+      "eliminated_pivots": 0,
+      "residual_unknowns_rows": 0,
+      "param_equations": 42,
+      "identities": 104,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 20,
+      "param_equations_using_oracle": 22
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 124,
+      "oracle_relations": 0,
+      "substituted": 22,
+      "provenance": true,
+      "eliminated_pivots": 12,
+      "residual_unknowns_rows": 12,
+      "param_equations": 0,
+      "identities": 112,
+      "contradictions": 0,
+      "param_rank": 0,
+      "s_S": {
+       "determined": false
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 0,
+      "param_equations_using_oracle": 0
+     }
+    },
+    {
+     "round": 1,
+     "records": 966,
+     "registered": {
+      "valued": 415,
+      "unknown": 11,
+      "dropped": 418
+     },
+     "total_records": 1090,
+     "total_graphs": 890,
+     "wall_s": 1.4,
+     "parent_maxrss_gib": 0.1,
+     "worker_maxrss_gib": 0.11,
+     "frontier": 34,
+     "solve": {
+      "mode": "A",
+      "rows": 1090,
+      "oracle_relations": 22,
+      "substituted": 5,
+      "provenance": true,
+      "eliminated_pivots": 3,
+      "residual_unknowns_rows": 3,
+      "param_equations": 563,
+      "identities": 546,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 541,
+      "param_equations_using_oracle": 22
+     },
+     "solve_B": {
+      "mode": "B",
+      "rows": 1090,
+      "oracle_relations": 0,
+      "substituted": 301,
+      "provenance": true,
+      "eliminated_pivots": 287,
+      "residual_unknowns_rows": 287,
+      "param_equations": 115,
+      "identities": 688,
+      "contradictions": 0,
+      "param_rank": 1,
+      "s_S": {
+       "determined": true,
+       "value": "1"
+      },
+      "s_L": {
+       "determined": false
+      },
+      "param_equations_from_records_only": 115,
+      "param_equations_using_oracle": 0
+     }
+    }
+   ],
+   "stop": "determined",
+   "contradictions": [],
+   "mutant_target": "19acd91724d3b944cdcc81674e3fdc3f"
+  }
+ ]
+}

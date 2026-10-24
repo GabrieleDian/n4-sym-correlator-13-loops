@@ -10,6 +10,8 @@
 #   G8i-e2 the chain across builds at L = 11: link A from the old worktree with the old build, link B from this one with
 #          the new build and --resume-build in GR8C_ARGS (the dry run's stages, with values)
 #   G8i-f  git diff 75af4b1c..HEAD -- native/: the files touched
+# A record of the gate as run: G8i-e, G8i-e2 and G8i-f need the build before GR-8i, revision 75af4b1c of the
+# development repository (GR8I_OLD_WT), which this repository does not contain. G8i-a to G8i-d need only this one.
 # Steps go to $O/steps.jsonl (harness/gr8i_check.py). Submit FROM A FROZEN WORKTREE, from its root (the data/ symlink),
 # with GR8I_OLD_WT=<a worktree frozen at 75af4b1c, with its data/ symlink>.
 #SBATCH --partition=maxcpu

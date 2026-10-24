@@ -38,9 +38,18 @@ with open(f"{D}/ckpt/ckpt.bin", "rb") as _f:
         _h.update(_b)
 _st = os.stat(f"{D}/ckpt/records.seg")
 INPUTS = {"ckpt.bin_sha256": _h.hexdigest(), "records.seg": [_st.st_size, _st.st_mtime_ns]}
+def _sha(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
 if os.path.exists(cache):
-    if not os.path.exists(cache + ".inputs.json") or json.load(open(cache + ".inputs.json")) != INPUTS:
-        sys.exit(f"{cache} was not made from this checkpoint ({cache}.inputs.json); remove it or use another <out dir>")
+    side = json.load(open(cache + ".inputs.json")) if os.path.exists(cache + ".inputs.json") else {}
+    if {k: side.get(k) for k in INPUTS} != INPUTS or side.get("rows.npz_sha256") != _sha(cache):
+        sys.exit(f"{cache} is not the cache this checkpoint wrote ({cache}.inputs.json); remove it or use another <out dir>")
     z = np.load(cache)
     NT, RHSV, RDEN, G, A, KN, VK = (z[k] for k in ("NT", "RHSV", "RDEN", "G", "A", "KN", "VK"))
     say(f"rows from the cache {cache}")
@@ -68,7 +77,7 @@ else:
     VK = np.where(KN, np.asarray(val[ug_all]).astype(np.int64)[inv], 0)
     say("known flags and values gathered")
     np.savez(cache, NT=NT, RHSV=RHSV, RDEN=RDEN, G=G, A=A, KN=KN, VK=VK)
-    json.dump(INPUTS, open(cache + ".inputs.json", "w"))
+    json.dump(dict(INPUTS, **{"rows.npz_sha256": _sha(cache)}), open(cache + ".inputs.json", "w"))
 TOT = int(NT.sum())
 tstart = np.cumsum(NT) - NT
 RID = np.repeat(np.arange(nact), NT)

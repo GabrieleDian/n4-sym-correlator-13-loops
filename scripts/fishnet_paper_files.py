@@ -11,7 +11,7 @@
         --certificate=1`), the member graphs as re-derived by `fishnet_certificate_check.py`, and the three published
         right-hand sides (`fishnet_published_check.py`). It refuses unless the second generator re-derived every
         equation of this very combination (by its sha256) and re-summed the combination to c(G) = 3, and every planar right-hand side is the published
-        coefficient (a non-planar one is 0). The graphs are named G, A, B, Z (the other member of the first
+        coefficient of the row that is that image's graph (a non-planar one is 0). The graphs are named G, A, B, Z (the other member of the first
         equation) and X1, X2, ... in order of first appearance (within an equation, by digest). The combination is re-summed exactly: it must give
         c(G) = 3. -> paper/anc/fishnet_certificate.json
 """
@@ -25,6 +25,16 @@ def combination_sha256(combination):
     """The identity of a certificate's combination (its equations, members, weights, multipliers and right-hand
     sides), which fishnet_certificate_check.py records and the ancillary writer requires."""
     return hashlib.sha256(json.dumps(combination, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def rhs_digest(dial, numerator):
+    """The digest of a published loop-12 row's f-graph (its Dial and numerator, the authors' labelling), as the
+    packed files hold it."""
+    sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1] / "src"))
+    from bootstrap_rules.canonical import cert_digest
+    from bootstrap_rules.graph import fgraph_from_row
+    from bootstrap_rules.symmetry import graph_key
+    return cert_digest(graph_key(fgraph_from_row(dial, numerator))[0]).hex()
 
 
 def opts(argv):
@@ -117,6 +127,9 @@ def cmd_ancillary(o):
                  image=eq["kind"], rhs=eq["rhs"])
         if eq["kind"] == "planar":
             p = pub[eq["rhs_digest"]]
+            if rhs_digest(p["dial"], p["numerator"]) != eq["rhs_digest"]:
+                raise SystemExit(f"refusal: equation {i}'s published image (Dial {p['dial']}, numerator "
+                                 f"{p['numerator']!r}) is not the graph {eq['rhs_digest']}")
             if p["published"] is None or Fraction(p["published"]) != Fraction(eq["rhs"]):
                 raise SystemExit(f"refusal: equation {i}'s right-hand side {eq['rhs']} is not the published "
                                  f"coefficient {p['published']} of {eq['rhs_digest']}")

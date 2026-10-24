@@ -384,7 +384,13 @@ def main(argv):
                                      "seed_values": {n: str(vals.get(d)) for d, n in names.items()}}
         print(json.dumps({k: v for k, v in report["computed_vector"].items() if k != "fails"}), flush=True)
     json.dump(report, open(o["out"], "w"), indent=1)
+    bad = [f"layer {x['layer']}: {x['inconsistent']} inconsistent" for x in report["layers"] if x["inconsistent"]]
+    if report.get("computed_vector", {}).get("equations_fail"):
+        bad.append(f"{report['computed_vector']['equations_fail']} equations fail on the 13-loop file")
+    if bad:
+        print("FAIL: " + "; ".join(bad))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

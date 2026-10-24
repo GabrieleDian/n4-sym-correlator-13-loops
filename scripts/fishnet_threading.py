@@ -417,7 +417,8 @@ def cmd_check(o):
     # every f-graph has a coefficient (unless --allow-no-data)
     want = [h for h in o.get("expect-disagree", "").split(",") if h]
     got = [r["digest"] for r in rep["disagreements"]]
-    ok = len(got) == len(want) and all(sum(g.startswith(h) for g in got) == 1 for h in want)
+    matched = [[g for g in got if g.startswith(h)] for h in want]     # one-to-one: each prefix one disagreement
+    ok = len(got) == len(want) and all(len(m) == 1 for m in matched) and len({m[0] for m in matched}) == len(want)
     nodata = sum(k["no_data"] for k in by.values())
     if not ok:
         print(f"FAIL: disagreements {[g[:12] for g in got]}, expected {want}")

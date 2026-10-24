@@ -17,6 +17,8 @@ ANC = ROOT / "paper" / "anc" / "fishnet_certificate.json"
 def inputs():
     """(report, check, published) as fishnet_local_system.py, fishnet_certificate_check.py and
     fishnet_published_check.py write them, from the ancillary file."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from fishnet_paper_files import rhs_digest
     anc = json.loads(ANC.read_text())
     dig = {nm: g["digest"] for nm, g in anc["graphs"].items()}
     comb, pub = [], {}
@@ -24,8 +26,8 @@ def inputs():
         c = dict(members={dig[nm]: w for nm, w in e["members"].items()}, y=e["multiplier"], rhs=e["rhs"],
                  kind=e["image"])
         if e["image"] == "planar":
-            c["rhs_digest"] = f"image{e['equation']}"
             p = e["image_published"]
+            c["rhs_digest"] = rhs_digest(p["Dial"], p["Numerator"])
             pub[c["rhs_digest"]] = dict(dial=p["Dial"], numerator=p["Numerator"], published=p["coefficient"])
         comb.append(c)
     report = dict(seeds={dig[nm]: nm for nm in ("G", "A", "B")}, certificates=dict(G=dict(combination=comb)))
@@ -113,8 +115,16 @@ def _stale_check(r, c, p):
     e3["members"][a] = e3["members"].pop(b)
 
 
+def _rhs_rows_swapped(r, c, p):
+    # two published images' Dial and numerator exchanged, their coefficients left in place
+    a, b = sorted(p)[:2]
+    for k in ("dial", "numerator"):
+        p[a][k], p[b][k] = p[b][k], p[a][k]
+
+
 @pytest.mark.parametrize("mutate", [_found_14, _not_identical, _not_a_unit_vector, _another_value, _published_999,
-                                    _nonplanar_rhs, _stale_check, _graphs_swapped], ids=lambda f: f.__name__.strip("_"))
+                                    _nonplanar_rhs, _stale_check, _graphs_swapped, _rhs_rows_swapped],
+                         ids=lambda f: f.__name__.strip("_"))
 def test_the_ancillary_writer_refuses_a_failed_check(tmp_path, mutate):
     _, report, check, pub = inputs()
     report, check, pub = copy.deepcopy(report), copy.deepcopy(check), copy.deepcopy(pub)

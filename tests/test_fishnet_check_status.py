@@ -31,6 +31,8 @@ def run(tmp_path, monkeypatch, truth, **opts):
     ([Fraction(3), Fraction(2)], {"expect-disagree": "aaaa"}, 1),    # a second one
     ([Fraction(3), None], {"expect-disagree": "aaaa"}, 1),           # a missing coefficient
     ([Fraction(3), None], {"expect-disagree": "aaaa", "allow-no-data": ""}, 0),
-], ids=["expected", "unexpected", "absent", "second", "no-data", "no-data-allowed"])
+    ([Fraction(3), Fraction(2)], {"expect-disagree": "aa,aaaa"}, 1),  # two prefixes of one disagreement
+    ([Fraction(3), Fraction(2)], {"expect-disagree": "aa,bb"}, 0),
+], ids=["expected", "unexpected", "absent", "second", "no-data", "no-data-allowed", "overlapping", "both"])
 def test_the_check_exits_nonzero_unless_the_disagreements_are_the_expected_ones(tmp_path, monkeypatch, truth, opts, rc):
     assert run(tmp_path, monkeypatch, truth, **opts) == rc

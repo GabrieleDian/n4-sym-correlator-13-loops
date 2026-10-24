@@ -16,7 +16,7 @@ on Hugging Face.
 | `native/` | the C++ engine: `plrun` (the 13 → 12 computation: generation of the ansatz together with the cusp equations, exact solution, audit), `pltri` (every triangle equation of a vector), `plelim` (the exact elimination by connected components) |
 | `scripts/` | the Python reference implementation of the same method (`pipeline_prototype.py`, `owner_pipeline.py`), the triangle closure that generates and fixes the graphs without a double triangle (`triangle_closure.py`), the packed inputs, the census and the comparison with the published data, the fishnet scripts, the fetching of public data |
 | `harness/` | the stages around `plrun`: input preparation, the end-game (adapter, exact certification, family injection, DT-less closure, triangle check), the free families (the local 14 → 13 equations), the 13-loop export, and the judges of every check |
-| `jobs/` | the SLURM job scripts as run on DESY's Maxwell cluster (`jobs/maxwell/`: the Python pipeline's jobs). They document the runs; paths come from environment variables (below) |
+| `jobs/` | the SLURM job scripts as run on DESY's Maxwell cluster (`jobs/maxwell/`: the Python pipeline's jobs). They document the runs; paths come from environment variables (below). `jobs/gr8i_cpu.sh`'s resume across builds needs a revision of the development repository and is a record only |
 | `reference/` | pinned inputs and expected values that the judges read, and summaries of the 13-loop run (e.g. the three DT-less values) |
 | `release/` | the conversion to the released dataset and its card |
 | `paper/` | the paper's ancillary file and figure sources |

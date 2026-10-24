@@ -315,9 +315,36 @@ def map_units(src, L):
 
 
 def unit_done(ufile, ujson):
+    """A unit is reused only if its file is the one its json recorded: the size, then the sha256."""
     if not os.path.exists(ujson) or not os.path.exists(ufile):
         return False
-    return os.path.getsize(ufile) == json.load(open(ujson))["bytes"]
+    j = json.load(open(ujson))
+    return os.path.getsize(ufile) == j["bytes"] and sha256_file(ufile) == j["sha256"]
+
+
+def source_identity(src, L):
+    """What the work directory's units are a function of: the loop, and each source by its content's hash."""
+    ident = {"L": L}
+    if "run" in src:
+        ident["run"] = {"path": os.path.realpath(src["run"]),
+                        "core_certified_sha256": sha256_file(os.path.join(src["run"], "CORE_CERTIFIED.json"))}
+    if "dtless" in src:
+        ident["dtless"] = {"path": os.path.realpath(src["dtless"]), "sha256": sha256_file(src["dtless"])}
+    if "pub" in src:
+        ident["pub"] = {"loop": int(src["pub"]),
+                        "sha256": sha256_file(f"{ROOT}/data/f_graphs/f_graph_{int(src['pub'])}.parquet")}
+    return ident
+
+
+def bind_work(work, ident):
+    """The units are named by position (slice00, rg000, b000), so a work directory serves one set of inputs: it is
+    bound to them at its first use, and a later export with other inputs is refused rather than fed stale units."""
+    p = os.path.join(work, "inputs.json")
+    if os.path.exists(p):
+        if json.load(open(p)) != json.loads(json.dumps(ident)):
+            raise Refusal(f"{work} was made for other inputs ({p}); use a new work directory")
+    else:
+        publish_json(p, ident)
 
 
 def stage_map(src, L, work, procs):
@@ -437,7 +464,7 @@ def stage_reduce(work, units, procs):
     def done(b):
         j = os.path.join(rdir, f"b{b:03d}.json")
         p = os.path.join(rdir, f"b{b:03d}.arrow")
-        return os.path.exists(j) and os.path.exists(p) and os.path.getsize(p) == json.load(open(j))["bytes"]
+        return os.path.exists(j) and os.path.exists(p) and unit_done(p, j)
     todo = [b for b in range(NB) if not done(b)]
     log(f"reduce: {NB - len(todo)} buckets done, {len(todo)} to do")
     ctx = get_context("fork")
@@ -506,6 +533,9 @@ def cmd_export(o):
     import pyarrow as pa
     if os.environ.get("BOOTSTRAP_RULES_ENGINE") != "nauty":
         raise Refusal("BOOTSTRAP_RULES_ENGINE must be nauty")
+    if pa.__version__ != "25.0.0":                      # (checked again by the writer; here before the map and reduce)
+        raise Refusal(f"pyarrow {pa.__version__}, the pre-registration freezes 25.0.0")
+    bind_work(work, source_identity(src, L))
     tm = time.time()
     units, mcounts = stage_map(src, L, work, procs)
     t_map = time.time() - tm

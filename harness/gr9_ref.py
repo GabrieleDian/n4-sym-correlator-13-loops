@@ -14,7 +14,7 @@
         X0 nF) and <prefix>.fam.tsv (GR-8l's: digest B_L B_S X0 known rhs nF), their sha256 and the classes on stdout
     python gr9_ref.py published <L> <row> <numerator>
         the published dataset's (data/f_graphs) f-graph at that row and numerator: its production digest and value (JSON)
-    python gr9_ref.py devdata <g3 dir> <out dir> [--family-every=K]
+    python gr9_ref.py devdata <g3 dir> <out dir> [--family-every=K] [--L=<loop>]
         synthetic development inputs over a g3 directory's records (blindness: the published values are never read):
         <out>/pub (cur.* / prev.*: the records linked, values from a hash) and <out>/l13 (export/, recs.seg, family.bin,
         prev.*: every K-th loop-L record a family member, the rest of the hashed nonzero values in nz.bin)
@@ -305,7 +305,11 @@ def cmd_devdata(argv):
         files[name] = {"bytes": len(b), "blake2b256": hashlib.blake2b(b, digest_size=32).hexdigest(), "row": w}
     open(os.path.join(out, "l13", "family.bin"), "wb").write(b"".join(famr))
     rb = hashlib.blake2b(open(os.path.join(g3, "cur.rec"), "rb").read(ncur * REC), digest_size=16).hexdigest()
-    json.dump({"format": "PLEXP02 (development, synthetic)",
+    L = int(opts.get("L", 13))
+    fp = hashlib.blake2b(open(os.path.join(out, "l13", "prev.rec"), "rb").read()
+                         + open(os.path.join(out, "l13", "prev.val"), "rb").read() + struct.pack("<i", L),
+                         digest_size=16).hexdigest()
+    json.dump({"format": "PLEXP02 (development, synthetic)", "L": L, "input_fingerprint": fp,
                "recs_seg": {"rows": ncur, "bytes": ncur * REC, "blake2b128": rb}, "files": files},
               open(os.path.join(out, "l13", "export", "export.json"), "w"))
     print(json.dumps({"cur": ncur, "prev": nprev, "nz": len(nzr), "family": len(famr), "cur_nonzero": int((cv != 0).sum()),

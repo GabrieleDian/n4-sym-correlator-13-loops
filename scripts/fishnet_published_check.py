@@ -52,7 +52,11 @@ def main(argv):
     for h in o["digests"].split(","):
         print(h[:12], out.get(h, "NOT FOUND"))
     json.dump(out, open(o["out"], "w"), indent=1)
+    bad = [h for h in o["digests"].split(",") if h not in out or out[h]["published"] is None or not out[h]["same"]]
+    if bad:
+        print(f"FAIL: {len(bad)} digest(s) not found in the published file or not equal to the packed value: {bad}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

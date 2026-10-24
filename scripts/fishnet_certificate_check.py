@@ -24,6 +24,7 @@ from fishnet_local_system import FGraph, Published12, digest, fibre  # noqa: E40
 from bootstrap_rules.highlights import highlight_orbits  # noqa: E402
 from bootstrap_rules.pinch import pinch_double_triangle  # noqa: E402
 from bootstrap_rules.unpinch import unpinch  # noqa: E402
+from fishnet_paper_files import combination_sha256  # noqa: E402
 
 
 def key_of(members):
@@ -91,7 +92,8 @@ def main(argv):
             val += y * rhs
         acc = {m: x for m, x in acc.items() if x}
         members = sorted({m for e in c["combination"] for m in e["members"]})
-        out[name] = {"equations": len(c["combination"]), "found": len(c["combination"]) - missing,
+        out[name] = {"combination_sha256": combination_sha256(c["combination"]),
+                     "equations": len(c["combination"]), "found": len(c["combination"]) - missing,
                      "identical_under_unpinch": same, "certificate_sum_is_unit_vector": acc == {target: 1},
                      "value": str(val) if acc == {target: 1} else None,
                      "member_graphs": {m: sorted([list(k), v] for k, v in graphs[m].adj.items()) for m in members}}

@@ -36,7 +36,10 @@ def main():
                      "seconds": round(time.time() - t, 1)}
         print(name, res[name], flush=True)
     json.dump(res, open(E / "local_system_generator_check.json", "w"), indent=1)
+    ok = all(r["identical"] for r in res.values())
+    print("ok" if ok else "MISMATCH: the generators' equations differ")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

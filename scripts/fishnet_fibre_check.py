@@ -64,7 +64,8 @@ def main(argv):
     ok = all(r["same_members"] and r["one_ratio"] and r["normalised"] for r in rows)
     json.dump({"fgraph": key[0], "orbits": rows, "ok": ok}, open(o["out"], "w"), indent=1)
     print("ok" if ok else "MISMATCH")
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

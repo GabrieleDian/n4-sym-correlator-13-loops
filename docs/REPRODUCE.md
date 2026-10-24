@@ -104,8 +104,8 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
 The paper's recomputation is the L = 12 leg of `jobs/gr7_cpu.sh` (sections `l12` and `cv`). Its loop-12 index is
 `$S/g3/L12` (steps 0.4 and 0.5): the nonzero twelve-loop graphs, as an index only.
 
-    sbatch jobs/gr7_cpu.sh                                      # from a frozen worktree's root; L = 12 leg: 94 minutes
-    python $H/gr7_check.py judge --dir=$S/gr7 --out=$S/gr7/verdict.json
+    sbatch --wait jobs/gr7_cpu.sh                               # from a frozen worktree's root; L = 12 leg: 94 minutes
+    python $H/gr7_check.py judge --dir=$S/gr7 --out=$S/gr7/verdict.json --cpu-only
 
 The leg's steps, in `$S/gr7/L12`:
 1. `plrun` stops at the end of Phase S (`--stop-after=S`);
@@ -125,39 +125,48 @@ The run took one node with 768 GB. `G=$D/in/g3none_L13` is `plrun`'s input (step
     ARGS="--chunk-budget=8GiB --test-passes=auto --test-budget=64G --open-spill=256MiB --solve-stream=16777216 \
           --req-spill=4194304 --consume-stream"
 
-The steps must run in this order:
-- Step 2 stops where section 4 reads the undetermined system.
-- Section 4's families need the state that steps 3 and 4 leave: the export after S, its checkpoint and the adapted run
-  `$D/run`. The end-game of step 5 replaces that state.
+**One build for every step.** Every step resumes the same checkpoint, and `plrun` refuses a checkpoint written by
+another build. So build it once, on a node of the run's type, in `$D/build`, the directory the chain's jobs use:
 
-`jobs/gr8c_chain.sh` runs each step as a job under the run's chain lock:
-- link A runs step 1;
-- link B runs the end-game stages of `jobs/gr8b_endgame.sh` that `GR8C_STAGES` names.
+    source jobs/l13_build_env.sh; l13_build $D/build
+
+**The order.** The steps must run in this order:
+- Step 2 stops where section 4 reads the undetermined system.
+- Section 4's families need the state that steps 3 and 4 leave: the export after S, its checkpoint, and the adapted run
+  `$D/run` with `adaptS` in `$D/stages.done`. The end-game of step 5 replaces that state.
+
+**The jobs.** Steps 3–5 are links B of `jobs/gr8c_chain.sh`, one job each, under the run's chain lock. Each runs the
+stages of `jobs/gr8b_endgame.sh` that `GR8C_STAGES` names. `--wait` returns when the job ends, with its exit status.
+`GR8C_B_WITHOUT_GO=1` is needed because steps 1 and 2 run `plrun` directly: link A would instead decide from a memory
+projection. The settings common to the links:
+
+    LB="GR8C_LINK=B,GR8C_L=13,GR8C_D=$D,GR8C_G3=$G,GR8C_B_WITHOUT_GO=1,EG_INPUT=nonzero,EG_STOP_CONTROLS=0,EG_NF2_REAL=0"
 
 1. **The rung-rule pre-images and the first fibres** (23.9 h):
 
-       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --stop-after=1 $ARGS
+       PL_NZPREV=$G/nzprev.bin $D/build/plrun $G 13 $D/plrun --stop-after=1 $ARGS
 
 2. **The determination rounds**, to the last one (barrier 24 in the paper's run). Here section 4 reads the system:
 
-       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --resume --stop-after=24 $ARGS
+       PL_NZPREV=$G/nzprev.bin $D/build/plrun $G 13 $D/plrun --resume --stop-after=24 $ARGS
 
 3. **The exact solution by components, to the end of Phase S** (9.7 h with step 2; it stops with 1,238,225
-   undetermined). This is link B's stage `resumeS`:
+   undetermined). This is the stage `resumeS`, `plrun --resume --stop-after=S`:
 
-       PL_NZPREV=$G/nzprev.bin $B/plrun $G 13 $D/plrun --resume --stop-after=S $ARGS
+       sbatch --wait "--export=ALL,$LB,GR8C_STAGES=resumeS" jobs/gr8c_chain.sh
 
-4. **The adapted run after S** (39 min). This is the stage `adaptS`:
+4. **The adapted run after S** (39 min). This is the stage `adaptS`,
+   `gr8b_adapt.py run $D/plrun/export/S $D/run --input=nonzero`:
 
-       python $H/gr8b_adapt.py run $D/plrun/export/S $D/run --input=nonzero --procs=128
+       sbatch --wait "--export=ALL,$LB,GR8C_STAGES=adaptS" jobs/gr8c_chain.sh
 
    Then section 4 runs, before step 5: the families, and their values s = −1/2 and −7/4. They are given in the gauge
    of `family.npz`, where x₀ has its first free parameter at 0 and the kernel vector is 1 there.
-5. **The end-game**, as one link B. Linked after a direct step 1, it needs `GR8C_B_WITHOUT_GO=1`; link A's memory
-   projection writes the decision it otherwise reads.
+5. **The end-game** (about 37 h). `EG_S` holds a comma, which `--export` would split, so it comes from the
+   environment:
 
-       EG_S=-1/2,-7/4 sbatch --time=2-00:00:00 --signal=B:USR1@3600 \
-         "--export=ALL,GR8C_LINK=B,GR8C_L=13,GR8C_D=$D,GR8C_G3=$G,GR8C_STAGES=famS nfmut cleanS late cert cleanck adaptF dtlessF trifinal famcheck cleanrecs,EG_INPUT=nonzero,EG_STOP_CONTROLS=0,EG_NF2_REAL=0,EG_FAMILY=$S/gr8k/family.npz" \
+       EG_S=-1/2,-7/4 sbatch --wait --time=2-00:00:00 --signal=B:USR1@3600 \
+         "--export=ALL,$LB,EG_FAMILY=$S/gr8k/family.npz,GR8C_STAGES=famS nfmut cleanS late cert cleanck adaptF dtlessF trifinal famcheck cleanrecs" \
          jobs/gr8c_chain.sh
 
    Its stages:
@@ -187,10 +196,12 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
 - **The undetermined system and its two families** (§5.1: the unknowns, the equations, the three components, the pair
   equations and their bipartite graph). This runs at the stop of step 2, from its checkpoint:
 
+      mkdir -p $S/elim
       python reference/gr8i/ref/exact_solve2.py $D/plrun $S/elim      # rows.npz, and the exact solution
       python $H/family_structure.py $S/elim/rows.npz                    # about 1 minute, 7 GB
 
-- **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh`, whose L = 11 control comes first:
+- **The families** (`family.npz`) run after step 4. The job is `jobs/gr8k_target.sh` with `GR8K_BUILD=$D/build`,
+  whose L = 11 control comes first:
 
       python $H/gr8k_target.py family --plrun=$D/plrun --run=$D/run --out=$S/gr8k/family
 
@@ -272,10 +283,16 @@ The three digests are the planar images of the certificate, whose right-hand sid
 ## 7. The 13-loop file and the released dataset (appendix A)
 
 These steps use the native environment (`environment-native.yml`). `harness/gr12_export.py` writes with pyarrow
-25.0.0 and refuses any other version. The 13-loop file comes first: `jobs/gr12_l13.sh`, under the run's chain lock,
-about 2 h. `harness/gr12_check.py l13` judges it.
+25.0.0 and refuses any other version.
 
-    W=$S/gr12/l13
+The 13-loop file comes first. It takes about 2 h, under the run's chain lock:
+
+    sbatch --wait jobs/gr12_l13.sh
+
+The job runs the export and its verification, below, then `harness/gr12_check.py l13`, which writes `$W/verdict.json`.
+It exits nonzero if any of the three fails.
+
+    W=$S/gr12/l13; mkdir -p $W/L13
     python $H/gr12_export.py export --L=13 --source=run:$D/run,dtless:$D/dtless_final.json --work=$W/work/L13 \
         --out=$W/L13/f_graph_13.parquet --procs=128 --report=$W/L13.export.json
     python $H/gr12_export.py verify --file=$W/L13/f_graph_13.parquet --L=13 --truth=run:$D/run,dtless:$D/dtless_final.json \
@@ -284,12 +301,14 @@ about 2 h. `harness/gr12_check.py l13` judges it.
 
 `$W/L13/f_graph_13.parquet` is in the authors' three columns. The released dataset follows:
 
-    bash release/export_1_11.sh        # loops 1-11: canonical exports of the published files, each verified
-    sbatch jobs/gr12_l12.sh            # loop 12: the same, at scale
-    bash release/build.sh              # loops 1-13 in the release format, each checked against its source
+    sbatch --wait jobs/gr12_l12.sh     # loop 12: the published file's canonical export, verified
+    bash release/export_1_11.sh        # loops 2-11: the same; and loop 12's export re-verified
+    bash release/build.sh              # loops 1-13 in the release format, each source verified and checked
     python release/flatten.py same $S/n4ds/release/f_graphs/f_graph_13.parquet data/release/f_graphs/f_graph_13.parquet
 
-`release/build.sh` applies the one correction at loop 12 (57/8 → 25/8). The rebuilt files hold the downloaded ones'
+`release/build.sh` refuses a source without a passing verification (the export scripts' and `jobs/gr12_l13.sh`'s
+`verdict.json`). It keeps loop 1's published row (K₅ has no planar embedding) and applies the one correction at loop 12
+(57/8 → 25/8). The rebuilt files hold the downloaded ones'
 rows, which `flatten.py same` compares. Their sha256 differs from `SHA256SUMS` only through the footer, which records
 where the sources were (`docs/DATA_FORMAT.md`).
 
@@ -315,6 +334,8 @@ These parts of the paper are computed elsewhere, or follow from the computations
 - **The light-like limits** of §§4, 5, 7 and 8 (the finite-field evaluations at 16 and 17 points, the Hamiltonian
   cycles of the nonzero f-graphs, and the light-like limit of the family directions). They are the companion paper's
   computations and code (`Dian:companion`).
+- **The exhaustive `plantri` enumeration** of §4 (every planar 3-connected graph with minimum degree at least four on
+  n ≤ 18 vertices is Hamiltonian). It was carried out for the companion paper.
 - **The vanishing of f-graphs of connectivity < 3, derived from the cusp rule up to n = 14 points** (§4). This is
   section 1's re-derivation: at L ≤ 10, `run_rederivation.py`'s cusp-only mode determines every coefficient but those
   of the graphs without a double triangle, with no mismatch against the published data, where every f-graph of

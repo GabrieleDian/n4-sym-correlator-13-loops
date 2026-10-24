@@ -108,6 +108,18 @@ std::string json_field(const std::string &js, const std::string &file, const std
     return js.substr(k, e - k);
 }
 
+// export.json's top-level "<key>": <number> or "<string>"
+std::string json_top(const std::string &js, const std::string &key)
+{
+    size_t k = js.find("\"" + key + "\":");
+    if (k == std::string::npos) refuse("export.json: no " + key);
+    k += key.size() + 3;
+    while (js[k] == ' ' || js[k] == '"') k++;
+    size_t e = k;
+    while (e < js.size() && js[e] != '"' && js[e] != ',' && js[e] != '}' && js[e] != '\n') e++;
+    return js.substr(k, e - k);
+}
+
 enum Side : uint8_t { CUR = 0, PREV = 1, X0 = 2, BL = 3, BS = 4 };
 
 struct Contrib {                                // 24 bytes: one orbit at one site -- its pre-image (an index into the
@@ -263,6 +275,21 @@ int main(int argc, char **argv)
         std::sort(fs.begin(), fs.end());
         if (us != fs) refuse("family.bin's slots are not unknown.bin's");
         load_side(pos[3], "prev", prev);
+        {   // the loop-(L-1) input is the one the run consumed: plrun's input fingerprint (ckpt.h), BLAKE2b-128 of
+            // prev.rec, prev.val and L
+            Map pr = map_ro(pos[3] + "/prev.rec"), pv = map_ro(pos[3] + "/prev.val");
+            int32_t Lx = atoi(json_top(js, "L").c_str());
+            res::Blake2b h(16);
+            const size_t B = 1 << 26;
+            for (size_t o = 0; o < pr.n; o += B) h.update(pr.p + o, std::min(B, pr.n - o));
+            for (size_t o = 0; o < pv.n; o += B) h.update(pv.p + o, std::min(B, pv.n - o));
+            h.update((const uint8_t *)&Lx, 4);
+            uint8_t fp[16];
+            h.final(fp);
+            if (hexs(fp, 16) != json_top(js, "input_fingerprint"))
+                refuse(pos[3] + "/prev.rec, prev.val are not the run's input (export.json's input_fingerprint)");
+        }
+        binding += "; prev.rec, prev.val = export.json's input_fingerprint";
     }
     // --override: the one nonzero loop-L graph whose production digest is <hex>
     std::string ov_note;

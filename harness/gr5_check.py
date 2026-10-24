@@ -226,12 +226,13 @@ def cmd_judge(argv):
         v = "FAIL"
     out["verdict"] = v
     print(json.dumps(out, indent=1))
+    return {"PASS": 0, "PARTIAL": 2}.get(v, 1)
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "shas":
         cmd_shas(sys.argv[2:])
     elif sys.argv[1] == "judge":
-        cmd_judge(sys.argv[2:])
+        sys.exit(cmd_judge(sys.argv[2:]))
     else:
         sys.exit("usage: gr5_check.py shas|judge ...")

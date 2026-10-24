@@ -37,8 +37,10 @@ def inputs():
             adj[(a, b)] = adj.get((a, b), 0) - 1
         mg[g["digest"]] = sorted([list(k), v] for k, v in adj.items())
     n = len(comb)
-    check = dict(G=dict(equations=n, found=n, identical_under_unpinch=n, certificate_sum_is_unit_vector=True,
-                        value="3", member_graphs=mg))
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from fishnet_paper_files import combination_sha256
+    check = dict(G=dict(combination_sha256=combination_sha256(comb), equations=n, found=n, identical_under_unpinch=n,
+                        certificate_sum_is_unit_vector=True, value="3", member_graphs=mg))
     return anc, report, check, pub
 
 
@@ -87,8 +89,19 @@ def _nonplanar_rhs(r, c, p):
     e["rhs"] = "1"
 
 
+def _stale_check(r, c, p):
+    # two unit-weight members exchanged between equations 2 and 3 (equal multipliers): the same counts and the same
+    # total, another combination than the one the check re-derived
+    e2, e3 = r["certificates"]["G"]["combination"][1:3]
+    assert e2["y"] == e3["y"]
+    a = next(m for m in e2["members"] if m not in e3["members"])
+    b = next(m for m in e3["members"] if m not in e2["members"])
+    e2["members"][b] = e2["members"].pop(a)
+    e3["members"][a] = e3["members"].pop(b)
+
+
 @pytest.mark.parametrize("mutate", [_found_14, _not_identical, _not_a_unit_vector, _another_value, _published_999,
-                                    _nonplanar_rhs], ids=lambda f: f.__name__.strip("_"))
+                                    _nonplanar_rhs, _stale_check], ids=lambda f: f.__name__.strip("_"))
 def test_the_ancillary_writer_refuses_a_failed_check(tmp_path, mutate):
     _, report, check, pub = inputs()
     report, check, pub = copy.deepcopy(report), copy.deepcopy(check), copy.deepcopy(pub)

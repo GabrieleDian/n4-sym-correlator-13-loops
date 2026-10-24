@@ -33,18 +33,21 @@ echo "## export $(date -Is)"
 run L13.export $O/L13.export.log $X export --L=13 --source=run:$D/run,dtless:$D/dtless_final.json \
     --work=$O/work/L13 --out=$F --procs=$PROCS --report=$O/L13.export.json \
     --value-convention="the run's values; row 6 of loop 12 entered the run as 25/8 (the candidate erratum)" \
-    --label="the completed L = 13 vector of GR-11: closed, CORE_CERTIFIED; coverage unmeasured; the families' values on GR-10 / GR-10b alone"
+    --label="the completed L = 13 vector of GR-11: closed, CORE_CERTIFIED; coverage unmeasured; the families' values on GR-10 / GR-10b alone" \
+    || { echo "## export FAILED"; exit 1; }
 echo "## verify $(date -Is)"
 rm -rf $O/work/L13.vA
 run L13.vA $O/L13.vA.log $X verify --file=$F --L=13 --truth=run:$D/run,dtless:$D/dtless_final.json \
     --work=$O/work/L13.vA --out=$O/L13.vA.json --procs=$PROCS --family=$S/gr8k/family.npz --s=-1/2,-7/4 \
-    --expect-dtless=0772ad1e:3/4,27554eb4:4,b5bb9e6f:-15/4 --expect-hist=$H/gr12_l13_tally.txt --hist-plus=3/4,4,-15/4
+    --expect-dtless=0772ad1e:3/4,27554eb4:4,b5bb9e6f:-15/4 --expect-hist=$H/gr12_l13_tally.txt --hist-plus=3/4,4,-15/4 \
+    || { echo "## verify FAILED: the file kept as $F.unverified"; mv $F $F.unverified; exit 1; }
 release
 trap - EXIT
 echo "## F (reported) $(date -Is)"
 mma $F
 echo "## judge $(date -Is)"
-$PY $H/gr12_check.py l13 --dir=$O --out=$O/verdict.json
+$PY $H/gr12_check.py l13 --dir=$O --out=$O/verdict.json; rc=$?
 sha256sum $F | tee $O/f_graph_13.sha256
 rm -rf $O/work/L13.vA
-echo "## done $(date -Is)"
+echo "## done $(date -Is): judge exit $rc"
+exit $rc

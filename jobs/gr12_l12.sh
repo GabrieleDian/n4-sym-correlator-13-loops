@@ -19,12 +19,14 @@ F=$O/L12/f_graph_12.parquet
 rm -f $F
 echo "## export $(date -Is)"
 run L12.export $O/L12.export.log $X export --L=12 --source=pub:12 --work=$O/work/L12 --out=$F --procs=$PROCS \
-    --report=$O/L12.export.json --label="L = 12 scale test: the published nonzero vector, re-encoded"
+    --report=$O/L12.export.json --label="L = 12 scale test: the published nonzero vector, re-encoded" \
+    || { echo "## export FAILED"; exit 1; }
 echo "## verify $(date -Is)"
 rm -rf $O/work/L12.vB
 run L12.vB $O/L12.vB.log $X verify --file=$F --L=12 --truth=pub:12 --published-B --work=$O/work/L12.vB \
-    --out=$O/L12.vB.json --procs=$PROCS
+    --out=$O/L12.vB.json --procs=$PROCS || { echo "## verify FAILED: the file kept as $F.unverified"; mv $F $F.unverified; exit 1; }
 echo "## judge $(date -Is)"
-$PY $H/gr12_check.py l12 --dir=$O --out=$O/verdict.json
+$PY $H/gr12_check.py l12 --dir=$O --out=$O/verdict.json; rc=$?
 rm -rf $O/work/L12.vB
-echo "## done $(date -Is)"
+echo "## done $(date -Is): judge exit $rc"
+exit $rc

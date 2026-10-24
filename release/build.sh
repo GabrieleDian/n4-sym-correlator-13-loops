@@ -24,8 +24,18 @@ src() {
     *) echo $D/L$1/f_graph_$1.parquet ;;
   esac
 }
+# each source must have passed its verification against the published data (loops 2-12) or the run (loop 13)
+verified() {
+  case $1 in
+    1) return 0 ;;                                       # the published file itself
+    13) v=$W/gr12/l13/verdict.json ;;                    # jobs/gr12_l13.sh's judge
+    *) v=$D/L$1/verify.json ;;                           # release/export_1_11.sh
+  esac
+  $PY -c "import json, sys; sys.exit(0 if json.load(open(sys.argv[1]))['verdict'] == 'PASS' else 1)" $v 2>/dev/null
+}
 for L in 1 2 3 4 5 6 7 8 9 10 11 12 13; do
   S=$(src $L)
+  verified $L || { echo "L$L: no passing verification of $S; refuse"; exit 1; }
   if [ $L = 12 ]; then OV="--override=$ROW6"; else OV=""; fi
   $PY $F flatten --src=$S --L=$L --out=$OUT/f_graph_$L.parquet $OV --label="n4-sym-correlator-13-loops, loop $L" \
       > $D/release/flatten_$L.log 2>&1 || { echo "L$L flatten FAILED: $D/release/flatten_$L.log"; exit 1; }

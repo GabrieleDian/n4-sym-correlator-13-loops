@@ -76,11 +76,11 @@ def test_pltri_terms_are_the_pulled_ones(g3, tmp_path):
 
 
 @pytest.mark.skipif(not PLTRI.exists(), reason=f"no native build at {PLTRI}")
-def test_pltri_l13_refuses_records_that_are_not_the_exported_ones(g3, tmp_path):
+def test_pltri_l13_refuses_inputs_that_are_not_the_exported_ones(g3, tmp_path):
     # a synthetic export of the loop-8 records (harness/gr9_ref.py devdata): pltri l13 runs on it, and refuses the same
-    # export with two records of the bound prefix swapped, before any equation
+    # export with two records of the bound prefix swapped, or with one loop-7 value changed, before any equation
     d, REC = tmp_path / "dev", 192
-    run([sys.executable, "harness/gr9_ref.py", "devdata", str(g3), str(d)])
+    run([sys.executable, "harness/gr9_ref.py", "devdata", str(g3), str(d), "--L=8"])
     l13 = d / "l13"
     run([str(PLTRI), "l13", str(l13 / "export"), str(l13 / "recs.seg"), str(l13 / "family.bin"), str(l13),
          str(tmp_path / "ok")])
@@ -92,3 +92,12 @@ def test_pltri_l13_refuses_records_that_are_not_the_exported_ones(g3, tmp_path):
     p = subprocess.run([str(PLTRI), "l13", str(l13 / "export"), str(tmp_path / "swapped.seg"), str(l13 / "family.bin"),
                         str(l13), str(tmp_path / "bad")], cwd=ROOT, env=env, capture_output=True, text=True)
     assert p.returncode != 0 and "not the exported prefix" in p.stdout + p.stderr, p.stdout + p.stderr
+    bad = tmp_path / "prev_changed"
+    bad.mkdir()
+    (bad / "prev.rec").symlink_to((l13 / "prev.rec").resolve())
+    val = bytearray((l13 / "prev.val").read_bytes())
+    val[0] ^= 1
+    (bad / "prev.val").write_bytes(val)
+    p = subprocess.run([str(PLTRI), "l13", str(l13 / "export"), str(l13 / "recs.seg"), str(l13 / "family.bin"),
+                        str(bad), str(tmp_path / "bad2")], cwd=ROOT, env=env, capture_output=True, text=True)
+    assert p.returncode != 0 and "input_fingerprint" in p.stdout + p.stderr, p.stdout + p.stderr

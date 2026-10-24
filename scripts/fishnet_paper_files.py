@@ -10,14 +10,21 @@
         the ancillary file of appendix B: the fifteen equations of G's certificate (`fishnet_local_system.py
         --certificate=1`), the member graphs as re-derived by `fishnet_certificate_check.py`, and the three published
         right-hand sides (`fishnet_published_check.py`). It refuses unless the second generator re-derived every
-        equation and re-summed the combination to c(G) = 3, and every planar right-hand side is the published
+        equation of this very combination (by its sha256) and re-summed the combination to c(G) = 3, and every planar right-hand side is the published
         coefficient (a non-planar one is 0). The graphs are named G, A, B, Z (the other member of the first
         equation) and X1, X2, ... in order of first appearance (within an equation, by digest). The combination is re-summed exactly: it must give
         c(G) = 3. -> paper/anc/fishnet_certificate.json
 """
+import hashlib
 import json
 import sys
 from fractions import Fraction
+
+
+def combination_sha256(combination):
+    """The identity of a certificate's combination (its equations, members, weights, multipliers and right-hand
+    sides), which fishnet_certificate_check.py records and the ancillary writer requires."""
+    return hashlib.sha256(json.dumps(combination, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 def opts(argv):
@@ -52,6 +59,8 @@ def cmd_ancillary(o):
     eqs0 = cert["combination"]
     # the second generator must have re-derived every equation and re-summed the combination to c(G) = 3
     n = len(eqs0)
+    if chk.get("combination_sha256") != combination_sha256(eqs0):
+        raise SystemExit("refusal: the independent check was made for another combination than the report's")
     if not (chk["equations"] == chk["found"] == chk["identical_under_unpinch"] == n > 0
             and chk["certificate_sum_is_unit_vector"] and chk["value"] is not None and Fraction(chk["value"]) == 3):
         raise SystemExit(f"refusal: the independent check did not reproduce the certificate "

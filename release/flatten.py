@@ -223,6 +223,14 @@ def cmd_same(paths):
     import pyarrow as pa
     import pyarrow.parquet as pq
     cols = ["Dial", "Numerator", "coeff_num", "coeff_den"]
+    want = pa.schema([("Dial", pa.string()), ("Numerator", pa.string()), ("coeff_num", pa.int32()),
+                      ("coeff_den", pa.int32())])
+    for x in paths:
+        got = pq.ParquetFile(x).schema_arrow
+        if not all(got.field(c).type == want.field(c).type for c in cols if c in got.names) or \
+                not set(cols) <= set(got.names):
+            print(f"REFUSED: {x} is not a file of the release format ({', '.join(cols)})")
+            return 2
 
     def tables(path):
         for batch in pq.ParquetFile(path).iter_batches(batch_size=1_000_000, columns=cols):

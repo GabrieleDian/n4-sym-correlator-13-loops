@@ -480,7 +480,9 @@ def main():
     args = [a for a in sys.argv[2:] if not a.startswith("--")]
     opt = dict(a[2:].split("=", 1) for a in sys.argv[2:] if a.startswith("--") and "=" in a)
     if cmd == "same":
-        print(json.dumps(same(args[0], args[1]), indent=1))
+        r = same(args[0], args[1])
+        print(json.dumps(r, indent=1))
+        sys.exit(0 if r.get("ok") else 1)
     elif cmd == "judge":
         sys.exit(judge(opt["dir"], opt.get("expected", EXPECTED), opt.get("out"), "--cpu-only" in sys.argv))
     else:

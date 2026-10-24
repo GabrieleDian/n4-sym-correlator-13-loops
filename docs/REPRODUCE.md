@@ -124,8 +124,11 @@ only), then the end-game of sections 1 and 3, then the comparison with the publi
 5. last, `scripts/emit_vs_published.py --expect-differ=1a4288ab6ca6491056e7cfa7bee30870:25/8`. It passes only if the
    one difference is the coefficient of row 6, 25/8 against the published 57/8.
 
-The job exits 0 only if every stage passes. The paper's figure, 94 minutes on one node, is GR-7's run of the same
-computation (`jobs/gr7_cpu.sh`, a record of that gate: it reads the export format of its build, which `plrun` no
+The job exits 0 only if every stage passes. It took 1 h 15 min on one node (two EPYC 9554, 77 GB), job 25405408:
+- 35,503,734 values equal and the one expected difference, with none missing and none extra;
+- FV's re-check PASS, NF-1 refused, NF-2 a mismatch.
+
+The paper's figure, 94 minutes on one node, is GR-7's run of the same computation (`jobs/gr7_cpu.sh`, a record of that gate: it reads the export format of its build, which `plrun` no
 longer writes).
 
 ## 3. The thirteen-loop correlator (paper §4)

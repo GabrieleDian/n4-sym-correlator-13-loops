@@ -24,6 +24,8 @@ from antiprism_system import (A_of, antiprism_cert, apexes_and_fans, coeff, cont
 from ap_check import checks  # noqa: E402
 from bootstrap_rules import symmetry  # noqa: E402
 
+al_pp = ai.pp                       # pipeline_prototype, whose functions ap_local.run replaces
+
 ENV = dict(os.environ, BOOTSTRAP_RULES_ENGINE="nauty", PYTHONHASHSEED="0", PYTHONPATH=str(ROOT / "src"))
 
 
@@ -34,13 +36,18 @@ def test_the_coefficients_sum_to_zero_over_the_equation(M):
 
 
 @pytest.fixture(autouse=True)
-def nauty():
-    old = symmetry.ENGINE
+def isolated():
+    """the nauty engine; and what ap_local.run replaces in the pipeline's module is put back for the other tests"""
+    engine, oracle, prev, g, w = symmetry.ENGINE, al_pp._oracle, al_pp._prev_coeff, dict(al_pp._G), dict(al.W)
     symmetry.set_engine("nauty")
     antiprism_cert.cache_clear()
     yield
-    symmetry.set_engine(old)
+    symmetry.set_engine(engine)
     antiprism_cert.cache_clear()
+    al_pp._oracle, al_pp._prev_coeff = oracle, prev
+    for d, old in ((al_pp._G, g), (al.W, w)):
+        d.clear()
+        d.update(old)
 
 
 @pytest.mark.parametrize("M", range(4, 11))
@@ -86,9 +93,7 @@ def test_a_changed_relation_is_not_the_papers():
 def test_a_rung_image_with_another_stabiliser_is_not_a_cusp_equation(monkeypatch):
     class Shim:
         fgraphs, coeffs = [], []
-    monkeypatch.setattr(ai.pp, "_prev_coeff", ai.g10._prev)
-    monkeypatch.setattr(ai.pp, "_oracle", ai.g10._oracle_sym)
-    monkeypatch.setitem(ai.W, "values", ai.Symbol())
+    ai.pp._prev_coeff, ai.pp._oracle, ai.W["values"] = ai.g10._prev, ai.g10._oracle_sym, ai.Symbol()
     ai.pp._G.clear()
     ai.pp._G.update(dlm1=Shim(), known=frozenset())
     pinch, done = ai.pinch_double_triangle, {True: 0, False: 0}

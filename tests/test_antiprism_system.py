@@ -123,15 +123,20 @@ def test_the_vector_refuses_a_row_marked_zero_that_has_a_value(tmp_path):
     nz[0], nz[1] = (11, 12, 65536 // 4, 5), (31, 32, 65536, 9)
     nz.tofile(tmp_path / "plrun" / "export" / "final" / "nz.bin")
 
-    def vector(kinds):
-        rows = [(11, 12, 5), (21, 22, 7), (31, 32, 9)]
+    def vector(kinds, rows=((11, 12, 5), (21, 22, 7), (31, 32, 9)), ds=ds):
         p = tmp_path / "run" / "ident.bin"
         p.write_bytes(b"".join(d + struct.pack("<QQBI", h1, h2, k, s) for d, k, (h1, h2, s) in zip(ds, kinds, rows)))
-        return al.FinalValues(str(tmp_path), {}), al.ident_sorted(str(p), 3, 1)
-    v, (ok, kinds) = vector((0, 2, 0))
-    assert ok and list(kinds[:3]) == [2, 0, 1] and [v.value(d).c for d in ds] == [F(1, 4), 0, 1]
-    v, (ok, kinds) = vector((0, 2, 2))
-    assert list(kinds[:3]) == [1, 0, 2]                                       # not the number of rows of nz.bin
+        v = al.FinalValues(str(tmp_path), {})
+        return v, al.ident_check(str(p), v, 2, step=2)
+    v, (ok, kinds, one) = vector((0, 2, 0))
+    assert ok and one and list(kinds[:3]) == [2, 0, 1] and [v.value(d).c for d in ds] == [F(1, 4), 0, 1]
+    assert not vector((0, 2, 0), ds=[ds[0], ds[2], ds[1]])[1][0]                # not in digest order
+    # each with as many nonzero rows as nz.bin: a zero row exchanged with a nonzero one, a wrong hash, one slot twice
+    assert vector((0, 0, 2))[1][1][0] == 2 and not vector((0, 0, 2))[1][2]
+    assert not vector((0, 2, 0), ((11, 12, 5), (21, 22, 7), (31, 99, 9)))[1][2]
+    assert not vector((0, 2, 0), ((11, 12, 5), (21, 22, 7), (11, 12, 5)))[1][2]
+    v, (ok, kinds, one) = vector((0, 2, 2))
+    assert list(kinds[:3]) == [1, 0, 2] and not one
     with pytest.raises(al.Refusal, match="marked zero"):
         v.value(ds[2])
 
@@ -153,7 +158,16 @@ def _mutants():
                 x = x[k]
             x[path[-1]] = v
         return f
-    return [put(0, ("A_M", "value"), "0"), put(0, ("solved",), False), put(0, ("members", "agree"), 41),
+    def both(k, v):
+        def f(a, b):
+            for m in ("members", "members_when_determined"):
+                if k is None:
+                    a[m]["items"] = v
+                else:
+                    a[m]["items"][0][k] = v
+        return f
+    return [both("value", "999"), both("determined", False), both("contradictions", 1), both(None, []),
+            put(0, ("A_M", "value"), "0"), put(0, ("solved",), False), put(0, ("members", "agree"), 41),
             put(0, ("round0_statuses",), {"inherit=closed form": 106, "zero!=closed form": 1, "zero": 344, "unknown": 42}),
             put(0, ("members_when_determined", "agree"), 41), put(0, ("rounds", 1, "cusp_equations"), 2707),
             put(1, ("five", 2, "value"), "1"), put(1, ("rung_rule", "non_planar"), 9385),

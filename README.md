@@ -74,8 +74,10 @@ Create them under these names (`conda env create -f … -n <name>`), or edit the
     PYTHONHASHSEED=0 BOOTSTRAP_RULES_ENGINE=nauty pytest tests/test_native_gate.py -m slow   # plrun end to end, and pltri's terms, at 8 loops
 
 Most tests read the published data (`data/f_graphs`, above). Without it they are skipped, and the reason is printed. The
-fishnet tests also need `scripts/fetch_external.sh`. From a fresh clone with `environment.yml` and the data, the fast suite gives 998 passed and 20 skipped: the
-skipped ones are the fishnet tests that read the authors' figures (`scripts/fetch_external.sh`).
+fishnet tests also need `scripts/fetch_external.sh`. Those of the packed input files need moreover the packed
+loops 7 and 8 (`docs/REPRODUCE.md`, step 0.2). From a fresh clone with `environment.yml`, the data and these two files, the
+fast suite gives 1002 passed and 20 skipped: the skipped ones are the fishnet tests that read the authors' figures
+(`scripts/fetch_external.sh`). Without the packed files 36 are skipped.
 
 ## Reproducing the paper
 

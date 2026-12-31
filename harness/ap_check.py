@@ -12,6 +12,14 @@ FIVE = ["-42", "5", "0", "0", "0"]
 RELATION = [["1", "2", "-48/5", "-1", "-1", "-3"]]
 
 
+def solved_members(m):
+    """the 42 members without a rung configuration: distinct, determined without contradiction, each equal to the formula"""
+    it = m["items"]
+    return ((m["unknown_at_round0"], m["agree"], m["disagree"], m["undetermined"]) == (42, 42, 0, 0)
+            and len({x["digest"] for x in it}) == len(it) == 42
+            and all(x["determined"] and x["contradictions"] == 0 and x["value"] == x["closed_form"] for x in it))
+
+
 def checks(a, b):
     """{what: bool} for the two outputs"""
     st, r1 = a["round0_statuses"], a["rounds"][1]
@@ -21,8 +29,8 @@ def checks(a, b):
         "A_9 = 132 in both": a["A_M"] == {"determined": True, "value": "132"} and b["A_9"] == "132",
         "determined in the first step": a["determined_round"] == 1,
         "106 members inherit, 345 vanish, 42 unknown": st == {"inherit=closed form": 106, "zero": 345, "unknown": 42},
-        "the 42 at the first step": (first["unknown_at_round0"], first["agree"]) == (42, 42),
-        "the 42 at the second step": (last["unknown_at_round0"], last["agree"]) == (42, 42),
+        "the 42 at the first step": solved_members(first),
+        "the 42 at the second step": solved_members(last),
         "the same 42 values": [(x["digest"], x["value"]) for x in first["items"]]
         == [(x["digest"], x["value"]) for x in last["items"]],
         "no contradiction": not a["contradictions"] and not a["contradictions_B"],

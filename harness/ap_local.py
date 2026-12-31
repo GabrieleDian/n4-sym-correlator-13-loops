@@ -9,8 +9,8 @@ section 8), with the functions of the local 14 -> 13 equations of section 5 (gr1
     python ap_local.py l13 --D=<run dir> --release=<release dir> --dtless=<dtless_final.json> [--rounds=3] [--procs=N]
                        [--max-keys=200000000] [--wall=72000] [--members=1] --out=<prefix>
         M = 9: the completed loop-13 vector (the run's final ident.bin + export/final/nz.bin + the three DT-less
-        values). ident.bin must be sorted and have as many nonzero rows as nz.bin, a value is read only if the two files agree on
-        the graph, and a sample is checked against the released f_graph_13.parquet. A graph that is not in the vector counts as
+        values). ident.bin must be sorted, its nonzero rows and the rows of nz.bin must correspond one to one with the same hash
+        pairs, and a sample is checked against the released f_graph_13.parquet. A graph that is not in the vector counts as
         zero; <prefix>.absent.txt lists every one that was looked up.
 
 Round 0 opens the anti-prism's one double-triangle key and checks the record against the closed form's member set
@@ -134,24 +134,45 @@ class FinalValues(g10.L13Values):
         return None if i is None else struct.unpack_from("<BI", self.ident, 37 * i + 32)
 
 
-def _w_sorted(arg):
-    """rows [a, b] of ident.bin: strictly increasing digests, and the number of rows of every kind in [a, a + step)"""
+def _w_ident(arg):
+    """rows [a, b) of ident.bin: strictly increasing digests, the next row's included; the number of rows of every kind;
+    and whether a row is nonzero (kind 0) exactly if its slot is in nz.bin, there with the same hash pair. The rows of
+    nz.bin that are met are marked in the shared array."""
     import numpy as np
-    path, a, b, step = arg
-    x = np.fromfile(path, dtype="u1", count=37 * (b - a), offset=37 * a).reshape(-1, 37)
+    path, a, b, n = arg
+    v, seen = W["ident_check"]
+    x = np.fromfile(path, dtype="u1", count=37 * (min(b + 1, n) - a), offset=37 * a).reshape(-1, 37)
     hi = np.ascontiguousarray(x[:, :8]).view(">u8")[:, 0].astype("u8")
     lo = np.ascontiguousarray(x[:, 8:16]).view(">u8")[:, 0].astype("u8")
-    return (bool(((hi[1:] > hi[:-1]) | ((hi[1:] == hi[:-1]) & (lo[1:] > lo[:-1]))).all()),
-            np.bincount(x[:step, 32], minlength=256))
+    up = bool(((hi[1:] > hi[:-1]) | ((hi[1:] == hi[:-1]) & (lo[1:] > lo[:-1]))).all())
+    x = x[:b - a]
+    kind, slot = x[:, 32], np.ascontiguousarray(x[:, 33:37]).view("<u4")[:, 0]
+    o = np.argsort(slot)
+    j = np.minimum(np.searchsorted(v.nzslot, slot[o]), len(v.nzslot) - 1)
+    there = v.nzslot[j] == slot[o]
+    same = bool((there == (kind[o] == 0)).all())
+    o, j = o[there], j[there]
+    h = np.ascontiguousarray(x[:, 16:32]).view("<u8")[o]
+    same = same and bool((v.nz["h1"][j] == h[:, 0]).all() and (v.nz["h2"][j] == h[:, 1]).all())
+    seen[j] = 1
+    return up, np.bincount(kind, minlength=256), same
 
 
-def ident_sorted(path, n, procs):
-    """the binary search, and with it every "absent", is right only if the whole file is in digest order; and the number of
-    rows of every kind (0 nonzero, 1 undetermined, 2 zero)"""
-    step = 1 << 23
-    with get_context("fork").Pool(min(procs, 32)) as pool:
-        got = pool.map(_w_sorted, [(path, a, min(a + step + 1, n), step) for a in range(0, n, step)], 1)
-    return all(x for x, _ in got), sum(k for _, k in got)
+def ident_check(path, v, procs, step=1 << 23):
+    """(sorted, rows of every kind (0 nonzero, 1 undetermined, 2 zero), one to one) for the whole of ident.bin. The binary
+    search, and with it every "absent", is right only if the file is in digest order; every value read is that of its
+    graph only if the nonzero rows and the rows of nz.bin correspond one to one."""
+    import numpy as np
+    seen = np.frombuffer(mmap.mmap(-1, max(1, len(v.nzslot))), dtype="u1")          # shared with the workers
+    W["ident_check"] = v, seen
+    try:
+        with get_context("fork").Pool(min(procs, 32)) as pool:
+            got = pool.map(_w_ident, [(path, a, min(a + step, v.ni), v.ni) for a in range(0, v.ni, step)], 1)
+    finally:
+        del W["ident_check"]
+    kinds = sum(k for _, k, _ in got)
+    one = all(s for _, _, s in got) and int(kinds[0]) == len(v.nzslot) and bool(seen[:len(v.nzslot)].all())
+    return all(u for u, _, _ in got), kinds, one
 
 
 # ------------------------------------------------------------------ the rounds
@@ -532,7 +553,7 @@ def cmd_l13(argv):
     bind["nz_bin_blake2b256"] = h.hexdigest() == ej["files"]["nz.bin"]["blake2b256"]
     bind["ident_rows"] = os.path.getsize(os.path.join(D, "run", "ident.bin")) == 37 * ej["n_registered"]
     vals = FinalValues(D, dtless)
-    bind["ident_sorted"], kinds = ident_sorted(os.path.join(D, "run", "ident.bin"), vals.ni, procs)
+    bind["ident_sorted"], kinds, bind["ident_nz_one_to_one"] = ident_check(os.path.join(D, "run", "ident.bin"), vals, procs)
     bind["ident_kinds"] = int(kinds[0]) == ej["n_nonzero"] and int(kinds[2]) == vals.ni - ej["n_nonzero"]
     sl = np.asarray(vals.nzslot)
     bind["nz_slots_sorted"] = bool((sl[1:] > sl[:-1]).all())
@@ -542,7 +563,8 @@ def cmd_l13(argv):
     log(f"bindings so far: {bind}")
     bind["release"] = release_check(o["release"], vals)
     passed = bind["export_kind"] == "final" and bind["n_unknown"] == 0 and bind["nz_bin_blake2b256"] \
-        and bind["ident_rows"] and bind["ident_sorted"] and bind["ident_kinds"] and bind["nz_slots_sorted"] \
+        and bind["ident_rows"] and bind["ident_sorted"] and bind["ident_kinds"] and bind["ident_nz_one_to_one"] \
+        and bind["nz_slots_sorted"] \
         and bind["nz_rows"] and bind["dtless_absent"] \
         and bind["release"]["agree"] == bind["release"]["rows"] > 0
     log(f"bindings: {bind} -> {'PASS' if passed else 'FAIL'}")

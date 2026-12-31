@@ -10,7 +10,7 @@
 # Phase S, the adapter, the triangle closure of the graphs without a double triangle and of the free pair, the late
 # resume, the exact certification, the certified run, the final closure, FV's re-check and its controls -- then the
 # comparison with the published values, which must differ in exactly one coefficient: 1a4288ab..., 25/8 against the
-# published 57/8 (paper section 7). Exit 0 iff every stage passed.
+# published 57/8 (paper, appendix E). Exit 0 iff every stage passed.
 #   sbatch --wait jobs/l12_endgame.sh                 (from a frozen worktree's root, with its data/ symlink)
 # Environment: N4_WORK, N4_CONDA_ENVS; L12_G3 (default $N4_WORK/g3/L12), L12_OUT (default $N4_WORK/eg/L12),
 # L12_BUILD (a plrun build directory; default: built here, on the node).

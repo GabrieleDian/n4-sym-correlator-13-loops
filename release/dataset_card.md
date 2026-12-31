@@ -44,7 +44,7 @@ The integrand of the four-point correlation function of stress-tensor multiplets
 theory at loop orders L = 1 … 13, as its **nonzero f-graphs** with their rational coefficients.
 - **Loops 1–12** reproduce the published results of J. L. Bourjaily, S. He, C. Shi and Y. Tang,
   [arXiv:2503.15593](https://arxiv.org/abs/2503.15593), with **one corrected coefficient at 12 loops** (below).
-- **Loop 13** is new: it is computed in the accompanying paper (arXiv:26xx.xxxxx, in preparation) from the 12-loop
+- **Loop 13** is new: it is computed in the accompanying paper (G. Dian, "The four-point correlator integrand of planar N=4 SYM at thirteen loops", to appear on arXiv) from the 12-loop
   data by the graphical bootstrap rules.
 
 ## Files
@@ -158,7 +158,7 @@ Loops 1–12, and the f-graph notation:
 > J. L. Bourjaily, S. He, C. Shi and Y. Tang, *The Four-Point Correlator of Planar sYM at Twelve Loops*,
 > [arXiv:2503.15593](https://arxiv.org/abs/2503.15593).
 
-Loop 13, and the 12-loop correction: the accompanying paper, arXiv:26xx.xxxxx (in preparation).
+Loop 13, and the 12-loop correction: the accompanying paper (G. Dian, "The four-point correlator integrand of planar N=4 SYM at thirteen loops", to appear on arXiv).
 
 ## License
 

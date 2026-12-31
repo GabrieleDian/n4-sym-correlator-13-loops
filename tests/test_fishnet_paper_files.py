@@ -14,12 +14,28 @@ ROOT = Path(__file__).resolve().parents[1]
 ANC = ROOT / "paper" / "anc" / "fishnet_certificate.json"
 
 
+@pytest.fixture(autouse=True)
+def nauty():
+    """the digests of the ancillary file are those of nauty, whatever engine the other tests use"""
+    sys.path.insert(0, str(ROOT / "src"))
+    from bootstrap_rules import symmetry
+    old = symmetry.ENGINE
+    symmetry.set_engine("nauty")
+    yield
+    symmetry.set_engine(old)
+
+
 def inputs():
     """(report, check, published) as fishnet_local_system.py, fishnet_certificate_check.py and
     fishnet_published_check.py write them, from the ancillary file."""
     sys.path.insert(0, str(ROOT / "scripts"))
+    from fishnet_marks import DESCRIPTION
     from fishnet_paper_files import rhs_digest
     anc = json.loads(ANC.read_text())
+    anc["description"] = anc["description"].removesuffix(DESCRIPTION)       # as fishnet_marks.py received it
+    for e in anc["equations"]:
+        for k in ("marked_double_triangles", "image_stabiliser_order", "image_graph"):
+            del e[k]
     dig = {nm: g["digest"] for nm, g in anc["graphs"].items()}
     comb, pub = [], {}
     for e in anc["equations"]:
@@ -57,6 +73,52 @@ def write(tmp_path, report, check, pub):
                        capture_output=True, text=True, timeout=300,
                        env=dict(os.environ, BOOTSTRAP_RULES_ENGINE="nauty", PYTHONHASHSEED="0"))
     return p, out
+
+
+def test_the_marked_double_triangles_give_the_images():
+    """each marked double triangle, pinched, gives its equation's image graph with its cusp, and a planar image is the
+    published graph"""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fishnet_marks as fm
+    from bootstrap_rules.pinch import PinchImage
+    cert = json.loads(ANC.read_text())
+    G = fm.load(cert)
+    for e in cert["equations"]:
+        g = e["image_graph"]
+        adj = {}
+        for sign, field in ((1, "denominator_edges"), (-1, "numerator_edges")):
+            for x in g[field]:
+                adj[tuple(x)] = adj.get(tuple(x), 0) + sign
+        plain = fm.graph_key(fm.FGraph(16, adj))[0]
+        ims = [fm.pinch_double_triangle(G[m][0], (frozenset(t["shared_edge"]), frozenset(t["opposite_vertices"])))
+               for m, t in e["marked_double_triangles"].items()]
+        assert set(e["marked_double_triangles"]) == set(e["members"]) and len({im.cert for im in ims}) == 1
+        assert {fm.graph_key(im.fg)[0] for im in ims} == {plain}
+        assert {im.aut for im in ims} == {e["image_stabiliser_order"]}
+        assert bool(ims[0].is_fgraph and ims[0].planar) == (e["image"] == "planar")
+        cusp = PinchImage(fm.FGraph(16, adj), g["cusp"]["vertex"], frozenset(g["cusp"]["ends"]))
+        assert (cusp.cert, cusp.aut) == (ims[0].cert, ims[0].aut)
+        for m, t in e["marked_double_triangles"].items():
+            rep = (tuple(t["shared_edge"]), tuple(t["opposite_vertices"]))
+            assert [o.sym for o, _ in G[m][2] if rep in {(tuple(sorted(s)), tuple(sorted(w))) for s, w in [o.rep]}] \
+                == [t["stabiliser_order"]]
+        if e["image"] == "planar":
+            p = e["image_published"]
+            assert plain == fm.graph_key(fm.fgraph_from_row(p["Dial"], p["Numerator"]))[0]
+
+
+@pytest.mark.slow
+def test_the_marks_are_rebuilt():
+    """fishnet_marks.py on the file without its marks gives the file back, stabilisers and cusps included"""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import fishnet_marks as fm
+    cert = json.loads(ANC.read_text())
+    bare = copy.deepcopy(cert)
+    bare["description"] = bare["description"].removesuffix(fm.DESCRIPTION)
+    for e in bare["equations"]:
+        for k in ("marked_double_triangles", "image_stabiliser_order", "image_graph"):
+            del e[k]
+    assert fm.mark(bare, min(4, os.cpu_count())) == cert
 
 
 def test_the_ancillary_file_is_rebuilt_from_its_inputs(tmp_path):

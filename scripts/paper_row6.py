@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""The triangle equation of the corrected twelve-loop f-graph (paper section 7 and table tab:row6 of appendix A).
+"""The triangle equation of the corrected twelve-loop f-graph (paper, appendix E and its table tab:row6).
 
     python scripts/paper_row6.py --pltri=L12_pub.json [--loop=12] [--row=6] [--numerator=0] [--data=data/f_graphs]
                                  [--nz-dir=data/packed_loops_nz] [--out=row6.json]

@@ -1,5 +1,5 @@
 {
- "description": "The fifteen 13 -> 12 cusp equations whose combination with the multipliers gives c(G) = 3 (appendix B). Vertices are 1..17; every f-graph has conformal weight 4 at every vertex (denominator minus numerator degree). Each equation: sum over its members of weight * c = rhs; all weights are 1. A non-planar image has rhs 0; a planar image's rhs is its published 12-loop coefficient (arXiv:2503.15593), given with its Dial and Numerator in the authors' labelling. digest: the canonical digest used by the code that generated the equations.",
+ "description": "The fifteen 13 -> 12 cusp equations whose combination with the multipliers gives c(G) = 3 (appendix B). Vertices are 1..17; every f-graph has conformal weight 4 at every vertex (denominator minus numerator degree). Each equation: sum over its members of weight * c = rhs; all weights are 1. A non-planar image has rhs 0; a planar image's rhs is its published 12-loop coefficient (arXiv:2503.15593), given with its Dial and Numerator in the authors' labelling. digest: the canonical digest used by the code that generated the equations. marked_double_triangles: for each member, the shared edge and the two opposite vertices of the double triangle whose pinch gives the image, and the order of its stabiliser; image_graph: the cusp-highlighted image (cusp vertex, cusp ends, denominator and numerator edges, a repeated edge being a power) on its own labels 1..16; image_stabiliser_order: the order of the stabiliser of the cusp.",
  "graphs": {
   "G": {
    "digest": "60e77fd945086325e50a9176e5070669",
@@ -2717,7 +2717,211 @@
     "G": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "Z": {
+     "shared_edge": [
+      1,
+      9
+     ],
+     "opposite_vertices": [
+      2,
+      11
+     ],
+     "stabiliser_order": 1
+    },
+    "B": {
+     "shared_edge": [
+      1,
+      17
+     ],
+     "opposite_vertices": [
+      2,
+      10
+     ],
+     "stabiliser_order": 1
+    },
+    "A": {
+     "shared_edge": [
+      1,
+      17
+     ],
+     "opposite_vertices": [
+      2,
+      10
+     ],
+     "stabiliser_order": 1
+    },
+    "G": {
+     "shared_edge": [
+      1,
+      9
+     ],
+     "opposite_vertices": [
+      2,
+      11
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      2,
+      10
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      14
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      5,
+      16
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      14
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      15
+     ],
+     [
+      10,
+      12
+     ],
+     [
+      11,
+      14
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      13
+     ],
+     [
+      13,
+      15
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ]
+    ]
+   }
   },
   {
    "equation": 2,
@@ -2728,7 +2932,208 @@
     "A": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X2": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "X1": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "A": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      2,
+      8
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 3,
@@ -2739,7 +3144,216 @@
     "B": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X4": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "X3": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "B": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      2,
+      9
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      2,
+      8
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 4,
@@ -2748,7 +3362,194 @@
     "X1": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X1": {
+     "shared_edge": [
+      1,
+      7
+     ],
+     "opposite_vertices": [
+      2,
+      14
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      2,
+      13
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 5,
@@ -2758,7 +3559,205 @@
     "X5": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X6": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      7,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "X5": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      7,
+      9
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      7,
+      8
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 6,
@@ -2767,7 +3766,194 @@
     "X5": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X5": {
+     "shared_edge": [
+      11,
+      14
+     ],
+     "opposite_vertices": [
+      2,
+      4
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 11,
+     "ends": [
+      2,
+      4
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      10,
+      12
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      12,
+      13
+     ],
+     [
+      12,
+      16
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      9,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 7,
@@ -2776,7 +3962,194 @@
     "Z": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "Z": {
+     "shared_edge": [
+      6,
+      9
+     ],
+     "opposite_vertices": [
+      5,
+      13
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 6,
+     "ends": [
+      5,
+      12
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      14
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      4,
+      14
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      5,
+      16
+     ],
+     [
+      6,
+      10
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      14
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      15
+     ],
+     [
+      10,
+      12
+     ],
+     [
+      11,
+      14
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      13
+     ],
+     [
+      13,
+      15
+     ],
+     [
+      15,
+      16
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      5
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      6
+     ],
+     [
+      6,
+      9
+     ]
+    ]
+   }
   },
   {
    "equation": 8,
@@ -2788,7 +4161,227 @@
     "X2": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X7": {
+     "shared_edge": [
+      2,
+      7
+     ],
+     "opposite_vertices": [
+      3,
+      8
+     ],
+     "stabiliser_order": 1
+    },
+    "X8": {
+     "shared_edge": [
+      2,
+      7
+     ],
+     "opposite_vertices": [
+      1,
+      3
+     ],
+     "stabiliser_order": 1
+    },
+    "X6": {
+     "shared_edge": [
+      2,
+      7
+     ],
+     "opposite_vertices": [
+      3,
+      8
+     ],
+     "stabiliser_order": 1
+    },
+    "X2": {
+     "shared_edge": [
+      2,
+      7
+     ],
+     "opposite_vertices": [
+      1,
+      3
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 2,
+     "ends": [
+      1,
+      3
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 9,
@@ -2802,6 +4395,193 @@
     "Dial": "bckihj,ajdpc,abpfk,bjlnp,gmloi,cpngk,ekfnm,aioj,aeoh,ahdb,acfg,doem,egnl,dmgf,elhi,bdfc",
     "Numerator": "abc,dg,f,e",
     "coefficient": "-1/2"
+   },
+   "marked_double_triangles": {
+    "X3": {
+     "shared_edge": [
+      1,
+      7
+     ],
+     "opposite_vertices": [
+      2,
+      14
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      2,
+      13
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      13
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      16
+     ]
+    ]
    }
   },
   {
@@ -2816,6 +4596,201 @@
     "Dial": "egmofn,dfomgh,flikn,bhpjl,akphg,aobcn,aehbm,bgepd,cljk,dpil,cien,cdji,agbo,afck,ambf,dhej",
     "Numerator": "abdf,bh,c,e,g",
     "coefficient": "-2"
+   },
+   "marked_double_triangles": {
+    "X7": {
+     "shared_edge": [
+      3,
+      11
+     ],
+     "opposite_vertices": [
+      2,
+      14
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 3,
+     "ends": [
+      2,
+      13
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      5
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      15
+     ],
+     [
+      4,
+      7
+     ],
+     [
+      4,
+      8
+     ],
+     [
+      4,
+      9
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      13
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      10,
+      11
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      3,
+      8
+     ],
+     [
+      9,
+      16
+     ]
+    ]
    }
   },
   {
@@ -2831,6 +4806,204 @@
     "Dial": "bckijh,ahopc,abpgk,fmgpo,fjnlm,dohem,cpdlk,afob,aknj,aine,acgi,engm,dfel,ejil,bhfd,bdgc",
     "Numerator": "abc,fg,e,d",
     "coefficient": "3/2"
+   },
+   "marked_double_triangles": {
+    "X9": {
+     "shared_edge": [
+      2,
+      17
+     ],
+     "opposite_vertices": [
+      1,
+      3
+     ],
+     "stabiliser_order": 1
+    },
+    "X4": {
+     "shared_edge": [
+      2,
+      7
+     ],
+     "opposite_vertices": [
+      1,
+      3
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 2,
+     "ends": [
+      1,
+      3
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      2,
+      16
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      9
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
    }
   },
   {
@@ -2841,7 +5014,213 @@
     "X10": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X9": {
+     "shared_edge": [
+      1,
+      7
+     ],
+     "opposite_vertices": [
+      2,
+      8
+     ],
+     "stabiliser_order": 1
+    },
+    "X10": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      7,
+      9
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      7,
+      8
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 13,
@@ -2850,7 +5229,202 @@
     "X10": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X10": {
+     "shared_edge": [
+      7,
+      8
+     ],
+     "opposite_vertices": [
+      1,
+      2
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 7,
+     "ends": [
+      1,
+      2
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      3,
+      16
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      3
+     ],
+     [
+      2,
+      5
+     ],
+     [
+      4,
+      16
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 14,
@@ -2860,7 +5434,213 @@
     "X11": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X8": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      7,
+      9
+     ],
+     "stabiliser_order": 1
+    },
+    "X11": {
+     "shared_edge": [
+      1,
+      8
+     ],
+     "opposite_vertices": [
+      7,
+      9
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 1,
+     "ends": [
+      7,
+      8
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      10
+     ],
+     [
+      2,
+      13
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      13
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      10
+     ],
+     [
+      4,
+      13
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      12
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      6,
+      11
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      8,
+      10
+     ],
+     [
+      8,
+      14
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      16
+     ],
+     [
+      10,
+      13
+     ],
+     [
+      10,
+      15
+     ],
+     [
+      11,
+      12
+     ],
+     [
+      11,
+      16
+     ],
+     [
+      12,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      7,
+      10
+     ],
+     [
+      8,
+      16
+     ]
+    ]
+   }
   },
   {
    "equation": 15,
@@ -2869,7 +5649,202 @@
     "X11": "1"
    },
    "image": "non-planar",
-   "rhs": "0"
+   "rhs": "0",
+   "marked_double_triangles": {
+    "X11": {
+     "shared_edge": [
+      11,
+      14
+     ],
+     "opposite_vertices": [
+      2,
+      4
+     ],
+     "stabiliser_order": 1
+    }
+   },
+   "image_stabiliser_order": 1,
+   "image_graph": {
+    "cusp": {
+     "vertex": 11,
+     "ends": [
+      2,
+      4
+     ]
+    },
+    "denominator_edges": [
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      8
+     ],
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      2,
+      3
+     ],
+     [
+      2,
+      4
+     ],
+     [
+      2,
+      7
+     ],
+     [
+      2,
+      8
+     ],
+     [
+      2,
+      11
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      3,
+      7
+     ],
+     [
+      3,
+      11
+     ],
+     [
+      4,
+      5
+     ],
+     [
+      4,
+      11
+     ],
+     [
+      4,
+      15
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      5,
+      13
+     ],
+     [
+      5,
+      14
+     ],
+     [
+      5,
+      15
+     ],
+     [
+      6,
+      7
+     ],
+     [
+      6,
+      12
+     ],
+     [
+      6,
+      13
+     ],
+     [
+      6,
+      16
+     ],
+     [
+      7,
+      8
+     ],
+     [
+      7,
+      16
+     ],
+     [
+      8,
+      9
+     ],
+     [
+      9,
+      10
+     ],
+     [
+      9,
+      11
+     ],
+     [
+      9,
+      14
+     ],
+     [
+      10,
+      12
+     ],
+     [
+      10,
+      16
+     ],
+     [
+      11,
+      15
+     ],
+     [
+      12,
+      13
+     ],
+     [
+      12,
+      16
+     ],
+     [
+      13,
+      14
+     ],
+     [
+      14,
+      15
+     ]
+    ],
+    "numerator_edges": [
+     [
+      1,
+      4
+     ],
+     [
+      2,
+      6
+     ],
+     [
+      5,
+      7
+     ],
+     [
+      7,
+      11
+     ],
+     [
+      9,
+      16
+     ]
+    ]
+   }
   }
  ],
  "check": {

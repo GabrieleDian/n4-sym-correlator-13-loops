@@ -99,7 +99,7 @@ the local 14 → 13 equations), written by `harness/gr12_export.py`:
   its nonzero count, not the denominator's full numerator count; the zero sector is not enumerated at L = 13. **A
   numerator absent from this file is not known to be zero.**
 - **The value convention:** the run's values. Loop 12's row 6 (`1a4288ab…`) entered the run as 25/8 (the triangle
-  rule's value, paper §7), not the published 57/8.
+  rule's value, paper, appendix E), not the published 57/8.
 - **Our labelling.** The vertex letters are the nauty canonical labelling of the solid denominator alone; each dial
   list starts at its smallest letter, and of the two mirror embeddings the lexicographically smaller dial string is
   kept. A numerator is the smallest image under the denominator's full automorphism group. Rows are sorted by dial,

@@ -34,13 +34,13 @@ resource requests, the checkpoints and the judges' arguments. Submit them from t
        python scripts/packed_input.py build <L>; python scripts/packed_input.py build-index <L>       # L = 6..11
        python scripts/packed_input.py filter-nonzero <L>                                              # L = 7..11
 
-3. **The released coefficients**, loops 1–13 (appendix A), for step 0.4 and sections 6 and 8 below:
+3. **The released coefficients**, loops 1–13 (appendix A), for step 0.4 and sections 6, 8 and 10 below:
 
        bash scripts/fetch_release.sh                              # -> data/release/f_graphs/, checked against SHA256SUMS
 
    `bash scripts/fetch_release.sh data/release 12` downloads loop 12 only (314 MB).
 4. **The twelve-loop input of the 13-loop run**: the nonzero loop-12 graphs of the published file, carrying the
-   released twelve-loop coefficients, which differ from the published ones only in the corrected 25/8 (paper §7):
+   released twelve-loop coefficients, which differ from the published ones only in the corrected 25/8 (paper, appendix E):
 
        python scripts/packed_input.py build-nonzero 12 --values=data/release/f_graphs/f_graph_12.parquet \
            --expect-differ=1a4288ab6ca6491056e7cfa7bee30870
@@ -107,7 +107,7 @@ takes 4 minutes on one node. L = 11 ran on five nodes, the coordinator on one an
       EG_L=<L> EG_G3=$S/g3/L<L> EG_OUT=$S/eg/L<L> EG_B=$B EG_INPUT=auto EG_STOP_CONTROLS=50 EG_VALUES=1 \
           bash jobs/gr8b_endgame.sh
 
-## 2. The twelve-loop correlator from eleven loops (paper §4 and §7)
+## 2. The twelve-loop correlator from eleven loops (paper §4 and appendix E)
 
 `jobs/l12_endgame.sh` runs `plrun` on `$S/g3/L12` (steps 0.4 and 0.5: the nonzero twelve-loop graphs, as an index
 only), then the end-game of sections 1 and 3, then the comparison with the published values:
@@ -253,7 +253,7 @@ Each item below runs at the point of section 3 that it names. The jobs take `$D`
 - **The light-like limit of the family directions:** computed in the companion repository, not here (see "Not
   reproduced here" at the end).
 
-## 5. The corrected twelve-loop coefficient (paper §7)
+## 5. The corrected twelve-loop coefficient (paper, appendix E)
 
 `pltri` evaluates every triangle equation of the twelve-loop data, 77,060,875 of them (`jobs/gr9_cpu.sh`, check
 G9-c). `$S/g3/L12` holds the corrected value 25/8 (step 0.4), and no equation is violated. With the published 57/8
@@ -266,14 +266,14 @@ restored, exactly one is, the equation of row 6. `--terms` lists its terms:
 
 - **Cost:** `pltri` 2.4 minutes on one node (128 threads, 28 GB); `paper_row6.py` 40 s.
 - **Output:** `paper_row6.py` finds each term's row and numerator in the published data and checks it against the
-  published row. It then prints table tab:row6 of appendix A: the 17 twelve-loop and 2 eleven-loop terms, the two
+  published row. It then prints table tab:row6 of appendix E: the 17 twelve-loop and 2 eleven-loop terms, the two
   weighted sums (c − 89/8 and −8), the value the equation fixes (25/8) and the residual with the published 57/8 (4).
 - **An independent route:** with `--pull` the terms are generated from the image itself, by inverting the two shrinks
   (`bootstrap_rules.unshrink`). That enumerates the whole fibre of the image in Python: hours on one core at twelve
   loops.
 - **As a test:** `tests/test_native_gate.py` checks the two routes against each other at eight loops.
 
-## 6. The fishnets (paper §8, appendix B)
+## 6. The fishnets (paper §7, appendix B)
 
 `F13` is the 13-loop file: the released one (step 0.3), or the authors' three columns as written by step 7's
 `gr12_export.py export`. Both give the same output, but `fishnet_local_system.py` takes 40 minutes on the released
@@ -294,12 +294,18 @@ file and 4 on the authors' columns (one dial per row). `F` collects the outputs.
     python scripts/fishnet_published_check.py --out=$F/published_values_check.json \
         --digests=39a1b1e1bde70b4376d8a10f5c0b91f4,5e54a0b3e2c0ec2180ba2ceddf7dab6a,6437892c96a433c96306d2fbb62bb955
     python scripts/fishnet_paper_files.py ancillary --report=$F/local_system_GAB.json --check=$F/certificate_check.json \
-        --published=$F/published_values_check.json --out=$F/fishnet_certificate.json   # = paper/anc/fishnet_certificate.json
+        --published=$F/published_values_check.json --out=$F/fishnet_equations.json
+    python scripts/fishnet_marks.py $F/fishnet_equations.json $F/fishnet_certificate.json   # = paper/anc/fishnet_certificate.json
     python scripts/fishnet_figures.py --evidence=$F --out=$F/figures   # = paper/figures/fig_exception.tex, fig_equation.tex
     pytest tests/test_fishnet_threading.py
 
 The three digests are the planar images of the certificate, whose right-hand sides are published twelve-loop values;
 `fishnet_published_check.py` reads them from the authors' file by their own Dial and numerator.
+`fishnet_marks.py` adds the double triangle to be pinched in every member, the images and the orders of the symmetry
+groups, after generating each fibre once more from its image (12 s on one node; `pytest -m slow
+tests/test_fishnet_paper_files.py` repeats it). The paper's figure of the exception is `paper/figures/fig_exception_src.tex`,
+the output of `fishnet_figures.py` with the labels o_0, …, o_5 and in the style of the paper; compile it with `pdflatex` and
+crop the page.
 
 ## 7. The 13-loop file and the released dataset (appendix A)
 
@@ -362,13 +368,43 @@ directly. It writes its report to `$N4_WORK` and exits nonzero on any mismatch o
   closed form.
 - **As a test:** `tests/test_appendix_d_probes.py` runs both scripts on the six-loop images (1,108 cusps).
 
+## 10. The anti-prism at eighteen points (paper §8)
+
+    sbatch --wait jobs/ap_local.sh      # AP_RELEASE=<the released dataset>, default data/release
+
+The job runs after the 13-loop run and takes its lock. It reads the packed loops 7 to 11 (step 0.2), the nonzero
+loop 12 (step 0.4), the completed 13-loop vector and the released 13-loop file. Its parts are:
+- **The controls** at 12, 14 and 16 points: `python $H/ap_local.py control <M> --mutate=auto --members=1 --out=<prefix>`
+  for M = 6, 7, 8. The first step gives A_6 = −5, A_7 = 14 and A_8 = −42 and the other members of the anti-prism's equation from the
+  published coefficients one loop below, all equal to the published ones, and changing one input coefficient
+  makes the system inconsistent.
+- **Eighteen points:** `python $H/ap_local.py l13 --D=$D --release=data/release --dtless=reference/gr11/l13/dtless_final.json
+  --members=1 --out=<prefix>`. It exits 0 only if A_9 and the 42 members without a configuration of the rung rule are
+  determined and no equation is violated. The first step determines all of them, and the second repeats it with more
+  equations. A 13-loop graph that is not in the vector counts as zero, and all those looked
+  up are listed in `<prefix>.absent.txt`.
+- **What A_9 rests on:** `python $H/ap_inputs.py --D=$D --dtless=reference/gr11/l13/dtless_final.json --out=<file>`. Every
+  use of the rung rule in the first step is checked to be a cusp equation with a single member of weight one. With all
+  the 13-loop coefficients of the first step unknown, the equations leave one relation between A_9 and five of them. The elimination
+  is over the rationals.
+- **The numbers of the paper:** `python $H/ap_check.py <prefix>.json <file>` compares both outputs with A_9 = 132, the closed
+  formula for all 494 members, and the counts of section 8 and appendix D.
+
+`reference/ap18/` holds the results of the paper's run. The closed form of the members (`scripts/antiprism_system.py`) is
+only compared with the results. The figures of the section are drawn from the member graphs:
+
+    python scripts/antiprism_figures.py catalan.tex      # = paper/figures/catalan.tex
+
+- **As a test:** `tests/test_antiprism_system.py` checks the closed form's equation, the factorisation of every coefficient
+  up to 20 points, the generated fibre up to 22 points, the figures, and the control at 12 points.
+
 ## Not reproduced here
 
 These parts of the paper are computed elsewhere, or follow from the computations above without code of their own:
-- **The light-like limits** of §§4, 5, 7 and 8 (the finite-field evaluations at 16 and 17 points, the Hamiltonian
+- **The light-like limits** of §§5–7 and appendix E (the finite-field evaluations at 16 and 17 points, the Hamiltonian
   cycles of the nonzero f-graphs, and the light-like limit of the family directions). They are the companion paper's
   computations and code (`Dian:companion`).
-- **The exhaustive `plantri` enumeration** of §4 (every planar 3-connected graph with minimum degree at least four on
+- **The exhaustive `plantri` enumeration** of §6 (every planar 3-connected graph with minimum degree at least four on
   n ≤ 18 vertices is Hamiltonian). It was carried out for the companion paper.
 - **The vanishing of f-graphs of connectivity < 3, derived from the cusp rule up to n = 14 points** (§4). This is
   section 1's re-derivation: at L ≤ 10, `run_rederivation.py`'s cusp-only mode determines every coefficient but those

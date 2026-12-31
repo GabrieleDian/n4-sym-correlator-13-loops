@@ -17,7 +17,7 @@
     },
     "total_records": 2,
     "total_graphs": 14,
-    "wall_s": 0.1,
+    "wall_s": 0.0,
     "parent_maxrss_gib": 0.04,
     "worker_maxrss_gib": 0.0,
     "statuses": {
@@ -78,7 +78,7 @@
     },
     "total_records": 88,
     "total_graphs": 76,
-    "wall_s": 4.3,
+    "wall_s": 7.6,
     "parent_maxrss_gib": 0.05,
     "worker_maxrss_gib": 0.05,
     "frontier": 9,
@@ -137,7 +137,7 @@
     },
     "total_records": 579,
     "total_graphs": 288,
-    "wall_s": 0.5,
+    "wall_s": 0.8,
     "parent_maxrss_gib": 0.05,
     "worker_maxrss_gib": 0.05,
     "frontier": 36,
@@ -401,5 +401,5 @@
   "mutated_lookups": 3
  },
  "mutant_caught": true,
- "wall_s": 8.7
+ "wall_s": 13.1
 }

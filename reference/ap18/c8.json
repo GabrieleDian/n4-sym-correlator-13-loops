@@ -18,7 +18,7 @@
     "total_records": 2,
     "total_graphs": 142,
     "wall_s": 0.1,
-    "parent_maxrss_gib": 1.99,
+    "parent_maxrss_gib": 1.98,
     "worker_maxrss_gib": 0.0,
     "statuses": {
      "zero": 86,
@@ -78,8 +78,8 @@
     },
     "total_records": 871,
     "total_graphs": 3483,
-    "wall_s": 2.4,
-    "parent_maxrss_gib": 1.99,
+    "wall_s": 10.2,
+    "parent_maxrss_gib": 1.98,
     "worker_maxrss_gib": 1.38,
     "frontier": 56,
     "cusp_equations": 870,
@@ -137,8 +137,8 @@
     },
     "total_records": 20927,
     "total_graphs": 32309,
-    "wall_s": 6.3,
-    "parent_maxrss_gib": 1.99,
+    "wall_s": 14.3,
+    "parent_maxrss_gib": 1.98,
     "worker_maxrss_gib": 1.38,
     "frontier": 974,
     "cusp_equations": 20926,
@@ -321,60 +321,57 @@
     "records": [
      0,
      1,
-     5,
-     19,
-     92,
+     18,
+     56,
      129,
-     178,
-     192,
-     369,
-     380,
-     384,
-     457,
+     140,
+     230,
+     242,
+     448,
+     521,
+     525,
      551,
      575,
      580,
-     642,
-     841,
-     845,
-     1130,
-     1604,
-     3535,
-     5149,
-     5381,
-     7034,
-     7115,
-     7464,
-     7468,
-     8110,
-     8378,
-     8548,
-     9850,
-     10185,
-     10885,
-     11198,
-     11415,
-     11517,
-     13016,
-     13256,
-     13976,
-     14014,
-     14888,
-     16108,
-     16135,
-     16791,
-     16885,
-     17308,
-     18607,
-     19450,
-     19566,
-     20032,
-     20087,
-     20370,
-     20866,
-     20880
+     713,
+     756,
+     768,
+     1165,
+     1336,
+     2715,
+     3549,
+     4559,
+     7243,
+     7354,
+     8552,
+     8556,
+     9658,
+     9786,
+     10586,
+     10906,
+     11006,
+     11118,
+     11589,
+     12787,
+     13232,
+     13313,
+     13848,
+     14376,
+     14488,
+     14536,
+     14654,
+     14836,
+     15980,
+     16007,
+     16501,
+     18287,
+     19118,
+     19840,
+     19895,
+     20674,
+     20922
     ],
-    "n_records": 54,
+    "n_records": 51,
     "oracle_relations": 0
    }
   ],
@@ -514,24 +511,25 @@
     "total_records": 2,
     "total_graphs": 142,
     "wall_s": 0.2,
-    "parent_maxrss_gib": 4.71,
+    "parent_maxrss_gib": 4.7,
     "worker_maxrss_gib": 1.38,
     "statuses": {
      "zero": 86,
-     "inherit=closed form": 42,
-     "unknown": 13
+     "inherit=closed form": 40,
+     "unknown": 13,
+     "inherit!=closed form": 2
     },
     "solve": {
      "mode": "A",
      "rows": 2,
-     "oracle_relations": 0,
+     "oracle_relations": 1,
      "substituted": 1,
      "provenance": true,
      "eliminated_pivots": 1,
      "residual_unknowns_rows": 1,
      "param_equations": 0,
      "identities": 1,
-     "contradictions": 0,
+     "contradictions": 1,
      "param_rank": 0,
      "s_S": {
       "determined": false
@@ -552,65 +550,6 @@
      "residual_unknowns_rows": 1,
      "param_equations": 0,
      "identities": 1,
-     "contradictions": 0,
-     "param_rank": 0,
-     "s_S": {
-      "determined": false
-     },
-     "s_L": {
-      "determined": false
-     },
-     "param_equations_from_records_only": 0,
-     "param_equations_using_oracle": 0
-    }
-   },
-   {
-    "round": 1,
-    "records": 869,
-    "registered": {
-     "valued": 903,
-     "unknown": 71,
-     "dropped": 2367
-    },
-    "total_records": 871,
-    "total_graphs": 3483,
-    "wall_s": 2.6,
-    "parent_maxrss_gib": 4.71,
-    "worker_maxrss_gib": 1.47,
-    "frontier": 56,
-    "cusp_equations": 870,
-    "solve": {
-     "mode": "A",
-     "rows": 871,
-     "oracle_relations": 0,
-     "substituted": 48,
-     "provenance": true,
-     "eliminated_pivots": 19,
-     "residual_unknowns_rows": 19,
-     "param_equations": 1,
-     "identities": 847,
-     "contradictions": 4,
-     "param_rank": 1,
-     "s_S": {
-      "determined": true,
-      "value": "-42"
-     },
-     "s_L": {
-      "determined": false
-     },
-     "param_equations_from_records_only": 1,
-     "param_equations_using_oracle": 0
-    },
-    "solve_B": {
-     "mode": "B",
-     "rows": 871,
-     "oracle_relations": 0,
-     "substituted": 145,
-     "provenance": true,
-     "eliminated_pivots": 404,
-     "residual_unknowns_rows": 404,
-     "param_equations": 0,
-     "identities": 467,
      "contradictions": 0,
      "param_rank": 0,
      "s_S": {
@@ -637,13 +576,13 @@
   },
   "round0_statuses": {
    "zero": 86,
-   "inherit=closed form": 42,
-   "unknown": 13
+   "inherit=closed form": 40,
+   "unknown": 13,
+   "inherit!=closed form": 2
   },
-  "round0_valued_vs_closed_form": true,
+  "round0_valued_vs_closed_form": false,
   "A_M": {
-   "determined": true,
-   "value": "-42"
+   "determined": false
   },
   "A_M_B": {
    "determined": false
@@ -652,80 +591,31 @@
    {
     "residual": "-1",
     "records": [
-     283
-    ]
-   },
-   {
-    "residual": "-1",
-    "records": [
-     483
-    ]
-   },
-   {
-    "residual": "1",
-    "records": [
-     420,
-     424,
-     567,
-     611,
-     649,
-     782,
-     869
-    ]
-   },
-   {
-    "residual": "-1",
-    "records": [
-     640
+     -1
     ]
    }
   ],
   "contradictions_B": [],
-  "param_equations": [
-   {
-    "c0": "42",
-    "cS": "1",
-    "cL": "0",
-    "records": [
-     0,
-     1,
-     103,
-     322,
-     342,
-     346,
-     351,
-     420,
-     424,
-     462,
-     548,
-     649,
-     701,
-     754,
-     869
-    ],
-    "n_records": 15,
-    "oracle_relations": 0
-   }
-  ],
+  "param_equations": [],
   "determined_round": null,
   "closed_form": "-42",
-  "cusp_equations": 870,
-  "graphs": 3483,
+  "cusp_equations": 1,
+  "graphs": 142,
   "kpath": {
-   "embed": 209,
+   "embed": 0,
    "walk": 0,
-   "chord": 432,
-   "fcchord": 229,
+   "chord": 1,
+   "fcchord": 0,
    "rulec": 0
   },
   "lookups": {
-   "dataset": 12685,
+   "dataset": 220,
    "mutated": 6
   },
   "verdict": "contradiction",
-  "target": "00130718c657f76e8b5e8a3468dfd064",
+  "target": "01647ed026fb9943dfe64d42a4245152",
   "mutated_lookups": 6
  },
  "mutant_caught": true,
- "wall_s": 48.1
+ "wall_s": 58.7
 }

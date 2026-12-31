@@ -6,6 +6,7 @@
   "nz_bin_blake2b256": true,
   "ident_rows": true,
   "ident_sorted": true,
+  "ident_nz_one_to_one": true,
   "ident_kinds": true,
   "nz_slots_sorted": true,
   "nz_rows": true,
@@ -32,9 +33,9 @@
    },
    "total_records": 2,
    "total_graphs": 494,
-   "wall_s": 1.8,
-   "parent_maxrss_gib": 19.13,
-   "worker_maxrss_gib": 18.71,
+   "wall_s": 1.0,
+   "parent_maxrss_gib": 19.1,
+   "worker_maxrss_gib": 19.61,
    "statuses": {
     "zero": 345,
     "inherit=closed form": 106,
@@ -93,9 +94,9 @@
    },
    "total_records": 2707,
    "total_graphs": 21243,
-   "wall_s": 24.8,
-   "parent_maxrss_gib": 19.13,
-   "worker_maxrss_gib": 19.21,
+   "wall_s": 65.6,
+   "parent_maxrss_gib": 19.1,
+   "worker_maxrss_gib": 19.61,
    "frontier": 149,
    "cusp_equations": 2706,
    "solve": {
@@ -152,9 +153,9 @@
    },
    "total_records": 105180,
    "total_graphs": 280392,
-   "wall_s": 149.3,
-   "parent_maxrss_gib": 19.37,
-   "worker_maxrss_gib": 19.85,
+   "wall_s": 197.8,
+   "parent_maxrss_gib": 19.1,
+   "worker_maxrss_gib": 19.61,
    "frontier": 4515,
    "cusp_equations": 105179,
    "solve": {
@@ -862,7 +863,7 @@
    }
   ]
  },
- "wall_s": 573.1,
+ "wall_s": 647.4,
  "absent": {
   "distinct": 183701,
   "sha256": "4a0d2d728064e8bb78694bcd0339e76df6c974d76a4b54a276c7f53a8a1f3cfe"

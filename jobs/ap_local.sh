@@ -4,6 +4,7 @@
 #              mutant each; the eighteen-point run starts only if all pass
 #   l14        eighteen points on the completed 13-loop vector, read-only under the chain lock
 #   inputs     the first step with every 13-loop coefficient unknown: the rung rule's uses, and the five inputs of A_9
+#   check      the results against the numbers of the paper
 # Submit from the root of a checkout that does not change while the job runs (the data/ symlink).
 #SBATCH --partition=maxcpu
 #SBATCH --nodes=1
@@ -53,6 +54,7 @@ grep -E "bindings:|A_9|members:|efusal" $O/l14.log | cut -c1-600
 $PYN $H/ap_inputs.py --D=$D --dtless=$DTL --procs=$PROCS --out=$O/inputs.json > $O/inputs.log 2>&1
 rc=$?; st inputs $rc; [ $rc -eq 0 ] || fail=1
 cat $O/inputs.log
+$PYN $H/ap_check.py $O/l14.json $O/inputs.json | tee $O/check.log; rc=${PIPESTATUS[0]}; st check $rc; [ $rc -eq 0 ] || fail=1
 
 { listing $D/plrun; listing $D/run; } > $O/listing_after.txt
 cmp -s $O/listing_before.txt $O/listing_after.txt || { echo "## WARNING: the run directory's listing changed"; fail=1; }

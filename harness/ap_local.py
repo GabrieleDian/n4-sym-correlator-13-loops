@@ -9,19 +9,20 @@ section 8), with the functions of the local 14 -> 13 equations of section 5 (gr1
     python ap_local.py l13 --D=<run dir> --release=<release dir> --dtless=<dtless_final.json> [--rounds=3] [--procs=N]
                        [--max-keys=200000000] [--wall=72000] [--members=1] --out=<prefix>
         M = 9: the completed loop-13 vector (the run's final ident.bin + export/final/nz.bin + the three DT-less
-        values). ident.bin must be sorted, every nonzero value is read only if the hash pairs of its two rows agree,
-        and a sample is checked against the released f_graph_13.parquet. A graph that is not in the vector counts as
+        values). ident.bin must be sorted and have as many nonzero rows as nz.bin, a value is read only if the two files agree on
+        the graph, and a sample is checked against the released f_graph_13.parquet. A graph that is not in the vector counts as
         zero; <prefix>.absent.txt lists every one that was looked up.
 
 Round 0 opens the anti-prism's one double-triangle key and checks the record against the closed form's member set
 (antiprism_system.py). One synthetic row, c(anti-prism) = s, makes A_M the parameter s. Two solves run side by side:
 (A) every graph is first tested with the rung rule, as in the 13-loop run; (B) the opened cusp records alone. Round
 r >= 1 opens every unopened key of the graphs registered in round r - 1 and not found to vanish. The run stops one
-round after A_M is determined. --members=1 then solves for each other member of round 0 that the rung rule left
-unknown; in `control`, every member is also compared with its published coefficient.
+round after A_M is determined. --members=1 also solves for each other member of round 0 that the rung rule left unknown, at the
+round that determines A_M and at the last one; in `control`, every member is also compared with its published coefficient.
 
 Exit status 0 requires A_M determined, the round after it completed, and no contradiction in either solve; with
---members=1, also every member determined without a contradiction. The closed form is only compared, never used.
+--members=1, also every member determined without a contradiction. The closed form is only compared, never used: that
+the results are the paper's is checked by ap_check.py.
 """
 import hashlib
 import json
@@ -101,13 +102,16 @@ class FinalValues(g10.L13Values):
             STATS[d] += 1                                 # a bytes key: the ledger of absent graphs, split off by run()
             return Aff(0)
         h1, h2, k, slot = struct.unpack_from("<QQBI", self.ident, 37 * i + 16)
+        j = int(self.np.searchsorted(self.nzslot, self.np.uint32(slot)))
+        there = j < len(self.nzslot) and int(self.nzslot[j]) == slot
         if k == 2:
+            if there:
+                raise Refusal(f"{d.hex()}: marked zero, but slot {slot} is in nz.bin")
             STATS["zero"] += 1
             return Aff(0)
         if k != 0:
             raise Refusal(f"{d.hex()}: ident kind {k}")
-        j = int(self.np.searchsorted(self.nzslot, self.np.uint32(slot)))
-        if j >= len(self.nzslot) or int(self.nzslot[j]) != slot:
+        if not there:
             raise Refusal(f"{d.hex()}: kind 0 at slot {slot}, not in nz.bin")
         if (int(self.nz["h1"][j]), int(self.nz["h2"][j])) != (h1, h2):
             raise Refusal(f"{d.hex()}: slot {slot} carries another graph's hash pair in nz.bin")
@@ -131,20 +135,23 @@ class FinalValues(g10.L13Values):
 
 
 def _w_sorted(arg):
-    """rows [a, b] of ident.bin: strictly increasing digests"""
+    """rows [a, b] of ident.bin: strictly increasing digests, and the number of rows of every kind in [a, a + step)"""
     import numpy as np
-    path, a, b = arg
+    path, a, b, step = arg
     x = np.fromfile(path, dtype="u1", count=37 * (b - a), offset=37 * a).reshape(-1, 37)
     hi = np.ascontiguousarray(x[:, :8]).view(">u8")[:, 0].astype("u8")
     lo = np.ascontiguousarray(x[:, 8:16]).view(">u8")[:, 0].astype("u8")
-    return bool(((hi[1:] > hi[:-1]) | ((hi[1:] == hi[:-1]) & (lo[1:] > lo[:-1]))).all())
+    return (bool(((hi[1:] > hi[:-1]) | ((hi[1:] == hi[:-1]) & (lo[1:] > lo[:-1]))).all()),
+            np.bincount(x[:step, 32], minlength=256))
 
 
 def ident_sorted(path, n, procs):
-    """the binary search, and with it every "absent", is right only if the whole file is in digest order"""
+    """the binary search, and with it every "absent", is right only if the whole file is in digest order; and the number of
+    rows of every kind (0 nonzero, 1 undetermined, 2 zero)"""
     step = 1 << 23
     with get_context("fork").Pool(min(procs, 32)) as pool:
-        return all(pool.imap_unordered(_w_sorted, [(path, a, min(a + step + 1, n)) for a in range(0, n, step)]))
+        got = pool.map(_w_sorted, [(path, a, min(a + step + 1, n), step) for a in range(0, n, step)], 1)
+    return all(x for x, _ in got), sum(k for _, k in got)
 
 
 # ------------------------------------------------------------------ the rounds
@@ -173,7 +180,7 @@ def ls_check(M, S, d_ap):
     return out, pred
 
 
-def run(M, values, rounds, procs, max_keys, wall, label, track, partial):
+def run(M, values, rounds, procs, max_keys, wall, label, track, partial, members=False):
     import pipeline_prototype as pp
     from bootstrap_rules.canonical import cert_digest
     from bootstrap_rules.symmetry import graph_key
@@ -218,12 +225,13 @@ def run(M, values, rounds, procs, max_keys, wall, label, track, partial):
     for d, e in S.reg.items():
         if d == d_ap:
             continue
-        tag = {"Z": "zero", "U": "unknown"}.get(e[0])
+        tag = {"Z": "zero" if pred[d] == 0 else "zero!=closed form", "U": "unknown"}.get(e[0])
         if e[0] == "I":
             tag = "inherit=closed form" if e[1] == Aff(pred[d]) else "inherit!=closed form"
         stat0[tag] = stat0.get(tag, 0) + 1
     out["round0_statuses"] = stat0
-    out["round0_inherit_vs_closed_form"] = stat0.get("inherit!=closed form", 0) == 0
+    out["round0_valued_vs_closed_form"] = not {"inherit!=closed form", "zero!=closed form"} & set(stat0)
+    out["_d_ap"], out["_pred"] = d_ap, pred
     out["rounds"].append(g10.round_summary(S, 0, time.time() - tr, {"statuses": stat0}))
     res = g10.solve(S, "A", track)
     resB = g10.solve(S, "B", track)
@@ -267,7 +275,7 @@ def run(M, values, rounds, procs, max_keys, wall, label, track, partial):
                 S.lookups.update(stt)
                 S.add_record(rec, g10.parse_val(rec[3]), imd, r)
         del tasks
-        out["rounds"].append(g10.round_summary(S, r, time.time() - tr, {"frontier": len(frontier)}))
+        out["rounds"].append(g10.round_summary(S, r, time.time() - tr, {"frontier": len(frontier), "cusp_equations": len(S.opened)}))
         res = g10.solve(S, "A", track)
         resB = g10.solve(S, "B", track)
         out["rounds"][-1]["solve"] = res["summary"]
@@ -279,6 +287,8 @@ def run(M, values, rounds, procs, max_keys, wall, label, track, partial):
             break
         if det is None and (res["s_S"]["determined"] or resB["s_S"]["determined"]):
             det = r
+            if members:
+                out["members_when_determined"] = member_values(S, out, track)
     if out["stop"] is None:
         out["stop"] = "determined" if det is not None else f"rounds ({rounds})"
     out["A_M"] = res["s_S"]
@@ -288,7 +298,7 @@ def run(M, values, rounds, procs, max_keys, wall, label, track, partial):
     out["param_equations"] = res["param_equations"][:200]
     out["determined_round"] = det
     out["closed_form"] = str(pred[d_ap])
-    out["_d_ap"], out["_pred"] = d_ap, pred
+    out["cusp_equations"], out["graphs"] = len(S.opened), len(S.reg)
     out["kpath"] = dict(S.kpath)
     out["lookups"] = {k: v for k, v in S.lookups.items() if isinstance(k, str)}
     out["_absent"] = sorted(k for k in S.lookups if isinstance(k, bytes))
@@ -431,7 +441,7 @@ def cmd_control(argv):
     procs, rounds = int(o.get("procs", os.cpu_count() or 1)), int(o.get("rounds", 3))
     res_all = {"M": M, "L": L, "published": str(PUBLISHED[M])}
     out, S, res = run(M, PackedValues(L - 1), rounds, procs, 2 * 10 ** 8, 10 ** 9, f"control M = {M}", True,
-                      o["out"] + ".partial.json")
+                      o["out"] + ".partial.json", o.get("members") == "1")
     out["verdict"] = verdict(out, PUBLISHED[M])
     if o.get("members") == "1":
         out["members"] = member_values(S, out, True)
@@ -522,7 +532,8 @@ def cmd_l13(argv):
     bind["nz_bin_blake2b256"] = h.hexdigest() == ej["files"]["nz.bin"]["blake2b256"]
     bind["ident_rows"] = os.path.getsize(os.path.join(D, "run", "ident.bin")) == 37 * ej["n_registered"]
     vals = FinalValues(D, dtless)
-    bind["ident_sorted"] = ident_sorted(os.path.join(D, "run", "ident.bin"), vals.ni, procs)
+    bind["ident_sorted"], kinds = ident_sorted(os.path.join(D, "run", "ident.bin"), vals.ni, procs)
+    bind["ident_kinds"] = int(kinds[0]) == ej["n_nonzero"] and int(kinds[2]) == vals.ni - ej["n_nonzero"]
     sl = np.asarray(vals.nzslot)
     bind["nz_slots_sorted"] = bool((sl[1:] > sl[:-1]).all())
     bind["nz_rows"] = len(sl) == ej["n_nonzero"]
@@ -531,7 +542,8 @@ def cmd_l13(argv):
     log(f"bindings so far: {bind}")
     bind["release"] = release_check(o["release"], vals)
     passed = bind["export_kind"] == "final" and bind["n_unknown"] == 0 and bind["nz_bin_blake2b256"] \
-        and bind["ident_rows"] and bind["ident_sorted"] and bind["nz_slots_sorted"] and bind["nz_rows"] and bind["dtless_absent"] \
+        and bind["ident_rows"] and bind["ident_sorted"] and bind["ident_kinds"] and bind["nz_slots_sorted"] \
+        and bind["nz_rows"] and bind["dtless_absent"] \
         and bind["release"]["agree"] == bind["release"]["rows"] > 0
     log(f"bindings: {bind} -> {'PASS' if passed else 'FAIL'}")
     out = {"programme": "A_9 from the local 14 -> 13 cusp equations (paper, section 8)", "bind": bind,
@@ -540,7 +552,8 @@ def cmd_l13(argv):
         json.dump(out, open(o["out"] + ".json", "w"), indent=1, default=str)
         raise Refusal("the bindings failed")
     STATS.clear()
-    res, S, _ = run(M, vals, rounds, procs, max_keys, wall, "L14 anti-prism", False, o["out"] + ".partial.json")
+    res, S, _ = run(M, vals, rounds, procs, max_keys, wall, "L14 anti-prism", False, o["out"] + ".partial.json",
+                    o.get("members") == "1")
     if o.get("members") == "1":
         res["members"] = member_values(S, res, False)
     out.update(res)

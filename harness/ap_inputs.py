@@ -7,14 +7,15 @@ coefficient left as an unknown.
    symbol in place of every thirteen-loop coefficient. The computed coefficients choose which members are opened, as in
    the run, and are otherwise not used before point 4.
 2. The rung rule on every graph found, as equalities c(graph) = x(image), or 0 for a non-planar image. Each distinct
-   (graph, image) is checked to be a cusp equation: the fibre of the corresponding double triangle is opened and must
-   have the graph as its only member, with weight one and that image.
-3. Everything but A_9 and the five coefficients x_1..x_5 is eliminated modulo two primes. Exactly one relation must
+   (graph, image), planar or not, is checked to be a cusp equation: the fibre of the corresponding double triangle is
+   opened and must have the graph as its only member, with weight one (the two stabilisers have the same order) and that
+   image.
+3. Everything but A_9 and the five coefficients x_1..x_5 is eliminated, over the rationals. Exactly one relation must
    remain, A_9 = -2 x_1 + (48/5) x_2 + x_3 + x_4 + 3 x_5.
 4. The five coefficients in the computed vector, their connectivity, their double triangles and their rung images, and
    the resulting A_9.
 
-Exit status 0 requires every check of 2 and 3 to hold, and A_9 = 132.
+Exit status 0 requires every check of 2 and 3 to hold, and the values -42, 5, 0, 0, 0 with A_9 = 132.
 """
 import json
 import os
@@ -23,8 +24,6 @@ import time
 from collections import Counter, defaultdict
 from fractions import Fraction as F
 from multiprocessing import get_context
-
-import numpy as np
 
 os.environ.setdefault("BOOTSTRAP_RULES_ENGINE", "nauty")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +41,7 @@ from bootstrap_rules.symmetry import graph_key  # noqa: E402
 FIVE = ["b33600528ada6bb2b2a9a92e2646ef4a", "0404d6ea6f1c9dd4f8438e5928902d81", "c80d4786b93bbf16fcfa7757c868b6ca",
         "6cd8320e4b1c2d2bd6f4827ecdad4dc4", "dc4895b94acf1a5194475757dcd9b49e"]
 WANT = [F(-2), F(48, 5), F(1), F(1), F(3)]                    # A_9 = sum WANT_i x_i
-PRIMES = (2147483647, 2147483629)
+VALUES = [F(-42), F(5), F(0), F(0), F(0)]
 t0 = time.time()
 
 
@@ -66,8 +65,8 @@ def digest(fg):
 
 
 def rungs(arg):
-    """the rung rule on one graph: its digest, {image digest (None: non-planar): one (centre, corner, opposite corners)},
-    and the number of configurations. The double triangle whose shared edge joins the centre to a corner has that image."""
+    """the rung rule on one graph: its digest, {(planar, image digest): one (centre, corners)}, and the number of
+    configurations. The double triangle whose shared edge joins the centre to a corner has that image."""
     d, sp = arg
     fg, out, n = graph(sp), {}, 0
     for z, cyc in square_faces(fg):
@@ -75,7 +74,7 @@ def rungs(arg):
         if mv.double_pole:
             continue
         n += 1
-        out.setdefault(digest(mv.fg_image) if mv.planar else None, (z, cyc))
+        out.setdefault((bool(mv.planar), digest(mv.fg_image)), (z, cyc))
     return d, out, n
 
 
@@ -86,47 +85,41 @@ def is_cusp_equation(arg):
     img = pinch_double_triangle(graph(sp), (frozenset((z, u2)), frozenset((u1, u3))))
     if img.double_pole or not img.connected:
         return False
-    got = digest(img.fg) if img.planar else None
+    got = (bool(img.planar), digest(img.fg))
     key = cert_digest(img.cert)
     u, v = sorted((z, u2))
     (rkey, digs, auts, rhs, _specs, _), _ = pp._open_job((key, sp, (u, v, tuple(sorted((u1, u3))))))
     r = g10.parse_val(rhs)
     # sum_members c / |stab| = c(image) / |stab(image)|: weight one is the ratio of the two orders
-    weight = r.s * int(auts[0]) == 1 if im is not None else r.zero()
+    weight = img.aut == int(auts[0]) and (r.s * int(auts[0]) == 1 if im[0] else r.zero())
     return rkey == key and got == im and len(auts) == 1 and bytes(digs[:16]) == d and weight
 
 
-def eliminate(rows, keep, p):
-    """rows {variable: value mod p}; the relations left among `keep` when every other variable is eliminated"""
-    ks = set(keep)
+def eliminate(rows, keep):
+    """rows {variable: rational}; their rank, and the relations left among `keep` (the first coefficient of each is one)
+    when every other variable is eliminated"""
+    ks = {k: i for i, k in enumerate(keep)}
+    n0 = len(rows)
     while True:                                          # a variable in a single row: that row only defines it
         c = Counter(k for r in rows for k in r if k not in ks)
         left = [r for r in rows if not any(c[k] == 1 for k in r if k not in ks)]
         if len(left) == len(rows):
             break
         rows = left
-    cols = sorted({k for r in rows for k in r} - ks, key=repr) + list(keep)
-    ix = {k: j for j, k in enumerate(cols)}
-    B = np.zeros((len(rows), len(cols)), dtype=np.int64)
-    for i, r in enumerate(rows):
-        for k, v in r.items():
-            B[i, ix[k]] = v
-    rank, out, nk = 0, [], len(keep)
-    for j in range(len(cols)):
-        if rank == len(rows):
-            break
-        nz = np.flatnonzero(B[rank:, j])
-        if not len(nz):
-            continue
-        i = rank + nz[0]
-        B[[rank, i]] = B[[i, rank]]
-        B[rank] = B[rank] * pow(int(B[rank, j]), -1, p) % p
-        for s in np.flatnonzero(B[rank + 1:, j]) + rank + 1:
-            B[s, j:] = (B[s, j:] - B[s, j] * B[rank, j:]) % p
-        if j >= len(cols) - nk:
-            out.append(B[rank, -nk:].tolist())
-        rank += 1
-    return B.shape, rank, out
+    piv = {}
+    for r in sorted(rows, key=len):
+        r = dict(r)
+        while r:
+            k = min(r, key=lambda v: (v in ks, ks.get(v, 0), repr(v)))
+            if k not in piv:
+                piv[k] = {v: x / r[k] for v, x in r.items()}
+                break
+            f = r[k]
+            for v, x in piv[k].items():
+                r[v] = r.get(v, F(0)) - f * x
+                if not r[v]:
+                    del r[v]
+    return n0 - len(rows) + len(piv), [[piv[k].get(v, F(0)) for v in keep] for k in keep if k in piv]
 
 
 def images(arg):
@@ -179,7 +172,7 @@ def main(argv):
     with ctx.Pool(procs) as pool:
         for d, im, n in pool.imap_unordered(rungs, [(d, spec[d]) for d in mem], 4):
             rel[d], nconf = im, nconf + n
-    front = [d for d in mem if None not in rel[d] and (not rel[d] or any(not real.value(x).zero() for x in rel[d]))]
+    front = [d for d in mem if all(pl for pl, _ in rel[d]) and (not rel[d] or any(not real.value(x).zero() for _, x in rel[d]))]
     reps = {}
     with ctx.Pool(procs) as pool:
         for d, orbs in pool.imap(g10._w_survey, [(d, spec[d]) for d in sorted(front)], 1):
@@ -203,8 +196,9 @@ def main(argv):
     with ctx.Pool(procs) as pool:
         for ok in pool.imap_unordered(is_cusp_equation, tasks, 16):
             good += ok
-    xs = {i for im in rel.values() for i in im if i} | {r[2] for r in rows if r[2]}
-    out["rung_rule"] = {"configurations": nconf, "distinct": len(tasks), "single_member_cusp_equations": good}
+    xs = {x for im in rel.values() for pl, x in im if pl} | {r[2] for r in rows if r[2]}
+    out["rung_rule"] = {"configurations": nconf, "distinct": len(tasks), "non_planar": sum(not t[2][0] for t in tasks),
+                        "single_member_cusp_equations": good}
     out["thirteen_loop_unknowns"] = len(xs)
     say("rung rule:", out["rung_rule"], "| thirteen-loop unknowns:", len(xs))
 
@@ -218,30 +212,25 @@ def main(argv):
         return x
     for d, ims in rel.items():
         for i in ims:
-            par[find(("g", d))] = find("ZERO" if i is None else ("x", i))
+            par[find(("g", d))] = find(("x", i[1]) if i[0] else "ZERO")
     keep = [find(("g", dA))] + [find(("x", bytes.fromhex(h))) for h in FIVE]
     distinct = len(set(keep)) == 6 and find("ZERO") not in keep
-    out["elimination"] = []
-    relation = distinct
-    for p in PRIMES:
-        mod = lambda x: x.numerator * pow(x.denominator, -1, p) % p  # noqa: E731
-        M = []
-        for terms, w, imd in rows:
-            r = defaultdict(int)
-            for d, a in terms:
-                r[find(("g", d))] += pow(a, -1, p)       # the record holds the order of the stabiliser
-            if imd:
-                r[find(("x", imd))] -= mod(w)
-            r.pop(find("ZERO"), None)
-            r = {k: v % p for k, v in r.items() if v % p}
-            if r:
-                M.append(r)
-        shape, rank, left = eliminate(M, keep, p)
-        ok = left == [[1] + [mod(-c) for c in WANT]]
-        relation = relation and ok
-        out["elimination"].append({"prime": p, "rows": len(M), "matrix": list(shape), "rank": rank,
-                                   "relations_left": len(left), "is_the_paper_relation": ok})
-        say(out["elimination"][-1])
+    M = []
+    for terms, w, imd in rows:
+        r = defaultdict(F)
+        for d, a in terms:
+            r[find(("g", d))] += F(1, a)                 # the record holds the order of the stabiliser
+        if imd:
+            r[find(("x", imd))] -= w
+        r.pop(find("ZERO"), None)
+        r = {k: v for k, v in r.items() if v}
+        if r:
+            M.append(r)
+    rank, left = eliminate(M, keep)
+    relation = distinct and left == [[1] + [-c for c in WANT]]
+    out["elimination"] = {"equations": len(M), "rank": rank, "relations_left": [[str(x) for x in r] for r in left],
+                          "is_the_paper_relation": relation}
+    say(out["elimination"])
 
     # 4. the five coefficients
     import networkx as nx
@@ -267,7 +256,7 @@ def main(argv):
         say(out["five"][-1])
     a9 = sum(c * v for c, v in zip(WANT, vals))
     out["A_9"] = str(a9)
-    out["pass"] = bool(relation and good == len(tasks) > 0 and a9 == 132)
+    out["pass"] = bool(relation and good == len(tasks) > 0 and vals == VALUES and a9 == 132)
     out["wall_s"] = round(time.time() - t0, 1)
     json.dump(out, open(o["out"], "w"), indent=1)
     say("A_9 =", a9, "->", "PASS" if out["pass"] else "FAIL")

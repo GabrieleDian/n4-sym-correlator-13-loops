@@ -49,9 +49,8 @@ def log(s):
     print(f"[{time.time() - t0:8.1f}s] {s}", flush=True)
 
 
-class Refusal(SystemExit):
-    def __init__(self, s):
-        super().__init__(f"refusal: {s}")
+class Refusal(Exception):
+    """an ordinary exception, so that a pool hands a worker's refusal to the parent"""
 
 
 # ------------------------------------------------------------------ affine values

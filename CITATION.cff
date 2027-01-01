@@ -12,4 +12,7 @@ preferred-citation:
     - family-names: Dian
       given-names: Gabriele
   year: 2026
-  notes: "arXiv number to be added"
+  url: "https://arxiv.org/abs/2612.50423"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.50423"

@@ -1,6 +1,7 @@
 # n4-sym-correlator-13-loops
 
-Code for the paper *The four-point correlator integrand of planar N=4 SYM at thirteen loops* (G. Dian, 2026). It
+Code for the paper *The four-point correlator integrand of planar N=4 SYM at thirteen loops* (G. Dian,
+[arXiv:2612.50423](https://arxiv.org/abs/2612.50423)). It
 computes the 13-loop coefficients of the f-graph expansion of the four-point correlator of planar N=4 super Yang–Mills
 from the 12-loop ones with the cusp (double-triangle) and triangle rules, and contains every check the paper reports.
 
@@ -82,7 +83,7 @@ fast suite gives 1002 passed and 20 skipped: the skipped ones are the fishnet te
 ## Reproducing the paper
 
 `docs/REPRODUCE.md` gives the commands for every result computed here, stage by stage, with the measured costs; its last
-section lists what the paper takes from elsewhere (the light-like limits of the companion paper). In short:
+section lists what the paper takes from elsewhere (the light-like limits of the companion paper, [arXiv:2612.50415](https://arxiv.org/abs/2612.50415)). In short:
 
 | result (paper section) | entry point | cost |
 |---|---|---|
